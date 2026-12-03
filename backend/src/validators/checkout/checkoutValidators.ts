@@ -21,6 +21,8 @@ export const validateCartSchema = z.object({
   ).min(1, 'Cart items array cannot be empty'),
   couponCode: z.string().nullable().optional(),
   state: z.string().default('Gujarat'),
+  pincode: z.string().trim().nullable().optional(),
+  courierId: z.number().int().positive().nullable().optional(),
   paymentMethod: z.nativeEnum(PaymentMethod).default(PaymentMethod.ONLINE),
 });
 
@@ -39,6 +41,7 @@ export const createOrderSchema = z.object({
   shippingAddress: addressSnapshotSchema,
   billingAddress: addressSnapshotSchema.optional(),
   couponCode: z.string().nullable().optional(),
+  courierId: z.number().int().positive().nullable().optional(),
   paymentMethod: z.nativeEnum(PaymentMethod).default(PaymentMethod.ONLINE),
   guestEmail: z.string().email().optional(),
   guestPhone: z.string().min(10).optional(),

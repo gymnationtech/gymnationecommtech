@@ -1,6 +1,7 @@
 import { prisma } from '../config/db.js';
 import { AppError } from '../utils/response.js';
 import { CouponType, PaymentMethod } from '@prisma/client';
+import { checkPincodeServiceability, ServiceabilityCourier } from './shipping/shiprocketService.js';
 
 export interface CartItemInput {
   variantId: string;
@@ -46,6 +47,10 @@ export interface CartValidationResult {
     freeShippingThreshold: number;
     isFreeShipping: boolean;
     flatShippingFee: number;
+    source: 'FREE' | 'SHIPROCKET' | 'FLAT';
+    totalWeightKg: number;
+    selectedCourier: ServiceabilityCourier | null;
+    availableCouriers: ServiceabilityCourier[];
   };
 }
 
@@ -53,9 +58,11 @@ export const calculateCartTotals = async (params: {
   items: CartItemInput[];
   couponCode?: string | null;
   state?: string | null;
+  pincode?: string | null;
+  courierId?: number | null;
   paymentMethod?: PaymentMethod | 'ONLINE' | 'COD' | 'STORE_PICKUP';
 }): Promise<CartValidationResult> => {
-  const { items, couponCode, state = 'Gujarat', paymentMethod = 'ONLINE' } = params;
+  const { items, couponCode, state = 'Gujarat', pincode, courierId, paymentMethod = 'ONLINE' } = params;
 
   if (!items || items.length === 0) {
     throw new AppError('Cart cannot be empty', 400);
@@ -207,17 +214,43 @@ export const calculateCartTotals = async (params: {
     }
   }
 
-  // 4. Shipping fee calculation
+  // 4. Shipping fee calculation (Live Shiprocket weight + zone rates when pincode provided)
   let shippingFee = 0;
   const isStorePickup = paymentMethod === 'STORE_PICKUP';
   const isFreeShipping = subtotal >= freeShippingThreshold || isStorePickup;
+  const totalWeightKg = Math.max(0.5, Number((totalWeightGrams / 1000).toFixed(2)));
+  let shippingSource: 'FREE' | 'SHIPROCKET' | 'FLAT' = isFreeShipping ? 'FREE' : 'FLAT';
+  let selectedCourier: ServiceabilityCourier | null = null;
+  let availableCouriers: ServiceabilityCourier[] = [];
+
+  const cleanPin = pincode ? pincode.trim() : '';
+  const hasValidPin = /^[1-9][0-9]{5}$/.test(cleanPin);
 
   if (!isFreeShipping) {
-    shippingFee = flatShippingFee;
+    if (hasValidPin) {
+      const serviceability = await checkPincodeServiceability({
+        deliveryPincode: cleanPin,
+        weightKg: totalWeightKg,
+        isCod: paymentMethod === 'COD',
+      });
+
+      if (!serviceability.isServiceable || serviceability.couriers.length === 0) {
+        throw new AppError(`Delivery is not serviceable at PIN code ${cleanPin}`, 400);
+      }
+
+      availableCouriers = serviceability.couriers;
+      selectedCourier =
+        (courierId ? availableCouriers.find((c) => c.courierId === courierId) : null) ||
+        availableCouriers[0];
+      shippingFee = Math.round(selectedCourier.rate * 100);
+      shippingSource = 'SHIPROCKET';
+    } else {
+      shippingFee = flatShippingFee;
+    }
   }
 
-  // 5. COD fee check
-  if (paymentMethod === 'COD' && settings?.codEnabled) {
+  // 5. COD fee check (only add store COD fee when using flat fallback; Shiprocket cod=1 rate already includes COD charge)
+  if (paymentMethod === 'COD' && settings?.codEnabled && shippingSource !== 'SHIPROCKET') {
     shippingFee += codFee;
   }
 
@@ -246,6 +279,10 @@ export const calculateCartTotals = async (params: {
       freeShippingThreshold,
       isFreeShipping,
       flatShippingFee,
+      source: shippingSource,
+      totalWeightKg,
+      selectedCourier,
+      availableCouriers,
     },
   };
 };

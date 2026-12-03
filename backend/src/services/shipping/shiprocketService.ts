@@ -51,6 +51,7 @@ export interface ServiceabilityCourier {
   rate: number; // in rupees
   etd: string; // Estimated delivery date / days
   isCodAvailable: boolean;
+  zone?: string;
 }
 
 export interface ServiceabilityResponse {
@@ -71,7 +72,12 @@ export const checkPincodeServiceability = async (params: {
   weightKg?: number;
   isCod?: boolean;
 }): Promise<ServiceabilityResponse> => {
-  const { pickupPincode = '395009', deliveryPincode, weightKg = 1.0, isCod = false } = params;
+  const {
+    pickupPincode = process.env.SHIPROCKET_PICKUP_PINCODE || '395001',
+    deliveryPincode,
+    weightKg = 1.0,
+    isCod = false,
+  } = params;
   const isSurat = deliveryPincode.startsWith('395');
   const token = await getShiprocketToken();
 
@@ -89,21 +95,35 @@ export const checkPincodeServiceability = async (params: {
 
       const data = res.data?.data;
       if (data && data.available_courier_companies?.length > 0) {
-        const couriers: ServiceabilityCourier[] = data.available_courier_companies.map((c: any) => ({
-          courierId: c.courier_company_id,
+        const couriers: ServiceabilityCourier[] = data.available_courier_companies
+          .map((c: any) => ({
+            courierId: Number(c.courier_company_id),
+            courierName: c.courier_name,
+            rate: Math.round(Number(c.rate) || 80),
+            etd: c.etd || '3-4 business days',
+            isCodAvailable: Boolean(c.cod),
+            zone: c.zone || undefined,
+          }))
+          .filter((c: ServiceabilityCourier) => (!isCod ? true : c.isCodAvailable));
+
+        const finalCouriers = couriers.length > 0 ? couriers : data.available_courier_companies.map((c: any) => ({
+          courierId: Number(c.courier_company_id),
           courierName: c.courier_name,
           rate: Math.round(Number(c.rate) || 80),
           etd: c.etd || '3-4 business days',
           isCodAvailable: Boolean(c.cod),
+          zone: c.zone || undefined,
         }));
 
-        const cheapest = Math.min(...couriers.map((c) => c.rate));
+        finalCouriers.sort((a: ServiceabilityCourier, b: ServiceabilityCourier) => a.rate - b.rate);
+
+        const cheapest = finalCouriers[0]?.rate ?? 80;
         return {
           isServiceable: true,
           isSuratLocal: isSurat,
-          couriers,
+          couriers: finalCouriers,
           cheapestRate: cheapest,
-          estimatedDays: couriers[0]?.etd || '3-4 business days',
+          estimatedDays: finalCouriers[0]?.etd || '3-4 business days',
           storePickupAvailable: isSurat,
         };
       }
@@ -186,6 +206,7 @@ export interface CreateShipmentPayload {
   shippingFeePaise: number;
   totalPaise: number;
   weightKg?: number;
+  courierId?: number;
 }
 
 export interface ShipmentResult {
@@ -213,7 +234,7 @@ export const createShiprocketShipment = async (
       const orderData = {
         order_id: payload.orderNumber,
         order_date: payload.orderDate.toISOString().slice(0, 19).replace('T', ' '),
-        pickup_location: 'Primary',
+        pickup_location: process.env.SHIPROCKET_PICKUP_LOCATION || 'work',
         channel_id: '',
         comment: `GymNation Order ${payload.orderNumber}`,
         billing_customer_name: payload.customerName,
@@ -263,7 +284,10 @@ export const createShiprocketShipment = async (
         try {
           const awbRes = await axios.post(
             `${SHIPROCKET_BASE_URL}/courier/assign/awb`,
-            { shipment_id: srShipmentId },
+            {
+              shipment_id: srShipmentId,
+              ...(payload.courierId ? { courier_id: payload.courierId } : {}),
+            },
             { headers: { Authorization: `Bearer ${token}` } }
           );
           awbCode = awbRes.data?.response?.data?.awb_code || '';
@@ -385,4 +409,45 @@ export const trackShiprocketAwb = async (awb: string): Promise<any> => {
       },
     ],
   };
+};
+
+/**
+ * Fetch live order status from Shiprocket by Shiprocket Order ID
+ */
+export const getShiprocketOrderStatus = async (shiprocketOrderId: string): Promise<string | null> => {
+  if (!shiprocketOrderId || shiprocketOrderId.startsWith('SR-')) return null;
+  const token = await getShiprocketToken();
+  if (!token) return null;
+
+  try {
+    const res = await axios.get(`${SHIPROCKET_BASE_URL}/orders/show/${shiprocketOrderId}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const status = res.data?.data?.status;
+    return status ? String(status).toUpperCase() : null;
+  } catch (err: any) {
+    logger.warn({ error: err.response?.data || err.message, shiprocketOrderId }, 'Failed to fetch Shiprocket order status');
+    return null;
+  }
+};
+
+/**
+ * Cancel an order on Shiprocket when cancelled in Admin Panel
+ */
+export const cancelShiprocketOrder = async (shiprocketOrderId: string): Promise<boolean> => {
+  if (!shiprocketOrderId || shiprocketOrderId.startsWith('SR-')) return false;
+  const token = await getShiprocketToken();
+  if (!token) return false;
+
+  try {
+    await axios.post(
+      `${SHIPROCKET_BASE_URL}/orders/cancel`,
+      { ids: [Number(shiprocketOrderId)] },
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    return true;
+  } catch (err: any) {
+    logger.warn({ error: err.response?.data || err.message, shiprocketOrderId }, 'Failed to cancel Shiprocket order');
+    return false;
+  }
 };

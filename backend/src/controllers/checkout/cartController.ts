@@ -6,11 +6,13 @@ import { AuthenticatedCustomerRequest } from '../../middlewares/authMiddleware.j
 
 export const validateCartEndpoint = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { items, couponCode, state, paymentMethod } = req.body;
+    const { items, couponCode, state, pincode, courierId, paymentMethod } = req.body;
     const totals = await calculateCartTotals({
       items,
       couponCode,
       state,
+      pincode,
+      courierId,
       paymentMethod,
     });
     return sendSuccess(res, totals, 'Cart re-priced and validated from database');

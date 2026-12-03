@@ -8,8 +8,20 @@ import {
   createShiprocketShipment,
   scheduleShipmentPickup,
   trackShiprocketAwb,
+  getShiprocketOrderStatus,
+  cancelShiprocketOrder,
 } from '../services/shipping/shiprocketService.js';
 import { OrderStatus, PaymentStatus, PaymentMethod } from '@prisma/client';
+
+const mapShiprocketStatus = (rawStatus: string): OrderStatus | undefined => {
+  const s = rawStatus.toUpperCase();
+  if (s.includes('CANCEL')) return OrderStatus.CANCELLED;
+  if (s.includes('DELIVERED')) return OrderStatus.DELIVERED;
+  if (s.includes('OUT FOR DELIVERY')) return OrderStatus.OUT_FOR_DELIVERY;
+  if (s.includes('TRANSIT') || s.includes('PICKED UP') || s.includes('SHIPPED')) return OrderStatus.SHIPPED;
+  if (s.includes('RTO') || s.includes('RETURN')) return OrderStatus.RETURNED;
+  return undefined;
+};
 
 // ================= PUBLIC SHIPPING SERVICEABILITY =================
 export const checkShippingServiceability = async (
@@ -193,6 +205,32 @@ export const getAdminOrderDetail = async (
       return;
     }
 
+    // Auto-sync live Shiprocket status (e.g. if cancelled directly on Shiprocket dashboard)
+    if (
+      order.shipment?.shiprocketOrderId &&
+      order.status !== OrderStatus.CANCELLED &&
+      order.status !== OrderStatus.DELIVERED
+    ) {
+      const srStatus = await getShiprocketOrderStatus(order.shipment.shiprocketOrderId);
+      if (srStatus) {
+        const mapped = mapShiprocketStatus(srStatus);
+        if (mapped && mapped !== order.status) {
+          await prisma.$transaction([
+            prisma.shipment.update({
+              where: { id: order.shipment.id },
+              data: { status: srStatus },
+            }),
+            prisma.order.update({
+              where: { id: order.id },
+              data: { status: mapped },
+            }),
+          ]);
+          order.status = mapped;
+          order.shipment.status = srStatus;
+        }
+      }
+    }
+
     res.json({
       success: true,
       data: order,
@@ -251,6 +289,10 @@ export const updateAdminOrderStatus = async (
       },
       include: { shipment: true, items: true, payments: true },
     });
+
+    if (status === OrderStatus.CANCELLED && updated.shipment?.shiprocketOrderId) {
+      await cancelShiprocketOrder(updated.shipment.shiprocketOrderId);
+    }
 
     await recordAuditLog({
       adminUserId: admin.id,
@@ -932,37 +974,36 @@ export const shiprocketWebhook = async (
     logger.info({ payload }, 'Received Shiprocket Webhook Event');
 
     const awb = payload.awb || payload.awb_code;
+    const srOrderId = payload.sr_order_id ? String(payload.sr_order_id) : undefined;
+    const shipmentId = payload.shipment_id ? String(payload.shipment_id) : undefined;
+    const orderNumber = payload.order_id ? String(payload.order_id) : undefined;
     const currentStatus = (payload.current_status || payload.status || '').toUpperCase();
 
-    if (!awb) {
-      res.json({ success: true, message: 'No AWB found in webhook payload' });
+    if (!awb && !srOrderId && !shipmentId && !orderNumber) {
+      res.json({ success: true, message: 'No order/tracking identifier found in webhook payload' });
       return;
     }
 
     const shipment = await prisma.shipment.findFirst({
-      where: { awb },
+      where: {
+        OR: [
+          ...(awb ? [{ awb }] : []),
+          ...(shipmentId ? [{ shipmentId }] : []),
+          ...(srOrderId ? [{ shiprocketOrderId: srOrderId }] : []),
+          ...(orderNumber ? [{ order: { orderNumber } }] : []),
+        ],
+      },
       include: { order: true },
     });
 
     if (!shipment) {
-      logger.warn(`Shipment with AWB ${awb} not found in database`);
-      res.json({ success: true, message: 'AWB not mapped' });
+      logger.warn({ awb, srOrderId, orderNumber }, 'Shipment not found in database for Shiprocket webhook');
+      res.json({ success: true, message: 'Shipment not mapped' });
       return;
     }
 
     // Map Shiprocket status to GymNation OrderStatus
-    let orderStatus: OrderStatus | undefined;
-    if (currentStatus.includes('TRANSIT') || currentStatus.includes('PICKED UP')) {
-      orderStatus = OrderStatus.SHIPPED;
-    } else if (currentStatus.includes('OUT FOR DELIVERY')) {
-      orderStatus = OrderStatus.OUT_FOR_DELIVERY;
-    } else if (currentStatus.includes('DELIVERED')) {
-      orderStatus = OrderStatus.DELIVERED;
-    } else if (currentStatus.includes('RTO') || currentStatus.includes('RETURN')) {
-      orderStatus = OrderStatus.RETURNED;
-    } else if (currentStatus.includes('CANCEL')) {
-      orderStatus = OrderStatus.CANCELLED;
-    }
+    const orderStatus = mapShiprocketStatus(currentStatus);
 
     await prisma.shipment.update({
       where: { id: shipment.id },

@@ -21,6 +21,15 @@ declare global {
   }
 }
 
+interface CourierOption {
+  courierId: number;
+  courierName: string;
+  rate: number;
+  etd: string;
+  isCodAvailable: boolean;
+  zone?: string;
+}
+
 interface ServerPricing {
   subtotal: number;
   discount: number;
@@ -34,6 +43,10 @@ interface ServerPricing {
     freeShippingThreshold: number;
     isFreeShipping: boolean;
     flatShippingFee: number;
+    source?: 'FREE' | 'SHIPROCKET' | 'FLAT';
+    totalWeightKg?: number;
+    selectedCourier?: CourierOption | null;
+    availableCouriers?: CourierOption[];
   };
   appliedCoupon?: {
     code: string;
@@ -68,6 +81,7 @@ export default function CheckoutPage() {
   // Server-authoritative pricing
   const [serverPricing, setServerPricing] = useState<ServerPricing | null>(null);
   const [pricingLoading, setPricingLoading] = useState(false);
+  const [selectedCourierId, setSelectedCourierId] = useState<number | null>(null);
 
   // Order Submission State
   const [submitting, setSubmitting] = useState(false);
@@ -83,7 +97,7 @@ export default function CheckoutPage() {
     }
   }, [customer]);
 
-  // Fetch authoritative server-side pricing from PostgreSQL whenever cart/method/state/coupon changes
+  // Fetch authoritative server-side pricing from PostgreSQL + Shiprocket whenever cart/method/state/pincode/courier/coupon changes
   const refreshServerPricing = useCallback(async () => {
     if (!items || items.length === 0) {
       setServerPricing(null);
@@ -91,6 +105,9 @@ export default function CheckoutPage() {
     }
     try {
       setPricingLoading(true);
+      const cleanPin = pincode.trim().replace(/\D/g, '');
+      const validPin = /^[1-9][0-9]{5}$/.test(cleanPin) ? cleanPin : undefined;
+
       const res = await apiClient.post('/cart/validate', {
         items: items.map((it) => ({
           variantId: it.id,
@@ -98,19 +115,22 @@ export default function CheckoutPage() {
         })),
         couponCode: appliedCouponCode || undefined,
         state: sanitizeInput(state) || 'Gujarat',
+        pincode: validPin,
+        courierId: validPin ? selectedCourierId || undefined : undefined,
         paymentMethod,
       });
       if (res.data?.success && res.data.data) {
         setServerPricing(res.data.data);
+        setError(null);
       }
     } catch (err: any) {
-      // Surface stock/rule errors from server immediately
+      // Surface stock/rule/serviceability errors from server immediately
       const msg = err.response?.data?.message;
       if (msg) setError(msg);
     } finally {
       setPricingLoading(false);
     }
-  }, [items, appliedCouponCode, state, paymentMethod]);
+  }, [items, appliedCouponCode, state, pincode, selectedCourierId, paymentMethod]);
 
   useEffect(() => {
     refreshServerPricing();
@@ -221,6 +241,7 @@ export default function CheckoutPage() {
           qty: Math.max(1, Math.floor(it.qty)),
         })),
         couponCode: appliedCouponCode || undefined,
+        courierId: serverPricing?.shippingRule?.selectedCourier?.courierId || selectedCourierId || undefined,
         paymentMethod,
         ...(cleanNotes && { notes: cleanNotes }),
       };
@@ -512,6 +533,48 @@ export default function CheckoutPage() {
                   ))}
                 </div>
               </div>
+
+              {/* Live Shiprocket Courier Selection (Weight + Zone Based) */}
+              {paymentMethod !== 'STORE_PICKUP' &&
+                !serverPricing?.shippingRule?.isFreeShipping &&
+                (serverPricing?.shippingRule?.availableCouriers?.length ?? 0) > 0 && (
+                  <div className="space-y-3 pt-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
+                      <h2 className="font-heading text-xl font-bold uppercase text-[#F2B91D] tracking-wider">
+                        3. COURIER PARTNER (SHIPROCKET)
+                      </h2>
+                      <span className="text-[10px] font-mono text-zinc-400 uppercase">
+                        WEIGHT: {serverPricing?.shippingRule?.totalWeightKg?.toFixed(2)} KG &bull; PIN: {pincode}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs font-mono">
+                      {serverPricing!.shippingRule!.availableCouriers!.slice(0, 6).map((c) => {
+                        const isSelected =
+                          (serverPricing?.shippingRule?.selectedCourier?.courierId ?? selectedCourierId) === c.courierId;
+                        return (
+                          <button
+                            key={c.courierId}
+                            type="button"
+                            onClick={() => setSelectedCourierId(c.courierId)}
+                            className={`p-3 border text-left transition-colors flex items-center justify-between gap-2 ${
+                              isSelected
+                                ? 'bg-[#7A1F25]/30 border-[#F2B91D] text-white'
+                                : 'bg-[#0B0A0A] border-white/15 text-zinc-400 hover:border-white/40'
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <div className="font-bold text-white truncate">{c.courierName}</div>
+                              <div className="text-[10px] text-zinc-400 mt-0.5">
+                                Est: {c.etd}{c.zone ? ` • Zone ${c.zone.replace('z_', '').toUpperCase()}` : ''}
+                              </div>
+                            </div>
+                            <div className="font-bold text-[#F2B91D] shrink-0">₹{c.rate}</div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
             </div>
 
             {/* Right: Server-Verified Order Summary & Coupon */}
@@ -587,9 +650,15 @@ export default function CheckoutPage() {
                       <span>-₹{(displayDiscount / 100).toLocaleString('en-IN')}</span>
                     </div>
                   )}
-                  <div className="flex justify-between text-zinc-400">
-                    <span>SHIPPING &amp; HANDLING:</span>
-                    <span className="text-white">
+                  <div className="flex justify-between text-zinc-400 gap-2">
+                    <span className="truncate">
+                      SHIPPING
+                      {serverPricing?.shippingRule?.selectedCourier
+                        ? ` (${serverPricing.shippingRule.selectedCourier.courierName} • ${serverPricing.shippingRule.totalWeightKg}kg)`
+                        : ''}
+                      :
+                    </span>
+                    <span className="text-white shrink-0">
                       {displayShipping === 0 ? 'FREE' : `₹${(displayShipping / 100).toLocaleString('en-IN')}`}
                     </span>
                   </div>

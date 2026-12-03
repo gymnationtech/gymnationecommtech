@@ -232,6 +232,7 @@ export default function OrdersPage() {
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [dispatchingId, setDispatchingId] = useState<string | null>(null);
 
   const fetchOrders = async () => {
     try {
@@ -266,6 +267,29 @@ export default function OrdersPage() {
     e.preventDefault();
     setPage(1);
     fetchOrders();
+  };
+
+  const handleQuickDispatch = async (orderId: string, orderNumber: string) => {
+    try {
+      setDispatchingId(orderId);
+      setFeedback(null);
+      const res = await apiClient.post(`/admin/orders/${orderId}/shiprocket`, { weightKg: 1.0 });
+      if (res.data?.success) {
+        const awb = res.data.data?.shipment?.awb || '';
+        setFeedback({
+          type: 'success',
+          message: `${orderNumber} dispatched to Shiprocket!${awb ? ` AWB: ${awb}` : ''}`,
+        });
+        await fetchOrders();
+      }
+    } catch (err: any) {
+      setFeedback({
+        type: 'error',
+        message: err.response?.data?.message || err.message || 'Failed to dispatch via Shiprocket',
+      });
+    } finally {
+      setDispatchingId(null);
+    }
   };
 
   const getStatusBadge = (status: string) => {
@@ -420,19 +444,19 @@ export default function OrdersPage() {
         </div>
       </div>
 
-      {/* Orders Table - Fixed Width on Desktop, Smooth Touch Scroll on Mobile */}
-      <div className="border border-gn-border bg-gn-surface overflow-x-auto lg:overflow-hidden">
-        <table className="min-w-[760px] lg:min-w-0 w-full table-fixed text-left border-collapse">
+      {/* Orders Table - Fits cleanly within screen on desktop, scrollable on small viewports */}
+      <div className="border border-gn-border bg-gn-surface overflow-x-auto">
+        <table className="w-full table-fixed min-w-[780px] xl:min-w-0 text-left border-collapse">
           <thead>
             <tr className="border-b border-gn-border bg-gn-black/80 text-[10px] font-mono uppercase tracking-wider text-gn-muted">
-              <th className="px-3 py-3 w-[14%]">ORDER #</th>
-              <th className="px-2.5 py-3 w-[12%]">DATE & TIME</th>
-              <th className="px-2.5 py-3 w-[16%]">CUSTOMER</th>
-              <th className="px-2.5 py-3 w-[20%]">ITEMS</th>
-              <th className="px-2.5 py-3 text-right w-[11%]">TOTAL</th>
+              <th className="px-2.5 py-3 w-[13%]">ORDER #</th>
+              <th className="px-2 py-3 w-[11%]">DATE & TIME</th>
+              <th className="px-2 py-3 w-[15%]">CUSTOMER</th>
+              <th className="px-2 py-3 w-[17%]">ITEMS</th>
+              <th className="px-2 py-3 text-right w-[9%]">TOTAL</th>
               <th className="px-2 py-3 text-center w-[9%]">PAYMENT</th>
-              <th className="px-2 py-3 text-center w-[9%]">FULFILLMENT</th>
-              <th className="px-2.5 py-3 text-center w-[9%]">ACTIONS</th>
+              <th className="px-2 py-3 text-center w-[10%]">FULFILLMENT</th>
+              <th className="px-2 py-3 text-center w-[16%]">ACTIONS</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gn-border text-xs">
@@ -546,11 +570,22 @@ export default function OrdersPage() {
                     </td>
 
                     {/* Actions */}
-                    <td className="px-2.5 py-3 text-center overflow-hidden">
-                      <div className="flex items-center justify-center gap-1.5 whitespace-nowrap">
+                    <td className="px-2 py-3 text-center">
+                      <div className="flex items-center justify-center gap-1 whitespace-nowrap">
+                        {!o.shipment?.awb && o.status !== 'CANCELLED' && o.paymentMethod !== 'STORE_PICKUP' && (
+                          <button
+                            type="button"
+                            disabled={dispatchingId === o.id}
+                            onClick={() => handleQuickDispatch(o.id, o.orderNumber)}
+                            className="px-2 py-1 bg-gn-gold text-gn-black text-[10px] font-mono uppercase tracking-wider hover:bg-gn-ivory transition-colors font-bold disabled:opacity-50"
+                            title="Create Shiprocket Order & Dispatch"
+                          >
+                            {dispatchingId === o.id ? '...' : 'SHIP'}
+                          </button>
+                        )}
                         <Link
                           href={`/orders/${o.id}`}
-                          className="px-2.5 py-1 bg-gn-black border border-gn-border text-[10px] font-mono uppercase tracking-wider text-gn-ivory hover:border-gn-gold hover:text-gn-gold transition-colors font-bold inline-block"
+                          className="px-2 py-1 bg-gn-black border border-gn-border text-[10px] font-mono uppercase tracking-wider text-gn-ivory hover:border-gn-gold hover:text-gn-gold transition-colors font-bold inline-block"
                         >
                           VIEW
                         </Link>
@@ -558,7 +593,7 @@ export default function OrdersPage() {
                           href={`${API_BASE_URL}/admin/orders/${o.id}/invoice`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="px-2 py-1 bg-gn-black border border-gn-border text-[10px] font-mono uppercase tracking-wider text-zinc-300 hover:text-white hover:border-gn-gold transition-colors inline-flex items-center gap-1 font-bold"
+                          className="px-2 py-1 bg-gn-black border border-gn-border text-[10px] font-mono uppercase tracking-wider text-zinc-300 hover:text-white hover:border-gn-gold transition-colors inline-flex items-center font-bold"
                           title="View / Print Tax Invoice Bill"
                         >
                           BILL
