@@ -87,7 +87,7 @@ export const calculateCartTotals = async (params: {
     throw new AppError('Store Pickup is currently unavailable', 400);
   }
 
-  const freeShippingThreshold = settings?.freeShippingThreshold ?? 99900; // ₹999
+  const freeShippingThreshold = settings?.freeShippingThreshold ?? 0; // 0 = disabled (charge live Shiprocket rate)
   const flatShippingFee = settings?.flatShippingFee ?? 9900; // ₹99
   const codFee = settings?.codFee ?? 5000; // ₹50
 
@@ -217,7 +217,7 @@ export const calculateCartTotals = async (params: {
   // 4. Shipping fee calculation (Live Shiprocket weight + zone rates when pincode provided)
   let shippingFee = 0;
   const isStorePickup = paymentMethod === 'STORE_PICKUP';
-  const isFreeShipping = subtotal >= freeShippingThreshold || isStorePickup;
+  const isFreeShipping = isStorePickup || (freeShippingThreshold > 0 && subtotal >= freeShippingThreshold);
   const totalWeightKg = Math.max(0.5, Number((totalWeightGrams / 1000).toFixed(2)));
   let shippingSource: 'FREE' | 'SHIPROCKET' | 'FLAT' = isFreeShipping ? 'FREE' : 'FLAT';
   let selectedCourier: ServiceabilityCourier | null = null;

@@ -67,7 +67,7 @@ async function main() {
       codEnabled: true,
       codFee: 5000, // ₹50 COD fee
       codMaxOrderValue: 1000000, // ₹10,000 max
-      freeShippingThreshold: 99900, // ₹999 free shipping
+      freeShippingThreshold: 0, // 0 = disabled (live Shiprocket rate on every delivery order)
       flatShippingFee: 9900, // ₹99 flat fee
       gstNumber: '24AAAAA0000A1Z5',
       storePickupEnabled: true,
