@@ -9,16 +9,16 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        'gn-black': '#0B0A0A',
-        'gn-surface': '#161313',
-        'gn-surface-light': '#211B1B',
-        'gn-border': '#2E2627',
-        'gn-border-light': '#3F3435',
+        'gn-black': '#171A21',
+        'gn-surface': '#1E222B',
+        'gn-surface-light': '#262B36',
+        'gn-border': '#343B49',
+        'gn-border-light': '#465063',
         'gn-maroon': '#7A1F25',
-        'gn-maroon-dark': '#4A1216',
+        'gn-maroon-dark': '#5A161B',
         'gn-gold': '#F2B91D',
-        'gn-ivory': '#F4EFE8',
-        'gn-muted': '#9E928A',
+        'gn-ivory': '#F4F6FA',
+        'gn-muted': '#A6B0C0',
       },
       fontFamily: {
         heading: ['var(--font-barlow-condensed)', 'sans-serif'],

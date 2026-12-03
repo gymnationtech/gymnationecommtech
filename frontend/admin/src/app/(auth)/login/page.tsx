@@ -21,12 +21,11 @@ export default function LoginPage() {
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors },
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: 'admin@gymnation.in',
+      email: '',
       password: '',
     },
   });
@@ -74,7 +73,7 @@ export default function LoginPage() {
             <input
               type="email"
               {...register('email')}
-              placeholder="admin@gymnation.in"
+              placeholder="Enter admin email"
               className="w-full bg-gn-black border border-gn-border px-3.5 py-2.5 text-sm text-gn-ivory placeholder:text-gn-muted/50 focus:outline-none focus:border-gn-maroon transition-colors"
             />
             {errors.email && (
@@ -105,25 +104,6 @@ export default function LoginPage() {
             {isSubmitting ? 'AUTHENTICATING...' : 'SIGN IN TO DASHBOARD'}
           </button>
         </form>
-
-        <div className="mt-8 pt-6 border-t border-gn-border text-center space-y-2">
-          <button
-            type="button"
-            onClick={() => {
-              setValue('email', 'admin@gymnation.in');
-              setValue('password', 'Admin@GymNation2026!');
-            }}
-            className="w-full py-2 bg-gn-gold/10 hover:bg-gn-gold/20 border border-gn-gold/40 text-gn-gold font-mono text-xs font-bold uppercase tracking-wider transition-colors"
-          >
-            ⚡ AUTO-FILL DEMO CREDENTIALS
-          </button>
-          <div className="text-[11px] font-mono text-gn-muted">
-            DEFAULT SEED CREDENTIAL:
-          </div>
-          <div className="text-xs font-mono text-gn-gold">
-            admin@gymnation.in / Admin@GymNation2026!
-          </div>
-        </div>
       </div>
     </div>
   );

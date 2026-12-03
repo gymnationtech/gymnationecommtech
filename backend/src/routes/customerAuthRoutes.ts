@@ -5,6 +5,7 @@ import {
   refreshCustomerToken,
   logoutCustomer,
   getCustomerProfile,
+  updateCustomerProfile,
   listCustomerAddresses,
   addCustomerAddress,
   updateCustomerAddress,
@@ -13,7 +14,7 @@ import {
 import { requireCustomerAuth } from '../middlewares/authMiddleware.js';
 import { validateBody } from '../middlewares/validate.js';
 import { authRateLimiter } from '../middlewares/security.js';
-import { customerRegisterSchema, customerLoginSchema } from '../validators/authValidators.js';
+import { customerRegisterSchema, customerLoginSchema, customerProfileUpdateSchema } from '../validators/authValidators.js';
 
 const router = Router();
 
@@ -23,6 +24,7 @@ router.post('/login', authRateLimiter, validateBody(customerLoginSchema), loginC
 router.post('/refresh', refreshCustomerToken);
 router.post('/logout', logoutCustomer);
 router.get('/me', requireCustomerAuth, getCustomerProfile);
+router.put('/me', requireCustomerAuth, validateBody(customerProfileUpdateSchema), updateCustomerProfile);
 
 // Customer address endpoints
 router.get('/addresses', requireCustomerAuth, listCustomerAddresses);

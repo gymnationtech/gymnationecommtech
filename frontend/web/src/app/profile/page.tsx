@@ -7,12 +7,31 @@ import { useCustomerAuth } from '../../context/CustomerAuthContext';
 import { PageHeaderBanner } from '../../components/common/PageHeaderBanner';
 import { DigitalMembershipCard, DigitalCardData } from '../../components/membership/DigitalMembershipCard';
 import { apiClient } from '../../lib/api';
+import { validateIndianPhone, validateName } from '../../lib/validation';
 
 export default function CustomerProfilePage() {
   const router = useRouter();
-  const { customer, isAuthenticated, logout, openAuthModal } = useCustomerAuth();
+  const { customer, isAuthenticated, logout, openAuthModal, updateProfile } = useCustomerAuth();
   const [membershipCard, setMembershipCard] = useState<DigitalCardData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [editName, setEditName] = useState('');
+  const [editPhone, setEditPhone] = useState('');
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [profileMsg, setProfileMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [myOrders, setMyOrders] = useState<any[]>([]);
+  const [ordersLoading, setOrdersLoading] = useState(true);
+  const [trackOrderInput, setTrackOrderInput] = useState('');
+  const [trackedOrder, setTrackedOrder] = useState<any>(null);
+  const [trackError, setTrackError] = useState<string | null>(null);
+  const [trackingLoading, setTrackingLoading] = useState(false);
+
+  useEffect(() => {
+    if (customer) {
+      setEditName(customer.name || '');
+      setEditPhone(customer.phone || '');
+    }
+  }, [customer]);
 
   useEffect(() => {
     const fetchMemberCard = async () => {
@@ -23,7 +42,7 @@ export default function CustomerProfilePage() {
 
       try {
         setLoading(true);
-        // Try fetching official pass from backend
+        // Fetch official active/expired membership pass from backend DB
         const res = await apiClient.get('/membership/my-card', {
           params: {
             email: customer.email,
@@ -31,90 +50,91 @@ export default function CustomerProfilePage() {
           },
         });
 
-        if (res.data?.success && res.data.data) {
+        if (res.data?.success && res.data.data && res.data.data.status !== 'CANCELLED') {
           setMembershipCard(res.data.data);
           return;
         }
+        setMembershipCard(null);
       } catch {
-        // Fallback: check local storage or generate verified card for active member demo
+        // No active/purchased membership pass in DB
+        setMembershipCard(null);
+      } finally {
+        setLoading(false);
       }
-
-      // If user is logged in, check if a membership was purchased locally
-      try {
-        const localPass = localStorage.getItem(`gn_membership_${customer.email}`);
-        if (localPass) {
-          setMembershipCard(JSON.parse(localPass));
-          return;
-        }
-      } catch {
-        // ignore
-      }
-
-      // Generate a deterministic and unique pass ID for each member based on their email & id
-      const getUniqueMemberPassId = (email: string, id?: string) => {
-        const cleanEmail = (email || 'member@gymnation.com').toLowerCase().trim();
-        const storageKey = `gn_member_pass_id_${cleanEmail}`;
-        try {
-          const cached = localStorage.getItem(storageKey);
-          if (cached) return cached;
-        } catch {}
-
-        // FNV-1a 32-bit hash for collision-free, deterministic 8-char hex code
-        const seed = `${cleanEmail}::${id || 'athlete'}`;
-        let hash = 2166136261;
-        for (let i = 0; i < seed.length; i++) {
-          hash ^= seed.charCodeAt(i);
-          hash = Math.imul(hash, 16777619);
-        }
-        const hex = (hash >>> 0).toString(16).toUpperCase().padStart(8, '0');
-        const passId = `GN-ONL-${hex}`;
-        try {
-          localStorage.setItem(storageKey, passId);
-        } catch {}
-        return passId;
-      };
-
-      const uniqueMemberPassId = getUniqueMemberPassId(customer.email, customer.id);
-
-      // Generate a ready-to-view demo athlete pass for registered members
-      const now = new Date();
-      const oneYear = new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000);
-      setMembershipCard({
-        id: `demo_${customer.id || 'mem'}`,
-        membershipNumber: uniqueMemberPassId,
-        name: customer.name,
-        phone: customer.phone || '+91 85110 31349',
-        email: customer.email,
-        planName: 'YEARLY ELITE PASS',
-        price: 1899900,
-        durationDays: 365,
-        durationLabel: 'for 12 months',
-        startDate: now.toISOString(),
-        endDate: oneYear.toISOString(),
-        status: 'ACTIVE',
-        source: 'ONLINE',
-        remainingDays: 365,
-        features: [
-          'Full Gym Floor Access',
-          'Electronic Locker Suite',
-          'Steam Bath Sessions',
-          'Monthly InBody Scans',
-          'Certified Trainer Guidance',
-        ],
-        facility: {
-          gymName: 'GymNation – The Fitness Hub',
-          address: 'Bhatar Main Road, Near Bhatar Char Rasta, Surat, Gujarat 395017',
-          phone: '+91 85110 31349',
-          whatsapp: '+91 85110 31349',
-          timings: '6:00 AM – 10:00 PM',
-        },
-      });
-
-      setLoading(false);
     };
 
     fetchMemberCard();
+
+    const fetchMyOrders = async () => {
+      if (!customer) {
+        setOrdersLoading(false);
+        return;
+      }
+      try {
+        setOrdersLoading(true);
+        const res = await apiClient.get('/orders/my-orders');
+        if (res.data?.success && Array.isArray(res.data.data)) {
+          setMyOrders(res.data.data);
+        }
+      } catch {
+        setMyOrders([]);
+      } finally {
+        setOrdersLoading(false);
+      }
+    };
+    fetchMyOrders();
   }, [customer]);
+
+  const handleTrackByNumber = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = trackOrderInput.trim().toUpperCase();
+    if (!clean) return;
+    try {
+      setTrackingLoading(true);
+      setTrackError(null);
+      const res = await apiClient.get('/orders/track', { params: { orderNumber: clean } });
+      if (res.data?.success && res.data.data) {
+        setTrackedOrder(res.data.data);
+      }
+    } catch (err: any) {
+      setTrackedOrder(null);
+      setTrackError(err.response?.data?.message || 'Order not found. Check your order number.');
+    } finally {
+      setTrackingLoading(false);
+    }
+  };
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setProfileMsg(null);
+    const nameCheck = validateName(editName);
+    if (!nameCheck.isValid) {
+      setProfileMsg({ type: 'error', text: nameCheck.error || 'Please enter a valid full name.' });
+      return;
+    }
+    let cleanPhone: string | undefined;
+    if (editPhone.trim()) {
+      const phoneCheck = validateIndianPhone(editPhone);
+      if (!phoneCheck.isValid) {
+        setProfileMsg({ type: 'error', text: phoneCheck.error || 'Please enter a valid 10-digit Indian phone.' });
+        return;
+      }
+      cleanPhone = phoneCheck.cleanPhone;
+    }
+    try {
+      setSavingProfile(true);
+      await updateProfile(editName.trim(), cleanPhone);
+      setIsEditingProfile(false);
+      setProfileMsg({ type: 'success', text: 'Profile information updated successfully.' });
+    } catch (err: any) {
+      setProfileMsg({
+        type: 'error',
+        text: err.response?.data?.message || err.message || 'Failed to update profile.',
+      });
+    } finally {
+      setSavingProfile(false);
+    }
+  };
 
   if (!isAuthenticated || !customer) {
     return (
@@ -185,22 +205,42 @@ export default function CustomerProfilePage() {
                 <h1 className="font-sans font-bold text-xl text-white">
                   {customer.name}
                 </h1>
-                <span className="px-2 py-0.5 bg-emerald-950/80 text-emerald-400 border border-emerald-600 font-mono text-[10px] font-semibold uppercase">
-                  VERIFIED MEMBER
-                </span>
+                {membershipCard ? (
+                  <span className={`px-2 py-0.5 font-mono text-[10px] font-semibold uppercase border ${
+                    membershipCard.status === 'ACTIVE'
+                      ? 'bg-emerald-950/80 text-emerald-400 border-emerald-600'
+                      : 'bg-red-950/80 text-red-400 border-red-600'
+                  }`}>
+                    {membershipCard.status === 'ACTIVE' ? 'ACTIVE MEMBER' : 'EXPIRED PASS'}
+                  </span>
+                ) : (
+                  <span className="px-2 py-0.5 bg-zinc-900 text-zinc-400 border border-zinc-700 font-mono text-[10px] font-semibold uppercase">
+                    REGISTERED USER
+                  </span>
+                )}
               </div>
               <p className="text-xs font-mono text-zinc-400 mt-0.5">
-                {customer.email} &bull; {customer.phone || '+91 85110 31349'}
+                {customer.email} {customer.phone ? `• ${customer.phone}` : '• Phone not added'}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setProfileMsg(null);
+                setIsEditingProfile((prev) => !prev);
+              }}
+              className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white font-sans font-bold text-xs uppercase tracking-wider transition-colors border border-white/20"
+            >
+              {isEditingProfile ? 'CLOSE EDIT' : '✎ EDIT PROFILE'}
+            </button>
             <Link
               href="/membership"
-              className="px-4 py-2.5 bg-white/10 hover:bg-[#F2B91D] hover:text-black text-white font-sans font-bold text-xs uppercase tracking-wider transition-colors border border-white/20 flex items-center gap-1.5"
+              className="px-4 py-2.5 bg-[#F2B91D] hover:bg-white text-black font-sans font-bold text-xs uppercase tracking-wider transition-colors flex items-center gap-1.5"
             >
-              <span>⚡ UPGRADE PLAN</span>
+              <span>{membershipCard ? '⚡ UPGRADE PLAN' : '🏋️ PURCHASE GYM MEMBERSHIP'}</span>
             </Link>
             <button
               onClick={logout}
@@ -213,6 +253,67 @@ export default function CustomerProfilePage() {
             </button>
           </div>
         </div>
+
+        {profileMsg && (
+          <div
+            className={`p-4 text-xs font-mono border ${
+              profileMsg.type === 'success'
+                ? 'bg-emerald-950/60 border-emerald-700 text-emerald-300'
+                : 'bg-red-950/60 border-red-700 text-red-300'
+            }`}
+          >
+            {profileMsg.text}
+          </div>
+        )}
+
+        {isEditingProfile && (
+          <form
+            onSubmit={handleSaveProfile}
+            className="p-6 bg-[#161313] border border-[#F2B91D]/40 space-y-4 shadow-xl"
+          >
+            <h2 className="font-heading text-xl font-bold uppercase text-white tracking-wide">
+              UPDATE PROFILE INFORMATION
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
+              <div>
+                <label className="block text-zinc-400 uppercase mb-1">FULL NAME *</label>
+                <input
+                  type="text"
+                  required
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  className="w-full bg-[#0B0A0A] border border-white/20 px-3.5 py-2.5 text-white focus:outline-none focus:border-[#F2B91D]"
+                />
+              </div>
+              <div>
+                <label className="block text-zinc-400 uppercase mb-1">MOBILE NUMBER (10-DIGIT INDIA)</label>
+                <input
+                  type="tel"
+                  value={editPhone}
+                  onChange={(e) => setEditPhone(e.target.value)}
+                  placeholder="9876543210"
+                  className="w-full bg-[#0B0A0A] border border-white/20 px-3.5 py-2.5 text-white focus:outline-none focus:border-[#F2B91D]"
+                />
+              </div>
+            </div>
+            <div className="flex items-center justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setIsEditingProfile(false)}
+                className="px-4 py-2 bg-[#0B0A0A] border border-white/20 text-zinc-400 hover:text-white text-xs font-mono uppercase"
+              >
+                CANCEL
+              </button>
+              <button
+                type="submit"
+                disabled={savingProfile}
+                className="px-6 py-2 bg-[#F2B91D] hover:bg-white text-black font-mono font-bold text-xs uppercase tracking-wider disabled:opacity-50"
+              >
+                {savingProfile ? 'SAVING...' : 'SAVE PROFILE'}
+              </button>
+            </div>
+          </form>
+        )}
 
         {/* Digital Membership Card Display Area */}
         <div className="space-y-6">
@@ -228,23 +329,212 @@ export default function CustomerProfilePage() {
             </p>
           </div>
 
-          {membershipCard ? (
+          {loading ? (
+            <div className="p-12 text-center bg-[#161313] border border-white/15 max-w-lg mx-auto font-mono text-xs text-zinc-400 uppercase">
+              CHECKING MEMBERSHIP STATUS...
+            </div>
+          ) : membershipCard ? (
             <DigitalMembershipCard card={membershipCard} showPrintButton={true} />
           ) : (
             <div className="p-12 text-center bg-[#161313] border border-white/15 space-y-4 max-w-lg mx-auto">
               <span className="text-4xl block">🏋️</span>
               <h3 className="font-heading text-xl font-bold uppercase text-white">
-                NO ACTIVE MEMBERSHIP PASS FOUND
+                NO ACTIVE MEMBERSHIP PASS
               </h3>
               <p className="text-xs font-mono text-zinc-400">
-                You haven&apos;t enrolled in a gym pass yet. Join now to get your instant digital membership card.
+                You have not purchased a gym membership yet. Purchase a plan to activate your official GymNation Digital Pass.
               </p>
               <Link
                 href="/membership"
                 className="inline-block px-6 py-3 bg-[#F2B91D] text-black font-sans font-semibold text-xs uppercase tracking-widest hover:bg-white transition-colors"
               >
-                JOIN MEMBERSHIP NOW →
+                PURCHASE GYM MEMBERSHIP →
               </Link>
+            </div>
+          )}
+        </div>
+
+        {/* My Orders & Shiprocket Live Tracking Section */}
+        <div className="space-y-6 pt-4">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/15 pb-4">
+            <div>
+              <span className="text-xs font-mono font-medium uppercase text-[#F2B91D] tracking-widest">
+                ORDER HISTORY &amp; COURIER TRACKING
+              </span>
+              <h2 className="font-heading text-3xl font-bold uppercase text-white tracking-wide">
+                MY ORDERS &amp; TRACKING
+              </h2>
+            </div>
+
+            <form onSubmit={handleTrackByNumber} className="flex gap-2 w-full sm:w-auto">
+              <input
+                type="text"
+                value={trackOrderInput}
+                onChange={(e) => setTrackOrderInput(e.target.value.toUpperCase())}
+                placeholder="Order ID (e.g. GN-2026-000001)"
+                className="flex-1 sm:w-64 bg-[#161313] border border-white/20 px-3 py-2 text-xs font-mono text-white uppercase focus:outline-none focus:border-[#F2B91D]"
+              />
+              <button
+                type="submit"
+                disabled={trackingLoading}
+                className="px-4 py-2 bg-[#F2B91D] hover:bg-white text-black font-mono font-bold text-xs uppercase tracking-wider disabled:opacity-50"
+              >
+                {trackingLoading ? '...' : 'TRACK'}
+              </button>
+            </form>
+          </div>
+
+          {trackError && (
+            <div className="p-3 bg-red-950/60 border border-red-700 text-red-300 text-xs font-mono">
+              {trackError}
+            </div>
+          )}
+
+          {trackedOrder && (
+            <div className="p-5 bg-[#161313] border border-[#F2B91D]/60 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                <div className="font-mono text-xs">
+                  <span className="text-zinc-400">TRACKED ORDER: </span>
+                  <strong className="text-[#F2B91D] text-sm">{trackedOrder.orderNumber}</strong>
+                </div>
+                <span className="px-2.5 py-0.5 bg-[#7A1F25]/50 border border-[#F2B91D]/40 text-[#F2B91D] font-mono text-[10px] font-bold uppercase">
+                  {trackedOrder.status}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                {trackedOrder.timeline?.map((stage: any) => (
+                  <div
+                    key={stage.key}
+                    className={`p-2.5 border text-[10px] font-mono uppercase ${
+                      stage.completed
+                        ? 'bg-emerald-950/50 border-emerald-600 text-emerald-300'
+                        : 'bg-[#0B0A0A] border-white/10 text-zinc-500'
+                    }`}
+                  >
+                    {stage.completed ? '✓ ' : '○ '}
+                    {stage.label}
+                  </div>
+                ))}
+              </div>
+              {trackedOrder.shipment?.awbCode && (
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs font-mono bg-[#0B0A0A] p-3 border border-white/10">
+                  <div>
+                    <span className="text-zinc-400">COURIER: </span>
+                    <span className="text-white font-bold">{trackedOrder.shipment.courierName || 'Shiprocket Partner'}</span>
+                    <span className="text-zinc-500 mx-2">|</span>
+                    <span className="text-zinc-400">AWB: </span>
+                    <span className="text-[#F2B91D] font-bold">{trackedOrder.shipment.awbCode}</span>
+                  </div>
+                  {trackedOrder.shipment.trackingUrl && (
+                    <a
+                      href={trackedOrder.shipment.trackingUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3 py-1.5 bg-[#F2B91D] text-black font-bold uppercase text-[10px] hover:bg-white"
+                    >
+                      LIVE SHIPROCKET TRACKING →
+                    </a>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {ordersLoading ? (
+            <div className="p-8 text-center bg-[#161313] border border-white/15 font-mono text-xs text-zinc-400 uppercase">
+              LOADING YOUR ORDERS...
+            </div>
+          ) : myOrders.length === 0 ? (
+            <div className="p-8 text-center bg-[#161313] border border-white/15 space-y-3">
+              <p className="text-xs font-mono text-zinc-400 uppercase">
+                NO ORDERS FOUND FOR YOUR ACCOUNT YET.
+              </p>
+              <Link
+                href="/products"
+                className="inline-block px-5 py-2.5 bg-[#7A1F25] hover:bg-[#92262D] text-white font-mono font-bold text-xs uppercase"
+              >
+                SHOP SUPPLEMENTS →
+              </Link>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {myOrders.map((ord) => (
+                <div key={ord.id} className="p-5 bg-[#161313] border border-white/15 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
+                    <div>
+                      <div className="font-heading text-lg font-bold text-[#F2B91D] tracking-wider">
+                        {ord.orderNumber}
+                      </div>
+                      <div className="text-[10px] font-mono text-zinc-400 uppercase">
+                        {new Date(ord.createdAt).toLocaleString('en-IN')} &bull; {ord.paymentMethod} ({ord.paymentStatus})
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="font-mono text-sm font-bold text-white">
+                        ₹{(ord.total / 100).toLocaleString('en-IN')}
+                      </span>
+                      <span className="px-2.5 py-1 bg-[#7A1F25]/40 border border-[#F2B91D]/40 text-[#F2B91D] font-mono text-[10px] font-bold uppercase">
+                        {ord.status}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1 text-xs font-mono text-zinc-300">
+                    {ord.items?.map((it: any) => (
+                      <div key={it.id} className="flex justify-between">
+                        <span>
+                          {it.nameSnapshot} &times; {it.qty}
+                        </span>
+                        <span className="text-zinc-400">
+                          ₹{((it.priceSnapshot * it.qty) / 100).toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                    {ord.timeline?.map((stage: any) => (
+                      <div
+                        key={stage.key}
+                        className={`p-2 border text-[10px] font-mono uppercase ${
+                          stage.completed
+                            ? 'bg-emerald-950/50 border-emerald-700 text-emerald-300'
+                            : 'bg-[#0B0A0A] border-white/10 text-zinc-500'
+                        }`}
+                      >
+                        {stage.completed ? '✓ ' : '○ '}
+                        {stage.label}
+                      </div>
+                    ))}
+                  </div>
+
+                  {ord.shipment?.awbCode ? (
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono bg-[#0B0A0A] p-3 border border-white/10">
+                      <div>
+                        <span className="text-zinc-400">COURIER: </span>
+                        <span className="text-white font-bold">{ord.shipment.courierName || 'Shiprocket'}</span>
+                        <span className="text-zinc-500 mx-2">|</span>
+                        <span className="text-zinc-400">AWB: </span>
+                        <span className="text-[#F2B91D] font-bold">{ord.shipment.awbCode}</span>
+                      </div>
+                      {ord.shipment.trackingUrl && (
+                        <a
+                          href={ord.shipment.trackingUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3 py-1 bg-[#F2B91D] text-black font-bold uppercase text-[10px] hover:bg-white"
+                        >
+                          LIVE TRACKING →
+                        </a>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="text-[10px] font-mono text-zinc-500 uppercase">
+                      Courier AWB &amp; Shiprocket live tracking link will appear here once dispatched from Admin Panel.
+                    </div>
+                  )}
+                </div>
+              ))}
             </div>
           )}
         </div>

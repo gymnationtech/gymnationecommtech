@@ -10,6 +10,7 @@ import {
   TagIcon,
   CategoryIcon,
   ProductIcon,
+  StockIcon,
   OrderIcon,
   MembershipIcon,
   FaqIcon,
@@ -33,49 +34,49 @@ interface NavSection {
 
 const NAV_SECTIONS: NavSection[] = [
   {
-    title: 'CORE DESK',
+    title: 'MAIN',
     items: [
-      { label: 'Dashboard & Analytics', href: '/', icon: DashboardIcon },
+      { label: 'Dashboard', href: '/', icon: DashboardIcon },
     ],
   },
   {
-    title: 'STORE & COMMERCE',
+    title: 'STORE',
     items: [
       { label: 'Categories', href: '/categories', icon: CategoryIcon, allowedRoles: ['SUPER_ADMIN', 'MANAGER'] },
-      { label: 'Inventory Matrix', href: '/inventory', icon: ProductIcon, allowedRoles: ['SUPER_ADMIN', 'MANAGER'] },
-      { label: 'Promo Coupons & Offers', href: '/coupons', icon: TagIcon, allowedRoles: ['SUPER_ADMIN', 'MANAGER'] },
-      { label: 'Product Catalog', href: '/products', icon: ProductIcon, allowedRoles: ['SUPER_ADMIN', 'MANAGER'] },
-      { label: 'Orders & Dispatch', href: '/orders', icon: OrderIcon },
+      { label: 'Products', href: '/products', icon: ProductIcon, allowedRoles: ['SUPER_ADMIN', 'MANAGER'] },
+      { label: 'Stock', href: '/inventory', icon: StockIcon, allowedRoles: ['SUPER_ADMIN', 'MANAGER'] },
+      { label: 'Offers & Coupons', href: '/coupons', icon: TagIcon, allowedRoles: ['SUPER_ADMIN', 'MANAGER'] },
+      { label: 'Orders', href: '/orders', icon: OrderIcon },
     ],
   },
   {
-    title: 'MEMBERS & CRM',
+    title: 'MEMBERS',
     items: [
-      { label: 'Membership Desk', href: '/memberships', icon: MembershipIcon },
+      { label: 'Members', href: '/memberships', icon: MembershipIcon },
       { label: 'Membership Plans', href: '/plans', icon: MembershipIcon, allowedRoles: ['SUPER_ADMIN', 'MANAGER'] },
-      { label: 'Trainers Management', href: '/trainers', icon: TrainerIcon, allowedRoles: ['SUPER_ADMIN', 'MANAGER'] },
-      { label: 'Leads & Enquiries', href: '/leads', icon: MailIcon },
+      { label: 'Trainers', href: '/trainers', icon: TrainerIcon, allowedRoles: ['SUPER_ADMIN', 'MANAGER'] },
+      { label: 'Enquiries', href: '/leads', icon: MailIcon },
     ],
   },
   {
-    title: 'WEBSITE CMS',
+    title: 'WEBSITE',
     items: [
-      { label: 'Hero Slider (Video & Visual)', href: '/hero-slides', icon: SliderIcon, allowedRoles: ['SUPER_ADMIN', 'MANAGER'] },
-      { label: 'Offer Marquee', href: '/marquee', icon: TagIcon, allowedRoles: ['SUPER_ADMIN', 'MANAGER'] },
-      { label: 'FAQ & Moderation', href: '/faq', icon: FaqIcon, allowedRoles: ['SUPER_ADMIN', 'MANAGER'] },
+      { label: 'Home Banners', href: '/hero-slides', icon: SliderIcon, allowedRoles: ['SUPER_ADMIN', 'MANAGER'] },
+      { label: 'Top Offer Strip', href: '/marquee', icon: TagIcon, allowedRoles: ['SUPER_ADMIN', 'MANAGER'] },
+      { label: 'FAQs', href: '/faq', icon: FaqIcon, allowedRoles: ['SUPER_ADMIN', 'MANAGER'] },
     ],
   },
   {
-    title: 'SYSTEM & SETTINGS',
+    title: 'SETTINGS',
     items: [
-      { label: 'Site & Store Settings', href: '/settings', icon: SettingsIcon, allowedRoles: ['SUPER_ADMIN'] },
+      { label: 'Store Settings', href: '/settings', icon: SettingsIcon, allowedRoles: ['SUPER_ADMIN'] },
     ],
   },
 ];
 
 export const Sidebar: React.FC = () => {
   const pathname = usePathname();
-  const { user, logout, hasRole } = useAuth();
+  const { logout, hasRole } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
@@ -114,19 +115,8 @@ export const Sidebar: React.FC = () => {
             <span>GYMNATION</span>
           </div>
           <div className="text-[10px] text-gn-gold tracking-widest uppercase mt-0.5 font-mono">
-            THE FITNESS HUB / CONTROL CONSOLE
+            THE FITNESS HUB / ADMIN PANEL
           </div>
-          {user && (
-            <div className="mt-3 pt-3 border-t border-gn-border/50 flex flex-col">
-              <span className="text-xs font-semibold text-gn-ivory truncate">{user.name}</span>
-              <div className="flex items-center gap-2 mt-0.5">
-                <span className="text-[10px] px-1.5 py-0.5 bg-gn-maroon/40 border border-gn-maroon text-gn-ivory font-mono uppercase tracking-wider">
-                  {user.role.replace('_', ' ')}
-                </span>
-                <span className="text-[11px] text-gn-muted truncate">{user.email}</span>
-              </div>
-            </div>
-          )}
         </div>
 
         {/* Navigation list */}

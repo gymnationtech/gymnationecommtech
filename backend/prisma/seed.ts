@@ -18,9 +18,9 @@ async function main() {
   await prisma.membershipPlan.deleteMany({}).catch(() => {});
 
   // 1. Super Admin User
-  const passwordHash = await bcrypt.hash('Admin@GymNation2026!', 10);
+  const passwordHash = await bcrypt.hash('gymnation@surat', 10);
   const adminUser = await prisma.adminUser.upsert({
-    where: { email: 'admin@gymnation.in' },
+    where: { email: 'admin@gymnationsurat.com' },
     update: {
       passwordHash,
       role: AdminRole.SUPER_ADMIN,
@@ -28,7 +28,7 @@ async function main() {
     },
     create: {
       name: 'GymNation Super Admin',
-      email: 'admin@gymnation.in',
+      email: 'admin@gymnationsurat.com',
       passwordHash,
       role: AdminRole.SUPER_ADMIN,
       isActive: true,

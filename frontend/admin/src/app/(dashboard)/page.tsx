@@ -79,6 +79,8 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [salesTimeframe, setSalesTimeframe] = useState<'MONTH' | 'WEEK'>('MONTH');
+  const [hoveredSalesIndex, setHoveredSalesIndex] = useState<number | null>(null);
+  const [hoveredMemberIndex, setHoveredMemberIndex] = useState<number | null>(null);
 
   // Tabs: Operations Desk vs. Website Stats Counters
   const [activeTab, setActiveTab] = useState<'DASHBOARD' | 'STATS'>('DASHBOARD');
@@ -518,57 +520,57 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* KPI 1: Revenue */}
         <div className="bg-gn-surface border border-gn-border p-5 relative overflow-hidden">
-          <div className="text-[10px] font-mono tracking-widest uppercase text-gn-muted flex items-center justify-between">
-            <span>STORE & MEMBERSHIP REVENUE</span>
+          <div className="text-xs font-mono tracking-wider uppercase text-gn-muted flex items-center justify-between">
+            <span>TOTAL REVENUE</span>
             <ChartIcon className="w-4 h-4 text-gn-gold" />
           </div>
           <div className="font-heading text-3xl font-extrabold text-gn-gold mt-2 tracking-wide">
             ₹{(financials.revenueMonthPaise / 100).toLocaleString('en-IN')}
           </div>
-          <div className="text-[10px] font-mono text-zinc-400 mt-2 flex items-center justify-between">
+          <div className="text-xs font-mono text-zinc-300 mt-2 flex items-center justify-between">
             <span>TODAY: ₹{(financials.revenueTodayPaise / 100).toLocaleString('en-IN')}</span>
-            <span>TOTAL: ₹{(financials.totalRevenuePaise / 100).toLocaleString('en-IN')}</span>
+            <span>ALL TIME: ₹{(financials.totalRevenuePaise / 100).toLocaleString('en-IN')}</span>
           </div>
           <div className="absolute top-0 right-0 w-1 h-full bg-gn-gold" />
         </div>
 
         {/* KPI 2: Active Members */}
         <div className="bg-gn-surface border border-gn-border p-5 relative overflow-hidden">
-          <div className="text-[10px] font-mono tracking-widest uppercase text-gn-muted flex items-center justify-between">
-            <span>ACTIVE ENROLLED ATHLETES</span>
+          <div className="text-xs font-mono tracking-wider uppercase text-gn-muted flex items-center justify-between">
+            <span>ACTIVE MEMBERS</span>
             <MembershipIcon className="w-4 h-4 text-gn-maroon" />
           </div>
           <div className="font-heading text-3xl font-extrabold text-gn-ivory mt-2 tracking-wide">
             {memberships.activeCount}
           </div>
-          <div className="text-[10px] font-mono text-zinc-400 mt-2 flex items-center justify-between">
+          <div className="text-xs font-mono text-zinc-300 mt-2 flex items-center justify-between">
             <span>WALK-IN: {memberships.walkInCount}</span>
             <span>ONLINE: {memberships.onlineCount}</span>
           </div>
           <div className="absolute top-0 right-0 w-1 h-full bg-gn-maroon" />
         </div>
 
-        {/* KPI 3: Orders Pending Fulfillment */}
+        {/* KPI 3: Pending Orders */}
         <div className="bg-gn-surface border border-gn-border p-5 relative overflow-hidden">
-          <div className="text-[10px] font-mono tracking-widest uppercase text-gn-muted flex items-center justify-between">
-            <span>PENDING FULFILLMENT</span>
+          <div className="text-xs font-mono tracking-wider uppercase text-gn-muted flex items-center justify-between">
+            <span>PENDING ORDERS</span>
             <OrderIcon className="w-4 h-4 text-blue-400" />
           </div>
           <div className="font-heading text-3xl font-extrabold text-gn-ivory mt-2 tracking-wide flex items-center gap-2">
             <span>{orders.pendingFulfillment}</span>
-            <span className="text-xs font-mono font-normal text-zinc-500">ORDERS</span>
+            <span className="text-xs font-mono font-normal text-zinc-400">ORDERS</span>
           </div>
-          <div className="text-[10px] font-mono text-zinc-400 mt-2 flex items-center justify-between">
+          <div className="text-xs font-mono text-zinc-300 mt-2 flex items-center justify-between">
             <span>TODAY: {orders.ordersToday}</span>
             <span>TOTAL: {orders.totalOrders}</span>
           </div>
           <div className="absolute top-0 right-0 w-1 h-full bg-blue-500" />
         </div>
 
-        {/* KPI 4: Leads Conversion */}
+        {/* KPI 4: Enquiry Conversion */}
         <div className="bg-gn-surface border border-gn-border p-5 relative overflow-hidden">
-          <div className="text-[10px] font-mono tracking-widest uppercase text-gn-muted flex items-center justify-between">
-            <span>LEAD CONVERSION RATE</span>
+          <div className="text-xs font-mono tracking-wider uppercase text-gn-muted flex items-center justify-between">
+            <span>ENQUIRY CONVERSION</span>
             <MailIcon className="w-4 h-4 text-green-400" />
           </div>
           <div className="font-heading text-3xl font-extrabold text-gn-gold mt-2 tracking-wide">
@@ -591,11 +593,11 @@ export default function DashboardPage() {
               <div className="flex items-center gap-2">
                 <ChartIcon className="w-4 h-4 text-gn-gold" />
                 <h3 className="font-heading text-lg font-bold uppercase tracking-wider text-gn-ivory">
-                  PRODUCT SALES TURNOVER
+                  PRODUCT SALES
                 </h3>
               </div>
-              <p className="text-[10px] font-mono uppercase text-zinc-400 mt-0.5">
-                VERTICAL REVENUE VOLUME &bull; BHATAR STORE COMMERCE
+              <p className="text-xs font-mono uppercase text-zinc-300 mt-0.5">
+                STORE SALES SUMMARY
               </p>
             </div>
 
@@ -654,15 +656,37 @@ export default function DashboardPage() {
             const stepX = (width - 2 * padX) / chartPoints.length;
 
             return (
-              <div className="w-full overflow-hidden">
+              <div className="w-full overflow-hidden relative">
+                {hoveredSalesIndex !== null && chartPoints[hoveredSalesIndex] && (() => {
+                  const pt = chartPoints[hoveredSalesIndex];
+                  const barH = (pt.value / maxValue) * chartHeight;
+                  const barCenterX = padX + hoveredSalesIndex * stepX + stepX / 2;
+                  const barTopY = padTop + chartHeight - barH;
+                  const leftPct = Math.min(82, Math.max(18, (barCenterX / width) * 100));
+                  const topPct = Math.max(2, ((barTopY - 46) / height) * 100);
+                  return (
+                    <div
+                      style={{ left: `${leftPct}%`, top: `${topPct}%` }}
+                      className="absolute -translate-x-1/2 z-10 bg-gn-black/95 border border-emerald-400/70 px-3 py-1.5 text-xs font-mono shadow-xl pointer-events-none whitespace-nowrap"
+                    >
+                      <div className="text-emerald-400 font-bold">
+                        {pt.label}: ₹{pt.value.toLocaleString('en-IN')}
+                      </div>
+                      <div className="text-zinc-300 text-[11px]">
+                        {pt.orders} Orders Completed
+                      </div>
+                    </div>
+                  );
+                })()}
                 <svg
                   viewBox={`0 0 ${width} ${height}`}
                   className="w-full h-52 sm:h-56 select-none"
+                  onMouseLeave={() => setHoveredSalesIndex(null)}
                 >
                   <defs>
                     <linearGradient id="barGoldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                      <stop offset="0%" stopColor="#F2B91D" stopOpacity="0.95" />
-                      <stop offset="100%" stopColor="#7A1F25" stopOpacity="0.85" />
+                      <stop offset="0%" stopColor="#34D399" stopOpacity="0.95" />
+                      <stop offset="100%" stopColor="#059669" stopOpacity="0.85" />
                     </linearGradient>
                   </defs>
 
@@ -677,15 +701,15 @@ export default function DashboardPage() {
                           y1={gridY}
                           x2={width - padX / 2}
                           y2={gridY}
-                          stroke="#2E2627"
+                          stroke="#343B49"
                           strokeDasharray="3 3"
                           strokeWidth="1"
                         />
                         <text
                           x={padX - 6}
-                          y={gridY + 3}
-                          fill="#777"
-                          fontSize="9"
+                          y={gridY + 4}
+                          fill="#A6B0C0"
+                          fontSize="11"
                           fontFamily="monospace"
                           textAnchor="end"
                         >
@@ -702,7 +726,18 @@ export default function DashboardPage() {
                     const y = padTop + chartHeight - barH;
 
                     return (
-                      <g key={i} className="group cursor-pointer">
+                      <g
+                        key={i}
+                        className="group cursor-pointer"
+                        onMouseEnter={() => setHoveredSalesIndex(i)}
+                      >
+                        <rect
+                          x={padX + i * stepX}
+                          y={padTop}
+                          width={stepX}
+                          height={chartHeight + padBottom}
+                          fill="transparent"
+                        />
                         {/* Vertical Bar Rect */}
                         <rect
                           x={x}
@@ -710,16 +745,16 @@ export default function DashboardPage() {
                           width={barWidth}
                           height={barH}
                           fill="url(#barGoldGrad)"
-                          stroke="#F2B91D"
-                          strokeWidth="1"
+                          stroke={hoveredSalesIndex === i ? '#FFFFFF' : '#34D399'}
+                          strokeWidth={hoveredSalesIndex === i ? '2' : '1'}
                           className="transition-all hover:brightness-125"
                         />
                         {/* Value on Top */}
                         <text
                           x={x + barWidth / 2}
                           y={y - 6}
-                          fill="#F2B91D"
-                          fontSize="9"
+                          fill="#6EE7B7"
+                          fontSize="11"
                           fontWeight="bold"
                           fontFamily="monospace"
                           textAnchor="middle"
@@ -729,9 +764,9 @@ export default function DashboardPage() {
                         {/* X-axis Label */}
                         <text
                           x={x + barWidth / 2}
-                          y={height - 8}
-                          fill="#bbb"
-                          fontSize="10"
+                          y={height - 6}
+                          fill="#E5E7EB"
+                          fontSize="12"
                           fontWeight="bold"
                           fontFamily="monospace"
                           textAnchor="middle"
@@ -749,55 +784,55 @@ export default function DashboardPage() {
           {/* Bar Graph Summary Footer */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-gn-border text-xs font-mono">
             <div className="p-2.5 bg-gn-black border border-gn-border">
-              <div className="text-[9px] text-zinc-500 uppercase">TURNOVER</div>
-              <div className="font-heading font-extrabold text-base text-gn-gold mt-0.5">
+              <div className="text-[11px] text-zinc-300 font-semibold uppercase">TOTAL SALES</div>
+              <div className="font-heading font-extrabold text-lg text-emerald-400 mt-0.5">
                 {salesTimeframe === 'WEEK' ? '₹3.30L' : '₹8.73L'}
               </div>
             </div>
             <div className="p-2.5 bg-gn-black border border-gn-border">
-              <div className="text-[9px] text-zinc-500 uppercase">RUN-RATE</div>
-              <div className="font-heading font-extrabold text-base text-gn-ivory mt-0.5">
+              <div className="text-[11px] text-zinc-300 font-semibold uppercase">DAILY AVERAGE</div>
+              <div className="font-heading font-extrabold text-lg text-gn-ivory mt-0.5">
                 {salesTimeframe === 'WEEK' ? '₹47k/D' : '₹29k/D'}
               </div>
             </div>
             <div className="p-2.5 bg-gn-black border border-gn-border">
-              <div className="text-[9px] text-zinc-500 uppercase">PEAK SURGE</div>
-              <div className="font-heading font-extrabold text-base text-green-400 mt-0.5">
+              <div className="text-[11px] text-zinc-300 font-semibold uppercase">HIGHEST</div>
+              <div className="font-heading font-extrabold text-lg text-emerald-400 mt-0.5">
                 {salesTimeframe === 'WEEK' ? 'SAT ₹68k' : 'WK 3 ₹2.5L'}
               </div>
             </div>
             <div className="p-2.5 bg-gn-black border border-gn-border">
-              <div className="text-[9px] text-zinc-500 uppercase">ORDERS</div>
-              <div className="font-heading font-extrabold text-base text-blue-400 mt-0.5">
+              <div className="text-[11px] text-zinc-300 font-semibold uppercase">TOTAL ORDERS</div>
+              <div className="font-heading font-extrabold text-lg text-sky-400 mt-0.5">
                 {salesTimeframe === 'WEEK' ? '104' : '273'}
               </div>
             </div>
           </div>
         </div>
 
-        {/* GRAPH 2: MEMBERSHIP ENROLLMENTS & ATHLETE ONBOARDING (VERTICAL BAR GRAPH) */}
+        {/* GRAPH 2: NEW MEMBERSHIPS */}
         <div className="bg-gn-surface border border-gn-border p-5 sm:p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-gn-border pb-4">
             <div>
               <div className="flex items-center gap-2">
                 <MembershipIcon className="w-4 h-4 text-gn-gold" />
                 <h3 className="font-heading text-lg font-bold uppercase tracking-wider text-gn-ivory">
-                  MEMBERSHIP ENROLLMENTS
+                  NEW MEMBERSHIPS
                 </h3>
               </div>
-              <p className="text-[10px] font-mono uppercase text-zinc-400 mt-0.5">
-                VERTICAL ATHLETE ADMISSIONS &bull; ONLINE VS WALK-IN
+              <p className="text-xs font-mono uppercase text-zinc-300 mt-0.5">
+                ONLINE VS WALK-IN JOININGS
               </p>
             </div>
 
             {/* Legend */}
-            <div className="flex items-center gap-3 text-[10px] font-mono">
-              <span className="flex items-center gap-1.5 text-zinc-300">
-                <span className="w-2.5 h-2.5 bg-gn-gold inline-block" />
+            <div className="flex items-center gap-3 text-xs font-mono">
+              <span className="flex items-center gap-1.5 text-zinc-200">
+                <span className="w-3 h-3 bg-sky-400 inline-block" />
                 <span>ONLINE</span>
               </span>
-              <span className="flex items-center gap-1.5 text-zinc-300">
-                <span className="w-2.5 h-2.5 bg-gn-maroon inline-block border border-gn-gold/40" />
+              <span className="flex items-center gap-1.5 text-zinc-200">
+                <span className="w-3 h-3 bg-violet-500 inline-block" />
                 <span>WALK-IN</span>
               </span>
             </div>
@@ -826,15 +861,39 @@ export default function DashboardPage() {
             const stepX = (width - 2 * padX) / memberStats.length;
 
             return (
-              <div className="w-full overflow-hidden">
+              <div className="w-full overflow-hidden relative">
+                {hoveredMemberIndex !== null && memberStats[hoveredMemberIndex] && (() => {
+                  const ms = memberStats[hoveredMemberIndex];
+                  const groupCenterX = padX + hoveredMemberIndex * stepX + stepX / 2;
+                  const topBarY = Math.min(
+                    padTop + chartHeight - (ms.online / maxM) * chartHeight,
+                    padTop + chartHeight - (ms.walkIn / maxM) * chartHeight
+                  );
+                  const leftPct = Math.min(80, Math.max(20, (groupCenterX / width) * 100));
+                  const topPct = Math.max(2, ((topBarY - 46) / height) * 100);
+                  return (
+                    <div
+                      style={{ left: `${leftPct}%`, top: `${topPct}%` }}
+                      className="absolute -translate-x-1/2 z-10 bg-gn-black/95 border border-sky-400/70 px-3 py-1.5 text-xs font-mono shadow-xl pointer-events-none whitespace-nowrap"
+                    >
+                      <div className="text-white font-bold">
+                        {ms.month} — {ms.online + ms.walkIn} Athletes
+                      </div>
+                      <div className="text-sky-400 text-[11px]">
+                        Online: {ms.online} &bull; <span className="text-violet-400">Walk-In: {ms.walkIn}</span>
+                      </div>
+                    </div>
+                  );
+                })()}
                 <svg
                   viewBox={`0 0 ${width} ${height}`}
                   className="w-full h-52 sm:h-56 select-none"
+                  onMouseLeave={() => setHoveredMemberIndex(null)}
                 >
                   <defs>
                     <linearGradient id="barMaroonGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                      <stop offset="0%" stopColor="#A82830" stopOpacity="0.95" />
-                      <stop offset="100%" stopColor="#4A1216" stopOpacity="0.9" />
+                      <stop offset="0%" stopColor="#8B5CF6" stopOpacity="0.95" />
+                      <stop offset="100%" stopColor="#6D28D9" stopOpacity="0.9" />
                     </linearGradient>
                   </defs>
 
@@ -849,15 +908,15 @@ export default function DashboardPage() {
                           y1={gridY}
                           x2={width - padX / 2}
                           y2={gridY}
-                          stroke="#2E2627"
+                          stroke="#343B49"
                           strokeDasharray="3 3"
                           strokeWidth="1"
                         />
                         <text
                           x={padX - 6}
-                          y={gridY + 3}
-                          fill="#777"
-                          fontSize="9"
+                          y={gridY + 4}
+                          fill="#A6B0C0"
+                          fontSize="11"
                           fontFamily="monospace"
                           textAnchor="end"
                         >
@@ -880,27 +939,38 @@ export default function DashboardPage() {
                     const yWalkIn = padTop + chartHeight - hWalkIn;
 
                     return (
-                      <g key={i} className="group cursor-pointer">
-                        {/* Bar 1: Online (Gold) */}
+                      <g
+                        key={i}
+                        className="group cursor-pointer"
+                        onMouseEnter={() => setHoveredMemberIndex(i)}
+                      >
+                        <rect
+                          x={padX + i * stepX}
+                          y={padTop}
+                          width={stepX}
+                          height={chartHeight + padBottom}
+                          fill="transparent"
+                        />
+                        {/* Bar 1: Online (Sky Blue) */}
                         <rect
                           x={xOnline}
                           y={yOnline}
                           width={singleBarWidth}
                           height={hOnline}
-                          fill="#F2B91D"
-                          stroke="#F2B91D"
-                          strokeWidth="1"
+                          fill="#38BDF8"
+                          stroke={hoveredMemberIndex === i ? '#FFFFFF' : '#38BDF8'}
+                          strokeWidth={hoveredMemberIndex === i ? '2' : '1'}
                           className="transition-all hover:brightness-125"
                         />
-                        {/* Bar 2: Walk-In (Maroon) */}
+                        {/* Bar 2: Walk-In (Violet) */}
                         <rect
                           x={xWalkIn}
                           y={yWalkIn}
                           width={singleBarWidth}
                           height={hWalkIn}
                           fill="url(#barMaroonGrad)"
-                          stroke="#A82830"
-                          strokeWidth="1"
+                          stroke={hoveredMemberIndex === i ? '#FFFFFF' : '#8B5CF6'}
+                          strokeWidth={hoveredMemberIndex === i ? '2' : '1'}
                           className="transition-all hover:brightness-125"
                         />
 
@@ -908,8 +978,8 @@ export default function DashboardPage() {
                         <text
                           x={groupCenterX}
                           y={Math.min(yOnline, yWalkIn) - 6}
-                          fill="#fff"
-                          fontSize="9"
+                          fill="#F4F6FA"
+                          fontSize="11"
                           fontWeight="bold"
                           fontFamily="monospace"
                           textAnchor="middle"
@@ -920,9 +990,9 @@ export default function DashboardPage() {
                         {/* X-axis Month Label */}
                         <text
                           x={groupCenterX}
-                          y={height - 8}
-                          fill="#bbb"
-                          fontSize="10"
+                          y={height - 6}
+                          fill="#E5E7EB"
+                          fontSize="12"
                           fontWeight="bold"
                           fontFamily="monospace"
                           textAnchor="middle"
@@ -940,27 +1010,27 @@ export default function DashboardPage() {
           {/* Membership Bar Graph Summary Footer */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-gn-border text-xs font-mono">
             <div className="p-2.5 bg-gn-black border border-gn-border">
-              <div className="text-[9px] text-zinc-500 uppercase">ACTIVE PASSES</div>
-              <div className="font-heading font-extrabold text-base text-green-400 mt-0.5">
-                {memberships.activeCount || 22} ATHLETES
+              <div className="text-[11px] text-zinc-300 font-semibold uppercase">ACTIVE MEMBERS</div>
+              <div className="font-heading font-extrabold text-lg text-emerald-400 mt-0.5">
+                {memberships.activeCount || 22} MEMBERS
               </div>
             </div>
             <div className="p-2.5 bg-gn-black border border-gn-border">
-              <div className="text-[9px] text-zinc-500 uppercase">ONLINE PORTAL</div>
-              <div className="font-heading font-extrabold text-base text-gn-gold mt-0.5">
-                {memberships.onlineCount || 14} ATHLETES
+              <div className="text-[11px] text-zinc-300 font-semibold uppercase">ONLINE JOININGS</div>
+              <div className="font-heading font-extrabold text-lg text-sky-400 mt-0.5">
+                {memberships.onlineCount || 14} MEMBERS
               </div>
             </div>
             <div className="p-2.5 bg-gn-black border border-gn-border">
-              <div className="text-[9px] text-zinc-500 uppercase">WALK-IN DESK</div>
-              <div className="font-heading font-extrabold text-base text-amber-400 mt-0.5">
-                {memberships.walkInCount || 14} ATHLETES
+              <div className="text-[11px] text-zinc-300 font-semibold uppercase">WALK-IN JOININGS</div>
+              <div className="font-heading font-extrabold text-lg text-violet-400 mt-0.5">
+                {memberships.walkInCount || 14} MEMBERS
               </div>
             </div>
             <div className="p-2.5 bg-gn-black border border-gn-border">
-              <div className="text-[9px] text-zinc-500 uppercase">EXPIRING (7D)</div>
-              <div className="font-heading font-extrabold text-base text-red-400 mt-0.5">
-                {memberships.expiringIn7DaysCount || 5} PASSES
+              <div className="text-[11px] text-zinc-300 font-semibold uppercase">EXPIRING (7 DAYS)</div>
+              <div className="font-heading font-extrabold text-lg text-red-400 mt-0.5">
+                {memberships.expiringIn7DaysCount || 5} MEMBERS
               </div>
             </div>
           </div>

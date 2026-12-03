@@ -400,3 +400,69 @@ export const trackOrderEndpoint = async (req: Request, res: Response, next: Next
     next(error);
   }
 };
+
+export const getMyOrdersEndpoint = async (
+  req: AuthenticatedCustomerRequest,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const customer = req.customer!;
+    const orders = await prisma.order.findMany({
+      where: {
+        OR: [
+          { customerId: customer.id },
+          { guestEmail: customer.email },
+        ],
+      },
+      include: {
+        items: true,
+        shipment: true,
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    const formatted = orders.map((order) => ({
+      id: order.id,
+      orderNumber: order.orderNumber,
+      status: order.status,
+      paymentStatus: order.paymentStatus,
+      paymentMethod: order.paymentMethod,
+      subtotal: order.subtotal,
+      discount: order.discount,
+      shippingFee: order.shippingFee,
+      total: order.total,
+      createdAt: order.createdAt,
+      items: order.items,
+      shippingAddress: order.shippingAddress,
+      shipment: order.shipment,
+      timeline: [
+        { key: 'ORDER_PLACED', label: 'Order Placed', completed: true, date: order.createdAt },
+        {
+          key: 'PAID',
+          label: 'Payment Verified',
+          completed: order.status !== OrderStatus.PENDING_PAYMENT && order.status !== OrderStatus.CANCELLED,
+        },
+        {
+          key: 'PROCESSING',
+          label: 'Packed & Ready',
+          completed: ['PROCESSING', 'SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED'].includes(order.status),
+        },
+        {
+          key: 'SHIPPED',
+          label: 'Handed to Courier',
+          completed: ['SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED'].includes(order.status),
+        },
+        {
+          key: 'DELIVERED',
+          label: 'Delivered',
+          completed: order.status === OrderStatus.DELIVERED,
+        },
+      ],
+    }));
+
+    return sendSuccess(res, formatted, 'Customer orders retrieved');
+  } catch (error) {
+    next(error);
+  }
+};

@@ -9,3 +9,17 @@ export const apiClient = axios.create({
     'Content-Type': 'application/json',
   },
 });
+
+if (typeof window !== 'undefined') {
+  apiClient.interceptors.request.use((config) => {
+    try {
+      const token = localStorage.getItem('gn_customer_token');
+      if (token && !config.headers.Authorization) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+    } catch {
+      // ignore
+    }
+    return config;
+  });
+}

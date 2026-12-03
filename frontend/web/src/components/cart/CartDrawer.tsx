@@ -1,10 +1,12 @@
 'use client';
 
 import React from 'react';
+import { useRouter } from 'next/navigation';
 import { useCart } from '../../context/CartContext';
 import { CloseIcon, CartIcon } from '../common/Icons';
 
 export const CartDrawer: React.FC = () => {
+  const router = useRouter();
   const {
     items,
     removeItem,
@@ -13,7 +15,6 @@ export const CartDrawer: React.FC = () => {
     totalCount,
     isDrawerOpen,
     setIsDrawerOpen,
-    setIsCheckoutOpen,
   } = useCart();
 
   if (!isDrawerOpen) return null;
@@ -129,7 +130,7 @@ export const CartDrawer: React.FC = () => {
             <button
               onClick={() => {
                 setIsDrawerOpen(false);
-                setIsCheckoutOpen(true);
+                router.push('/checkout');
               }}
               className="w-full py-4 bg-gn-gold hover:bg-yellow-400 text-gn-black font-heading font-extrabold text-base uppercase tracking-wider transition-colors shadow-lg"
             >

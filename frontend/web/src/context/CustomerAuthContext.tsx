@@ -17,6 +17,7 @@ interface CustomerAuthContextType {
   loading: boolean;
   login: (email: string, password: string) => Promise<boolean>;
   register: (name: string, email: string, password: string, phone?: string) => Promise<boolean>;
+  updateProfile: (name: string, phone?: string) => Promise<void>;
   logout: () => void;
   isAuthModalOpen: boolean;
   authModalMode: 'login' | 'register';
@@ -160,6 +161,26 @@ export const CustomerAuthProvider: React.FC<{ children: React.ReactNode }> = ({ 
     }
   };
 
+  const updateProfile = async (name: string, phone?: string) => {
+    const authToken = token || localStorage.getItem('gn_customer_token');
+    const res = await apiClient.put(
+      '/auth/me',
+      { name, phone },
+      authToken ? { headers: { Authorization: `Bearer ${authToken}` } } : undefined
+    );
+    const updatedUser: CustomerUser = res.data?.data || {
+      ...(customer as CustomerUser),
+      name,
+      phone,
+    };
+    setCustomer(updatedUser);
+    try {
+      localStorage.setItem('gn_customer_user', JSON.stringify(updatedUser));
+    } catch {
+      // ignore
+    }
+  };
+
   return (
     <CustomerAuthContext.Provider
       value={{
@@ -169,6 +190,7 @@ export const CustomerAuthProvider: React.FC<{ children: React.ReactNode }> = ({ 
         loading,
         login,
         register,
+        updateProfile,
         logout,
         isAuthModalOpen,
         authModalMode,

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useCart } from '../../../context/CartContext';
 import { useWishlist } from '../../../context/WishlistContext';
 import {
@@ -229,8 +229,9 @@ const ALL_SUGGESTED_PRODUCTS: SuggestedProduct[] = [
 
 export default function ProductDetailPage() {
   const params = useParams();
+  const router = useRouter();
   const slug = (params?.slug as string) || 'gold-standard-100-whey-protein';
-  const { addItem, setIsDrawerOpen, setIsCheckoutOpen } = useCart();
+  const { addItem, setIsDrawerOpen } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
 
   // Fallback product by slug
@@ -411,7 +412,8 @@ export default function ProductDetailPage() {
       sku: currentWeight.sku || `${product.slug.toUpperCase()}-${selectedFlavor.slice(0, 3).toUpperCase()}`,
       weightGrams: currentWeight.weightGrams || (currentWeight.label.includes('10 LB') ? 4500 : 1000),
     });
-    setIsCheckoutOpen(true);
+    setIsDrawerOpen(false);
+    router.push('/checkout');
   };
 
   const handleToggleWishlist = () => {

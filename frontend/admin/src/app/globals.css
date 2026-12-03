@@ -3,13 +3,17 @@
 @tailwind utilities;
 
 :root {
-  --bg-black: #0B0A0A;
-  --surface-charcoal: #161313;
+  --bg-black: #171A21;
+  --surface-charcoal: #1E222B;
   --maroon: #7A1F25;
-  --deep-maroon: #4A1216;
+  --deep-maroon: #5A161B;
   --gold: #F2B91D;
-  --ivory: #F4EFE8;
-  --border-dark: #2E2627;
+  --ivory: #F4F6FA;
+  --border-dark: #343B49;
+}
+
+html {
+  font-size: 16.5px;
 }
 
 * {
@@ -38,11 +42,11 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 ::-webkit-scrollbar-track {
-  background: #0B0A0A;
+  background: #171A21;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2E2627;
+  background: #343B49;
 }
 
 ::-webkit-scrollbar-thumb:hover {

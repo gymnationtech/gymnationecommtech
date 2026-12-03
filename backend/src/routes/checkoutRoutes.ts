@@ -19,6 +19,7 @@ import {
   verifyPaymentEndpoint,
   razorpayWebhookEndpoint,
   trackOrderEndpoint,
+  getMyOrdersEndpoint,
 } from '../controllers/checkout/checkoutController.js';
 import { requireAdminAuth, requireRole, requireCustomerAuth, optionalCustomerAuth } from '../middlewares/authMiddleware.js';
 import { validateBody } from '../middlewares/validate.js';
@@ -56,8 +57,9 @@ checkoutRouter.post(
 // Razorpay Webhooks (uses raw body for signature verification)
 checkoutRouter.post('/webhooks/razorpay', razorpayWebhookEndpoint);
 
-// Public Order Tracking
+// Public Order Tracking & Customer Orders
 checkoutRouter.get('/orders/track', trackOrderEndpoint);
+checkoutRouter.get('/orders/my-orders', requireCustomerAuth, getMyOrdersEndpoint);
 
 // ================= LOGGED-IN CUSTOMER CART ROUTES =================
 checkoutRouter.get('/cart', requireCustomerAuth, getCustomerCart);

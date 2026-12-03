@@ -61,14 +61,31 @@ export const calculateCartTotals = async (params: {
     throw new AppError('Cart cannot be empty', 400);
   }
 
+  // Merge duplicate variantIds so stock checks cannot be bypassed by splitting quantities
+  const mergedMap = new Map<string, number>();
+  for (const rawItem of items) {
+    if (!rawItem?.variantId || !Number.isInteger(rawItem.qty) || rawItem.qty < 1 || rawItem.qty > 99) {
+      throw new AppError('Invalid item quantity (must be an integer between 1 and 99)', 400);
+    }
+    mergedMap.set(rawItem.variantId, (mergedMap.get(rawItem.variantId) || 0) + rawItem.qty);
+  }
+  const normalizedItems = Array.from(mergedMap.entries()).map(([variantId, qty]) => ({ variantId, qty }));
+
   // 1. Fetch site settings
   const settings = await prisma.siteSetting.findUnique({ where: { id: 'singleton' } });
+  if (paymentMethod === 'COD' && settings && !settings.codEnabled) {
+    throw new AppError('Cash on Delivery is currently unavailable', 400);
+  }
+  if (paymentMethod === 'STORE_PICKUP' && settings && !settings.storePickupEnabled) {
+    throw new AppError('Store Pickup is currently unavailable', 400);
+  }
+
   const freeShippingThreshold = settings?.freeShippingThreshold ?? 99900; // ₹999
   const flatShippingFee = settings?.flatShippingFee ?? 9900; // ₹99
   const codFee = settings?.codFee ?? 5000; // ₹50
 
   // 2. Fetch all variants with their products
-  const variantIds = items.map((i) => i.variantId);
+  const variantIds = normalizedItems.map((i) => i.variantId);
   const dbVariants = await prisma.productVariant.findMany({
     where: { id: { in: variantIds }, isActive: true },
     include: { product: true },
@@ -91,7 +108,7 @@ export const calculateCartTotals = async (params: {
 
   const resultItems: PricingResultItem[] = [];
 
-  for (const item of items) {
+  for (const item of normalizedItems) {
     const variant = variantMap.get(item.variantId);
     if (!variant || !variant.product || variant.product.deletedAt || !variant.product.isActive) {
       throw new AppError(`Item "${item.variantId}" is no longer available`, 400);
@@ -205,6 +222,13 @@ export const calculateCartTotals = async (params: {
   }
 
   const total = Math.max(0, subtotal - discount + shippingFee);
+
+  if (paymentMethod === 'COD' && settings?.codMaxOrderValue && total > settings.codMaxOrderValue) {
+    throw new AppError(
+      `Cash on Delivery is only available for orders up to ₹${(settings.codMaxOrderValue / 100).toLocaleString('en-IN')}`,
+      400
+    );
+  }
 
   return {
     items: resultItems,

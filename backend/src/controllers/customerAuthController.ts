@@ -158,6 +158,33 @@ export const getCustomerProfile = async (req: AuthenticatedCustomerRequest, res:
   return sendSuccess(res, req.customer, 'Customer profile retrieved');
 };
 
+export const updateCustomerProfile = async (
+  req: AuthenticatedCustomerRequest,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { name, phone } = req.body;
+    const updated = await prisma.customer.update({
+      where: { id: req.customer!.id },
+      data: {
+        name: name.trim(),
+        ...(phone !== undefined && { phone: phone || null }),
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        createdAt: true,
+      },
+    });
+    return sendSuccess(res, updated, 'Profile updated successfully');
+  } catch (error) {
+    next(error);
+  }
+};
+
 // Customer Addresses CRUD
 export const listCustomerAddresses = async (req: AuthenticatedCustomerRequest, res: Response, next: NextFunction) => {
   try {
