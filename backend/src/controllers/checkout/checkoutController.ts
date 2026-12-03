@@ -35,27 +35,30 @@ export const createOrderEndpoint = async (req: AuthenticatedCustomerRequest, res
     const customerId = req.customer?.id || null;
     const finalBillingAddress = billingAddress || shippingAddress;
 
-    // 1. Re-price all items directly from database
-    const calculation = await calculateCartTotals({
-      items,
-      couponCode,
-      state: shippingAddress.state,
-      paymentMethod,
-    });
-
-    const orderNumber = await generateOrderNumber();
+    // 1. Re-price all items directly from database & generate order number in parallel
+    const [calculation, orderNumber] = await Promise.all([
+      calculateCartTotals({
+        items,
+        couponCode,
+        state: shippingAddress.state,
+        paymentMethod,
+      }),
+      generateOrderNumber(),
+    ]);
     const stockReservedUntil = new Date(Date.now() + 15 * 60 * 1000); // 15 mins lock
 
     // 2. Execute atomic order creation transaction
     const createdOrder = await prisma.$transaction(async (tx) => {
-      // Re-verify stock inside transaction
+      // Re-verify stock inside transaction in a single query
+      const variantIds = calculation.items.map((i) => i.variantId);
+      const dbVars = await tx.productVariant.findMany({
+        where: { id: { in: variantIds } },
+        select: { id: true, stock: true },
+      });
+      const stockMap = new Map(dbVars.map((v) => [v.id, v.stock]));
       for (const item of calculation.items) {
-        const v = await tx.productVariant.findUnique({
-          where: { id: item.variantId },
-          select: { stock: true },
-        });
-
-        if (!v || v.stock < item.qty) {
+        const avail = stockMap.get(item.variantId);
+        if (avail === undefined || avail < item.qty) {
           throw new AppError(`Stock for "${item.productName} - ${item.variantLabel}" is no longer available`, 400);
         }
       }
@@ -123,8 +126,7 @@ export const createOrderEndpoint = async (req: AuthenticatedCustomerRequest, res
         },
       });
 
-      // Save initial payment record
-      await prisma.payment.create({
+      const paymentCreatePromise = prisma.payment.create({
         data: {
           orderId: createdOrder.id,
           provider: 'RAZORPAY',
@@ -135,6 +137,12 @@ export const createOrderEndpoint = async (req: AuthenticatedCustomerRequest, res
         },
       });
 
+      const cartClearPromise = customerId
+        ? prisma.cartItem.deleteMany({ where: { cart: { customerId } } }).catch(() => {})
+        : Promise.resolve();
+
+      await Promise.all([paymentCreatePromise, cartClearPromise]);
+
       razorpayData = {
         orderId: createdOrder.id,
         orderNumber: createdOrder.orderNumber,
@@ -143,10 +151,7 @@ export const createOrderEndpoint = async (req: AuthenticatedCustomerRequest, res
         currency: rzpOrder.currency,
         key: env.RAZORPAY_KEY_ID,
       };
-    }
-
-    // Clear logged-in user's cart
-    if (customerId) {
+    } else if (customerId) {
       await prisma.cartItem.deleteMany({
         where: { cart: { customerId } },
       }).catch(() => {});
@@ -195,7 +200,7 @@ export const verifyPaymentEndpoint = async (req: Request, res: Response, next: N
     }
 
     // Atomic stock decrement and order marking
-    await prisma.$transaction(async (tx) => {
+    const updatedOrder = await prisma.$transaction(async (tx) => {
       // 1. Decrement stock for each item
       for (const item of order.items) {
         if (item.variantId) {
@@ -207,7 +212,7 @@ export const verifyPaymentEndpoint = async (req: Request, res: Response, next: N
       }
 
       // 2. Mark order as PAID & clear lock
-      await tx.order.update({
+      const ord = await tx.order.update({
         where: { id: order.id },
         data: {
           status: OrderStatus.PAID,
@@ -234,6 +239,8 @@ export const verifyPaymentEndpoint = async (req: Request, res: Response, next: N
           data: { usedCount: { increment: 1 } },
         });
       }
+
+      return ord;
     });
 
     logger.info(`Order ${order.orderNumber} successfully marked PAID with payment ID ${razorpayPaymentId}`);
@@ -241,7 +248,8 @@ export const verifyPaymentEndpoint = async (req: Request, res: Response, next: N
     return sendSuccess(
       res,
       {
-        orderNumber: order.orderNumber,
+        order: updatedOrder,
+        orderNumber: updatedOrder.orderNumber,
         status: OrderStatus.PAID,
       },
       'Payment verified successfully'
@@ -412,7 +420,12 @@ export const getMyOrdersEndpoint = async (
       where: {
         OR: [
           { customerId: customer.id },
-          { guestEmail: customer.email },
+          {
+            AND: [
+              { customerId: null },
+              { guestEmail: { equals: customer.email, mode: 'insensitive' } },
+            ],
+          },
         ],
       },
       include: {

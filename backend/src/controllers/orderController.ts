@@ -695,19 +695,19 @@ export const generateOrderInvoiceHtml = async (
         const igstRs = (item.igstAmount / 100).toFixed(2);
 
         return `
-          <tr style="border-bottom: 1px solid #222;">
-            <td style="padding: 10px 8px; text-align: center; color: #888;">${idx + 1}</td>
-            <td style="padding: 10px 8px; color: #f4efe8; font-weight: 600;">
+          <tr style="border-bottom: 1px solid #E2E8F0;">
+            <td style="padding: 12px 10px; text-align: center; color: #64748B;">${idx + 1}</td>
+            <td style="padding: 12px 10px; color: #0F172A; font-weight: 600;">
               ${item.nameSnapshot}
-              <div style="font-size: 11px; color: #888; font-family: monospace;">SKU: ${item.skuSnapshot}</div>
+              <div style="font-size: 11px; color: #64748B; font-family: monospace; margin-top: 2px;">SKU: ${item.skuSnapshot}</div>
             </td>
-            <td style="padding: 10px 8px; text-align: center; color: #aaa; font-family: monospace;">21069099</td>
-            <td style="padding: 10px 8px; text-align: center; color: #f4efe8;">${item.qty}</td>
-            <td style="padding: 10px 8px; text-align: right; color: #f4efe8;">₹${(item.priceSnapshot / 100).toFixed(2)}</td>
-            <td style="padding: 10px 8px; text-align: right; color: #aaa;">₹${taxableRs}</td>
-            <td style="padding: 10px 8px; text-align: center; color: #888;">${item.gstRate}%</td>
-            <td style="padding: 10px 8px; text-align: right; color: #aaa;">${isGujarat ? `CGST: ₹${cgstRs}<br/>SGST: ₹${sgstRs}` : `IGST: ₹${igstRs}`}</td>
-            <td style="padding: 10px 8px; text-align: right; color: #F2B91D; font-weight: 700;">₹${lineTotalRs}</td>
+            <td style="padding: 12px 10px; text-align: center; color: #475569; font-family: monospace;">21069099</td>
+            <td style="padding: 12px 10px; text-align: center; color: #0F172A; font-weight: 600;">${item.qty}</td>
+            <td style="padding: 12px 10px; text-align: right; color: #334155;">₹${(item.priceSnapshot / 100).toFixed(2)}</td>
+            <td style="padding: 12px 10px; text-align: right; color: #475569;">₹${taxableRs}</td>
+            <td style="padding: 12px 10px; text-align: center; color: #64748B;">${item.gstRate}%</td>
+            <td style="padding: 12px 10px; text-align: right; color: #475569; font-size: 12px;">${isGujarat ? `CGST: ₹${cgstRs}<br/>SGST: ₹${sgstRs}` : `IGST: ₹${igstRs}`}</td>
+            <td style="padding: 12px 10px; text-align: right; color: #0F172A; font-weight: 700;">₹${lineTotalRs}</td>
           </tr>
         `;
       })
@@ -717,127 +717,130 @@ export const generateOrderInvoiceHtml = async (
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>GST Tax Invoice - ${invoiceNumber}</title>
+  <title>Tax Invoice - ${invoiceNumber}</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Manrope:wght@400;500;600;700&display=swap');
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background-color: #0b0a0a;
-      color: #f4efe8;
+      background-color: #F1F5F9;
+      color: #0F172A;
       font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
       font-size: 13px;
       line-height: 1.5;
-      padding: 40px;
+      padding: 32px 16px;
     }
     .invoice-card {
-      max-width: 900px;
+      max-width: 880px;
       margin: 0 auto;
-      background: #161313;
-      border: 1px solid #2a2424;
-      padding: 40px;
-      position: relative;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      padding: 36px 40px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
     }
     .brand-title {
       font-family: 'Barlow Condensed', sans-serif;
-      font-size: 32px;
+      font-size: 28px;
       font-weight: 800;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: #f4efe8;
-      line-height: 1;
+      color: #0F172A;
+      line-height: 1.1;
     }
     .brand-accent {
       color: #7A1F25;
     }
-    .gold-accent {
-      color: #F2B91D;
-    }
     .badge {
       display: inline-block;
       padding: 4px 10px;
-      background: #7A1F25;
-      color: #fff;
-      font-size: 11px;
+      background: #F1F5F9;
+      color: #334155;
+      border: 1px solid #CBD5E1;
+      border-radius: 4px;
+      font-size: 10px;
       font-weight: 700;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
     }
     table {
       width: 100%;
       border-collapse: collapse;
-      margin: 25px 0;
+      margin: 24px 0;
     }
     th {
-      background: #1f1b1b;
-      padding: 10px 8px;
+      background: #F8FAFC;
+      padding: 11px 10px;
       font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: #aaa;
+      color: #475569;
+      border-top: 1px solid #CBD5E1;
       border-bottom: 2px solid #7A1F25;
     }
     .print-btn {
-      background: #7A1F25;
-      color: #fff;
-      border: 1px solid #7A1F25;
-      padding: 10px 24px;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 16px;
+      background: #0F172A;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 4px;
+      padding: 10px 22px;
+      font-family: 'Manrope', sans-serif;
+      font-size: 12px;
       font-weight: 700;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       cursor: pointer;
       text-transform: uppercase;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
+    .print-btn:hover { background: #7A1F25; }
     @media print {
-      body { background: #fff; color: #000; padding: 0; }
-      .invoice-card { background: #fff; border: none; padding: 0; color: #000; }
+      body { background: #FFFFFF; padding: 0; }
+      .invoice-card { border: none; box-shadow: none; padding: 0; }
       .print-btn { display: none; }
-      th { background: #f0f0f0; color: #000; }
-      .brand-title, .gold-accent { color: #000; }
-      .brand-accent { color: #7A1F25; }
     }
   </style>
 </head>
 <body>
-  <div style="max-width: 900px; margin: 0 auto; display: flex; justify-content: flex-end;">
-    <button class="print-btn" onclick="window.print()">PRINT / DOWNLOAD INVOICE</button>
+  <div style="max-width: 880px; margin: 0 auto; display: flex; justify-content: flex-end;">
+    <button class="print-btn" onclick="window.print()">Print / Download PDF Bill</button>
   </div>
 
   <div class="invoice-card">
-    <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #7A1F25; padding-bottom: 24px;">
-      <div>
-        <div class="brand-title">GYMNATION <span class="brand-accent">//</span> TAX INVOICE</div>
-        <div style="color: #aaa; font-size: 12px; margin-top: 6px;">The Fitness Hub & Supplement Store</div>
-        <div style="color: #888; font-size: 12px; margin-top: 4px;">${settings?.address || 'Adajan, Surat, Gujarat 395009, India'}</div>
-        <div style="color: #F2B91D; font-size: 12px; font-weight: 600; margin-top: 4px;">GSTIN: ${settings?.gstNumber || '24AAAAA0000A1Z5'}</div>
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #7A1F25; padding-bottom: 22px; gap: 20px;">
+      <div style="display: flex; align-items: flex-start; gap: 16px;">
+        <img src="/gymnationlogo.png" alt="GymNation Logo" style="width: 64px; height: 64px; object-fit: contain; border-radius: 6px; background: #0F172A; padding: 4px;" />
+        <div>
+          <div class="brand-title">GYMNATION <span class="brand-accent">|</span> TAX INVOICE</div>
+          <div style="color: #475569; font-size: 12px; font-weight: 600; margin-top: 4px;">The Fitness Hub &amp; Supplement Store</div>
+          <div style="color: #64748B; font-size: 12px; margin-top: 2px;">${settings?.address || 'Adajan, Surat, Gujarat 395009, India'}</div>
+          <div style="color: #0F172A; font-size: 12px; font-weight: 700; margin-top: 4px;">GSTIN: ${settings?.gstNumber || '24AAAAA0000A1Z5'}</div>
+        </div>
       </div>
       <div style="text-align: right;">
         <span class="badge">ORIGINAL FOR RECIPIENT</span>
-        <div style="font-size: 18px; font-weight: 700; color: #f4efe8; margin-top: 10px;">${invoiceNumber}</div>
-        <div style="color: #aaa; font-size: 12px; margin-top: 4px;">Date: <strong>${invoiceDate}</strong></div>
-        <div style="color: #aaa; font-size: 12px;">Order ID: <strong>${order.orderNumber}</strong></div>
+        <div style="font-size: 18px; font-weight: 800; color: #0F172A; margin-top: 10px;">${invoiceNumber}</div>
+        <div style="color: #475569; font-size: 12px; margin-top: 4px;">Date: <strong>${invoiceDate}</strong></div>
+        <div style="color: #475569; font-size: 12px;">Order ID: <strong>${order.orderNumber}</strong></div>
       </div>
     </div>
 
     <!-- Addresses -->
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 24px;">
-      <div style="background: #110e0e; padding: 16px; border-left: 2px solid #7A1F25;">
-        <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #888; margin-bottom: 6px;">BILLED TO:</div>
-        <div style="font-size: 14px; font-weight: 700; color: #f4efe8;">${billing.name || order.customer?.name || 'Valued Customer'}</div>
-        <div style="color: #aaa; font-size: 12px; margin-top: 4px;">${billing.line1 || ''} ${billing.line2 || ''}</div>
-        <div style="color: #aaa; font-size: 12px;">${billing.city || ''}, ${billing.state || ''} - ${billing.pincode || ''}</div>
-        <div style="color: #888; font-size: 12px; margin-top: 4px;">Phone: ${billing.phone || order.guestPhone || ''}</div>
-        <div style="color: #888; font-size: 12px;">Email: ${order.guestEmail || order.customer?.email || ''}</div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 22px;">
+      <div style="background: #F8FAFC; padding: 16px; border: 1px solid #E2E8F0; border-left: 3px solid #7A1F25; border-radius: 4px;">
+        <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748B; font-weight: 700; margin-bottom: 6px;">BILLED TO</div>
+        <div style="font-size: 14px; font-weight: 700; color: #0F172A;">${billing.name || order.customer?.name || 'Valued Customer'}</div>
+        <div style="color: #475569; font-size: 12px; margin-top: 4px;">${billing.line1 || ''} ${billing.line2 || ''}</div>
+        <div style="color: #475569; font-size: 12px;">${billing.city || ''}, ${billing.state || ''} - ${billing.pincode || ''}</div>
+        <div style="color: #475569; font-size: 12px; margin-top: 6px;">Phone: <strong>${billing.phone || order.guestPhone || ''}</strong></div>
+        <div style="color: #475569; font-size: 12px;">Email: ${order.guestEmail || order.customer?.email || ''}</div>
       </div>
 
-      <div style="background: #110e0e; padding: 16px; border-left: 2px solid #F2B91D;">
-        <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #888; margin-bottom: 6px;">SHIPPED TO:</div>
-        <div style="font-size: 14px; font-weight: 700; color: #f4efe8;">${shipping.name || order.customer?.name || 'Valued Customer'}</div>
-        <div style="color: #aaa; font-size: 12px; margin-top: 4px;">${shipping.line1 || ''} ${shipping.line2 || ''}</div>
-        <div style="color: #aaa; font-size: 12px;">${shipping.city || ''}, ${shipping.state || ''} - ${shipping.pincode || ''}</div>
-        <div style="color: #888; font-size: 12px; margin-top: 4px;">Method: <strong>${order.paymentMethod}</strong> | Status: <strong>${order.paymentStatus}</strong></div>
-        ${order.shipment?.awb ? `<div style="color: #F2B91D; font-size: 12px;">AWB: <strong>${order.shipment.awb}</strong> (${order.shipment.courierName})</div>` : ''}
+      <div style="background: #F8FAFC; padding: 16px; border: 1px solid #E2E8F0; border-left: 3px solid #0F172A; border-radius: 4px;">
+        <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748B; font-weight: 700; margin-bottom: 6px;">SHIPPED TO</div>
+        <div style="font-size: 14px; font-weight: 700; color: #0F172A;">${shipping.name || order.customer?.name || 'Valued Customer'}</div>
+        <div style="color: #475569; font-size: 12px; margin-top: 4px;">${shipping.line1 || ''} ${shipping.line2 || ''}</div>
+        <div style="color: #475569; font-size: 12px;">${shipping.city || ''}, ${shipping.state || ''} - ${shipping.pincode || ''}</div>
+        <div style="color: #475569; font-size: 12px; margin-top: 6px;">Payment: <strong>${order.paymentMethod}</strong> (${order.paymentStatus})</div>
+        ${order.shipment?.awb ? `<div style="color: #7A1F25; font-size: 12px; margin-top: 2px;">AWB: <strong>${order.shipment.awb}</strong> (${order.shipment.courierName || 'Shiprocket'})</div>` : ''}
       </div>
     </div>
 
@@ -862,48 +865,49 @@ export const generateOrderInvoiceHtml = async (
     </table>
 
     <!-- Totals & Tax Summary -->
-    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-top: 20px;">
-      <div style="max-width: 480px; font-size: 11px; color: #888; line-height: 1.6;">
-        <div style="color: #f4efe8; font-weight: 600; margin-bottom: 4px;">DECLARATION & TERMS</div>
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-top: 20px; gap: 24px;">
+      <div style="max-width: 460px; font-size: 11px; color: #64748B; line-height: 1.7;">
+        <div style="color: #0F172A; font-weight: 700; margin-bottom: 4px;">DECLARATION &amp; TERMS</div>
         <div>1. We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct.</div>
-        <div>2. Goods once sold are genuine and sealed from authorized brand distributors.</div>
+        <div>2. Goods sold are 100% genuine and sealed from GymNation authorized nutrition stock.</div>
         <div>3. All disputes are subject to Surat jurisdiction only.</div>
       </div>
 
-      <div style="width: 320px; background: #110e0e; padding: 18px; border: 1px solid #2a2424;">
-        <div style="display: flex; justify-content: space-between; padding: 4px 0; color: #aaa;">
+      <div style="width: 320px; background: #F8FAFC; padding: 18px; border: 1px solid #CBD5E1; border-radius: 4px;">
+        <div style="display: flex; justify-content: space-between; padding: 4px 0; color: #475569;">
           <span>Subtotal:</span>
-          <span>₹${subtotal}</span>
+          <span style="font-weight: 600; color: #0F172A;">₹${subtotal}</span>
         </div>
         ${
           order.discount > 0
             ? `
-        <div style="display: flex; justify-content: space-between; padding: 4px 0; color: #7A1F25;">
+        <div style="display: flex; justify-content: space-between; padding: 4px 0; color: #15803D;">
           <span>Discount (${order.couponCode || 'Promo'}):</span>
           <span>-₹${discount}</span>
         </div>`
             : ''
         }
-        <div style="display: flex; justify-content: space-between; padding: 4px 0; color: #aaa;">
+        <div style="display: flex; justify-content: space-between; padding: 4px 0; color: #475569;">
           <span>Shipping Fee:</span>
-          <span>${order.shippingFee === 0 ? 'FREE' : `₹${shippingFee}`}</span>
+          <span style="font-weight: 600; color: #0F172A;">${order.shippingFee === 0 ? 'FREE' : `₹${shippingFee}`}</span>
         </div>
-        <div style="display: flex; justify-content: space-between; padding: 4px 0; color: #aaa; border-bottom: 1px solid #222; padding-bottom: 8px;">
+        <div style="display: flex; justify-content: space-between; padding: 4px 0; color: #475569; border-bottom: 1px solid #CBD5E1; padding-bottom: 10px;">
           <span>Total GST Included:</span>
           <span>₹${totalGst}</span>
         </div>
-        <div style="display: flex; justify-content: space-between; padding-top: 10px; font-size: 18px; font-weight: 800; color: #F2B91D;">
+        <div style="display: flex; justify-content: space-between; padding-top: 10px; font-size: 18px; font-weight: 800; color: #0F172A;">
           <span>FINAL AMOUNT:</span>
-          <span>₹${total}</span>
+          <span style="color: #7A1F25;">₹${total}</span>
         </div>
       </div>
     </div>
 
     <!-- Signatory -->
-    <div style="margin-top: 50px; display: flex; justify-content: flex-end; text-align: center;">
-      <div style="width: 240px; border-top: 1px dashed #666; padding-top: 8px;">
-        <div style="font-weight: 700; color: #f4efe8;">FOR GYMNATION</div>
-        <div style="font-size: 11px; color: #888;">Authorized Signatory</div>
+    <div style="margin-top: 44px; display: flex; justify-content: space-between; align-items: flex-end;">
+      <div style="font-size: 11px; color: #64748B;">Thank you for training &amp; shopping with GymNation!</div>
+      <div style="width: 220px; border-top: 1px dashed #94A3B8; padding-top: 8px; text-align: center;">
+        <div style="font-weight: 700; color: #0F172A;">FOR GYMNATION</div>
+        <div style="font-size: 11px; color: #64748B;">Authorized Signatory</div>
       </div>
     </div>
   </div>

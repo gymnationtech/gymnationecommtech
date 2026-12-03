@@ -14,14 +14,14 @@ export const WishlistDrawer: React.FC = () => {
 
   const handleMoveToCart = (item: any) => {
     addItem({
-      id: `cart_${item.productId}`,
+      id: item.defaultVariantId || item.productId,
       productId: item.productId,
       name: item.name,
-      variantLabel: 'Standard Tub',
+      variantLabel: 'Standard Pack',
       pricePaise: item.pricePaise,
       image: item.image,
       qty: 1,
-      sku: `SKU-${item.productId.slice(0, 6).toUpperCase()}`,
+      sku: item.defaultSku || `SKU-${item.productId.slice(0, 6).toUpperCase()}`,
     });
     removeFromWishlist(item.productId);
     setIsWishlistOpen(false);

@@ -217,27 +217,56 @@ export const ProductForm: React.FC<ProductFormProps> = ({ initialData, isEdit })
         isActive: Boolean(data.isActive),
         seoTitle: data.seoTitle || null,
         seoDescription: data.seoDescription || null,
-        variants: variants.map((v) => ({
-          ...(v.id && { id: v.id }),
-          label: v.label,
-          flavour: v.flavour || null,
-          size: v.size || null,
-          sku: v.sku,
-          price: Math.round(Number(v.price) * 100),
-          mrp: Math.round(Number(v.mrp) * 100),
-          stock: Number(v.stock),
-          weightGrams: Number(v.weightGrams),
-          isActive: Boolean(v.isActive),
-        })),
+        variants: variants.map((v, idx) => {
+          const origVarPriceRupees = initialData?.variants?.[idx]?.price
+            ? initialData.variants[idx].price / 100
+            : undefined;
+          const origVarMrpRupees = initialData?.variants?.[idx]?.mrp
+            ? initialData.variants[idx].mrp / 100
+            : undefined;
+          const origBasePriceRupees = initialData?.price ? initialData.price / 100 : undefined;
+          const origBaseMrpRupees = initialData?.mrp ? initialData.mrp / 100 : undefined;
+
+          // If single-variant product and admin updated Base Price/MRP without editing variant row, keep them in sync
+          const effectivePriceRupees =
+            variants.length === 1 &&
+            origVarPriceRupees !== undefined &&
+            Number(v.price) === origVarPriceRupees &&
+            Number(data.price) !== origBasePriceRupees
+              ? Number(data.price)
+              : Number(v.price);
+
+          const effectiveMrpRupees =
+            variants.length === 1 &&
+            origVarMrpRupees !== undefined &&
+            Number(v.mrp) === origVarMrpRupees &&
+            Number(data.mrp) !== origBaseMrpRupees
+              ? Number(data.mrp)
+              : Number(v.mrp);
+
+          return {
+            ...(v.id && { id: v.id }),
+            label: v.label,
+            flavour: v.flavour || null,
+            size: v.size || null,
+            sku: v.sku,
+            price: Math.round(effectivePriceRupees * 100),
+            mrp: Math.round(effectiveMrpRupees * 100),
+            stock: Number(v.stock),
+            weightGrams: Number(v.weightGrams),
+            isActive: Boolean(v.isActive),
+          };
+        }),
       };
 
       if (isEdit) {
         await apiClient.put(`/admin/products/${initialData.id}`, payload);
-        setFeedback({ type: 'success', message: 'Product updated successfully' });
+        setFeedback({ type: 'success', message: 'Product updated successfully! Redirecting to catalog...' });
+        router.push('/products');
       } else {
         await apiClient.post('/admin/products', payload);
-        setFeedback({ type: 'success', message: 'Product created successfully' });
-        setTimeout(() => router.push('/products'), 1000);
+        setFeedback({ type: 'success', message: 'Product created successfully! Redirecting to catalog...' });
+        router.push('/products');
       }
     } catch (err: any) {
       setFeedback({

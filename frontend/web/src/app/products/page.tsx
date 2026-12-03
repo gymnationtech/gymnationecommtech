@@ -88,7 +88,8 @@ export default function ProductsPage() {
   const { addItem } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
 
-  const [products, setProducts] = useState<ProductItem[]>(FALLBACK_PRODUCTS);
+  const [products, setProducts] = useState<ProductItem[]>([]);
+  const [catalogLoaded, setCatalogLoaded] = useState(false);
   const [categoriesList, setCategoriesList] = useState<string[]>(DEFAULT_CATEGORIES);
 
   useEffect(() => {
@@ -99,7 +100,7 @@ export default function ProductsPage() {
           apiClient.get('/categories'),
         ]);
         const apiProducts = prodRes.data?.data;
-        if (Array.isArray(apiProducts) && apiProducts.length > 0) {
+        if (Array.isArray(apiProducts)) {
           const mapped: ProductItem[] = apiProducts.map((p: any) => {
             const catName = (p.category?.name || 'SUPPLEMENTS').toUpperCase();
             const hasStock = Array.isArray(p.variants) && p.variants.length > 0
@@ -122,6 +123,8 @@ export default function ProductsPage() {
             };
           });
           setProducts(mapped);
+        } else {
+          setProducts(FALLBACK_PRODUCTS);
         }
         const apiCats = catRes.data?.data;
         if (Array.isArray(apiCats) && apiCats.length > 0) {
@@ -129,7 +132,9 @@ export default function ProductsPage() {
           setCategoriesList(Array.from(new Set(names)));
         }
       } catch {
-        // fallback already set
+        setProducts(FALLBACK_PRODUCTS);
+      } finally {
+        setCatalogLoaded(true);
       }
     };
     fetchCatalog();
@@ -534,7 +539,11 @@ export default function ProductsPage() {
             </div>
 
             {/* Empty State */}
-            {filtered.length === 0 ? (
+            {!catalogLoaded ? (
+              <div className="p-16 text-center bg-gn-surface border border-gn-border font-mono text-xs text-zinc-400 uppercase">
+                LOADING LIVE PRODUCTS...
+              </div>
+            ) : filtered.length === 0 ? (
               <div className="p-12 text-center bg-gn-surface border border-gn-border space-y-4">
                 <FilterIcon className="w-10 h-10 text-zinc-600 mx-auto" />
                 <h4 className="font-heading text-xl font-bold uppercase text-white">

@@ -39,7 +39,8 @@ orderRouter.post('/webhooks/shiprocket', shiprocketWebhook);
 const staffGuard = [requireAdminAuth, requireRole(AdminRole.SUPER_ADMIN, AdminRole.MANAGER, AdminRole.STAFF)];
 const managerGuard = [requireAdminAuth, requireRole(AdminRole.SUPER_ADMIN, AdminRole.MANAGER)];
 
-// List & view orders
+// Order list, detail & white-theme GST invoice
+orderRouter.get('/orders/:id/invoice', generateOrderInvoiceHtml);
 orderRouter.get('/admin/orders', ...staffGuard, listAdminOrders);
 orderRouter.get('/admin/orders/:id', ...staffGuard, getAdminOrderDetail);
 orderRouter.get('/admin/orders/:id/invoice', generateOrderInvoiceHtml);

@@ -108,13 +108,18 @@ export const updateCustomerCartItem = async (req: AuthenticatedCustomerRequest, 
 
     if (qty <= 0) {
       await prisma.cartItem.deleteMany({
-        where: { id, cartId: cart.id },
+        where: { cartId: cart.id, OR: [{ id }, { variantId: id }] },
       });
       return sendSuccess(res, null, 'Item removed from cart');
     }
 
+    const existingItem = await prisma.cartItem.findFirst({
+      where: { cartId: cart.id, OR: [{ id }, { variantId: id }] },
+    });
+    if (!existingItem) throw new AppError('Cart item not found', 404);
+
     const updated = await prisma.cartItem.update({
-      where: { id },
+      where: { id: existingItem.id },
       data: { qty },
     });
 
@@ -133,7 +138,7 @@ export const removeCustomerCartItem = async (req: AuthenticatedCustomerRequest, 
     if (!cart) throw new AppError('Cart not found', 404);
 
     await prisma.cartItem.deleteMany({
-      where: { id, cartId: cart.id },
+      where: { cartId: cart.id, OR: [{ id }, { variantId: id }] },
     });
 
     return sendSuccess(res, null, 'Item removed from cart');

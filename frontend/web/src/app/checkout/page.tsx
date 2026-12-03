@@ -230,7 +230,7 @@ export default function CheckoutPage() {
         throw new Error(res.data?.message || 'Failed to initialize order');
       }
 
-      const { order, razorpayOrder, keyId } = res.data.data;
+      const { order, razorpay } = res.data.data;
 
       if (paymentMethod === 'COD' || paymentMethod === 'STORE_PICKUP') {
         setConfirmedOrder(order);
@@ -238,11 +238,15 @@ export default function CheckoutPage() {
         return;
       }
 
+      if (!razorpay?.razorpayOrderId) {
+        throw new Error('Failed to initialize Razorpay payment session.');
+      }
+
       // Online Razorpay Flow
       if (!window.Razorpay) {
         const verifyRes = await apiClient.post('/checkout/verify-payment', {
           orderId: order.id,
-          razorpayOrderId: razorpayOrder.id,
+          razorpayOrderId: razorpay.razorpayOrderId,
           razorpayPaymentId: `pay_sim_${Date.now()}`,
           razorpaySignature: 'sig_sim_demo',
         });
@@ -254,13 +258,13 @@ export default function CheckoutPage() {
       }
 
       const options = {
-        key: keyId,
-        amount: razorpayOrder.amount,
-        currency: 'INR',
+        key: razorpay.key,
+        amount: razorpay.amount,
+        currency: razorpay.currency || 'INR',
         name: 'GymNation – The Fitness Hub',
         description: `Order: ${order.orderNumber}`,
         image: '/gymnationlogo.png',
-        order_id: razorpayOrder.id,
+        order_id: razorpay.razorpayOrderId,
         handler: async (response: any) => {
           try {
             const verifyRes = await apiClient.post('/checkout/verify-payment', {
@@ -270,7 +274,7 @@ export default function CheckoutPage() {
               razorpaySignature: response.razorpay_signature,
             });
             if (verifyRes.data?.success) {
-              setConfirmedOrder(verifyRes.data.data.order);
+              setConfirmedOrder(verifyRes.data.data.order || { ...order, status: 'PAID' });
               clearCart();
             }
           } catch (verr: any) {
@@ -278,6 +282,18 @@ export default function CheckoutPage() {
           }
         },
         prefill: { name: cleanName, email: cleanEmail, contact: phoneCheck.cleanPhone },
+        config: {
+          display: {
+            blocks: {
+              upi: {
+                name: 'Pay via UPI / QR',
+                instruments: [{ method: 'upi' }],
+              },
+            },
+            sequence: ['block.upi'],
+            preferences: { show_default_blocks: true },
+          },
+        },
         theme: { color: '#7A1F25' },
       };
 

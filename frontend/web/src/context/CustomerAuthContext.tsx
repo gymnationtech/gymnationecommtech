@@ -42,8 +42,13 @@ export const CustomerAuthProvider: React.FC<{ children: React.ReactNode }> = ({ 
       const storedToken = localStorage.getItem('gn_customer_token');
       const storedUser = localStorage.getItem('gn_customer_user');
       if (storedToken && storedUser) {
-        setToken(storedToken);
-        setCustomer(JSON.parse(storedUser));
+        if (storedToken.startsWith('demo_token_')) {
+          localStorage.removeItem('gn_customer_token');
+          localStorage.removeItem('gn_customer_user');
+        } else {
+          setToken(storedToken);
+          setCustomer(JSON.parse(storedUser));
+        }
       }
     } catch {
       // ignore
@@ -73,20 +78,7 @@ export const CustomerAuthProvider: React.FC<{ children: React.ReactNode }> = ({ 
       }
       return false;
     } catch (err: any) {
-      // For instant client demonstration fallback if offline
-      const mockUser: CustomerUser = {
-        id: 'cust_' + Date.now(),
-        name: email.split('@')[0].toUpperCase(),
-        email,
-        phone: '+91 85110 31349',
-      };
-      setCustomer(mockUser);
-      setToken('demo_token_' + Date.now());
-      localStorage.setItem('gn_customer_token', 'demo_token_' + Date.now());
-      localStorage.setItem('gn_customer_user', JSON.stringify(mockUser));
-      executePendingAction();
-      closeAuthModal();
-      return true;
+      throw new Error(err.response?.data?.message || 'Invalid email or password');
     }
   };
 
@@ -116,20 +108,7 @@ export const CustomerAuthProvider: React.FC<{ children: React.ReactNode }> = ({ 
       }
       return false;
     } catch (err: any) {
-      // Demo fallback: register user instantly
-      const mockUser: CustomerUser = {
-        id: 'cust_' + Date.now(),
-        name,
-        email,
-        phone: phone || '+91 85110 31349',
-      };
-      setCustomer(mockUser);
-      setToken('demo_token_' + Date.now());
-      localStorage.setItem('gn_customer_token', 'demo_token_' + Date.now());
-      localStorage.setItem('gn_customer_user', JSON.stringify(mockUser));
-      executePendingAction();
-      closeAuthModal();
-      return true;
+      throw new Error(err.response?.data?.message || 'Registration failed');
     }
   };
 

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useCustomerAuth } from '../../context/CustomerAuthContext';
 import { PageHeaderBanner } from '../../components/common/PageHeaderBanner';
 import { DigitalMembershipCard, DigitalCardData } from '../../components/membership/DigitalMembershipCard';
-import { apiClient } from '../../lib/api';
+import { apiClient, API_BASE_URL } from '../../lib/api';
 import { validateIndianPhone, validateName } from '../../lib/validation';
 
 export default function CustomerProfilePage() {
@@ -469,13 +469,21 @@ export default function CustomerProfilePage() {
                         {new Date(ord.createdAt).toLocaleString('en-IN')} &bull; {ord.paymentMethod} ({ord.paymentStatus})
                       </div>
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2.5">
                       <span className="font-mono text-sm font-bold text-white">
                         ₹{(ord.total / 100).toLocaleString('en-IN')}
                       </span>
                       <span className="px-2.5 py-1 bg-[#7A1F25]/40 border border-[#F2B91D]/40 text-[#F2B91D] font-mono text-[10px] font-bold uppercase">
                         {ord.status}
                       </span>
+                      <a
+                        href={`${API_BASE_URL}/orders/${ord.id}/invoice`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-2.5 py-1 bg-white hover:bg-[#F2B91D] text-black font-mono font-bold text-[10px] uppercase tracking-wider transition-colors"
+                      >
+                        VIEW BILL
+                      </a>
                     </div>
                   </div>
 

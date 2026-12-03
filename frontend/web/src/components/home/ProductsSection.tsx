@@ -75,7 +75,7 @@ const FEATURED_PRODUCTS: ProductItem[] = [
 export const ProductsSection: React.FC = () => {
   const { addItem } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
-  const [products, setProducts] = useState<ProductItem[]>(FEATURED_PRODUCTS);
+  const [products, setProducts] = useState<ProductItem[]>([]);
 
   useEffect(() => {
     const fetchLiveProducts = async () => {
@@ -86,30 +86,22 @@ export const ProductsSection: React.FC = () => {
             id: p.id,
             name: p.name,
             slug: p.slug,
-            pricePaise: p.price,
-            mrpPaise: p.mrp || Math.round(p.price * 1.3),
-            badge: p.badge || (p.name.includes('10 LB') ? '10 LB MEGA TUB' : 'AUTHENTIC'),
+            pricePaise: p.variants?.[0]?.price ?? p.price,
+            mrpPaise: p.variants?.[0]?.mrp ?? p.mrp ?? Math.round(p.price * 1.3),
+            badge: p.badge || 'AUTHENTIC',
             category: p.category?.name?.toUpperCase() || 'SUPPLEMENT',
             image:
               p.images?.[0]?.url ||
-              (p.name.toLowerCase().includes('creatine')
-                ? '/creatine_tub.jpg'
-                : '/protein_tub.jpg'),
+              'https://res.cloudinary.com/m33yhv80/image/upload/v1796280175/gymnation/products/protein_2350gm.jpg',
             defaultVariantId: p.variants?.[0]?.id || `var_${p.id}`,
-            defaultSku: p.sku || 'GN-SKU',
+            defaultSku: p.variants?.[0]?.sku || p.sku || 'GN-SKU',
           }));
           setProducts(liveList);
+        } else {
+          setProducts(FEATURED_PRODUCTS);
         }
       } catch {
-        // Fallback to local storage or featured
-        try {
-          const cached = localStorage.getItem('gn_products_list');
-          if (cached) {
-            setProducts(JSON.parse(cached));
-          }
-        } catch {
-          // keep featured
-        }
+        setProducts(FEATURED_PRODUCTS);
       }
     };
     fetchLiveProducts();

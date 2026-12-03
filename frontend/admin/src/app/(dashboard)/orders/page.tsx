@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { apiClient } from '../../../lib/api';
+import { apiClient, API_BASE_URL } from '../../../lib/api';
 
 interface OrderSummary {
   id: string;
@@ -222,15 +222,15 @@ const SEED_ORDERS: OrderSummary[] = [
 ];
 
 export default function OrdersPage() {
-  const [orders, setOrders] = useState<OrderSummary[]>(SEED_ORDERS);
-  const [loading, setLoading] = useState(false);
+  const [orders, setOrders] = useState<OrderSummary[]>([]);
+  const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [search, setSearch] = useState('');
   const [paymentMethodFilter, setPaymentMethodFilter] = useState('');
   const [statusCounts, setStatusCounts] = useState<Record<string, number>>({});
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [totalCount, setTotalCount] = useState(SEED_ORDERS.length);
+  const [totalCount, setTotalCount] = useState(0);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   const fetchOrders = async () => {
@@ -242,45 +242,18 @@ export default function OrdersPage() {
       if (paymentMethodFilter) params.paymentMethod = paymentMethodFilter;
 
       const res = await apiClient.get('/admin/orders', { params });
-      if (res.data?.success && res.data.data.orders?.length > 0) {
-        setOrders(res.data.data.orders);
+      if (res.data?.success && res.data.data) {
+        setOrders(res.data.data.orders || []);
         setStatusCounts(res.data.data.statusCounts || {});
         setTotalPages(res.data.data.totalPages || 1);
         setTotalCount(res.data.data.total || 0);
-        return;
       }
-    } catch {
-      // Fallback to rich seed data below
-    } finally {
-      // Apply client-side filtering on SEED_ORDERS
-      let filtered = SEED_ORDERS;
-      if (statusFilter !== 'ALL') {
-        filtered = filtered.filter((o) => o.status === statusFilter);
-      }
-      if (paymentMethodFilter) {
-        filtered = filtered.filter((o) => o.paymentMethod === paymentMethodFilter);
-      }
-      if (search.trim()) {
-        const q = search.toLowerCase();
-        filtered = filtered.filter(
-          (o) =>
-            o.orderNumber.toLowerCase().includes(q) ||
-            o.customer?.name.toLowerCase().includes(q) ||
-            o.customer?.email.toLowerCase().includes(q) ||
-            o.customer?.phone?.includes(q)
-        );
-      }
-
-      // Compute status counts across all seeds
-      const counts: Record<string, number> = { ALL: SEED_ORDERS.length };
-      SEED_ORDERS.forEach((o) => {
-        counts[o.status] = (counts[o.status] || 0) + 1;
+    } catch (err: any) {
+      setFeedback({
+        type: 'error',
+        message: err.response?.data?.message || 'Failed to load orders from database',
       });
-
-      setOrders(filtered);
-      setStatusCounts(counts);
-      setTotalPages(Math.max(1, Math.ceil(filtered.length / 15)));
-      setTotalCount(filtered.length);
+    } finally {
       setLoading(false);
     }
   };
@@ -582,15 +555,13 @@ export default function OrdersPage() {
                           VIEW
                         </Link>
                         <a
-                          href={`http://localhost:5000/api/v1/admin/orders/${o.id}/invoice`}
+                          href={`${API_BASE_URL}/admin/orders/${o.id}/invoice`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-1 bg-gn-black border border-gn-border text-zinc-400 hover:text-white hover:border-zinc-500 transition-colors inline-flex items-center justify-center"
-                          title="Print Tax Invoice"
+                          className="px-2 py-1 bg-gn-black border border-gn-border text-[10px] font-mono uppercase tracking-wider text-zinc-300 hover:text-white hover:border-gn-gold transition-colors inline-flex items-center gap-1 font-bold"
+                          title="View / Print Tax Invoice Bill"
                         >
-                          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                          </svg>
+                          BILL
                         </a>
                       </div>
                     </td>
