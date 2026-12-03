@@ -162,7 +162,7 @@ export const ProductsSection: React.FC = () => {
         </ScrollReveal>
 
         {/* Product Cards Grid with Staggered Scroll Reveal */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-6">
           {products.map((prod, idx) => {
             const discountPercent = Math.round(
               ((prod.mrpPaise - prod.pricePaise) / prod.mrpPaise) * 100
@@ -174,7 +174,7 @@ export const ProductsSection: React.FC = () => {
                   className="bg-gn-surface border border-gn-border group hover:border-gn-gold transition-colors flex flex-col justify-between h-full"
                 >
                   {/* Image on Clean White Studio Background */}
-                  <div className="relative aspect-square overflow-hidden bg-white p-4 flex items-center justify-center">
+                  <div className="relative aspect-square overflow-hidden bg-white p-2 sm:p-4 flex items-center justify-center">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={prod.image}
@@ -182,12 +182,12 @@ export const ProductsSection: React.FC = () => {
                       className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
                     />
                     {prod.badge && (
-                      <div className="absolute top-3 left-3 bg-gn-maroon text-white font-mono text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider">
+                      <div className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-gn-maroon text-white font-mono text-[8px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 uppercase tracking-wider">
                         {prod.badge}
                       </div>
                     )}
-                    <div className="absolute top-3 right-3 flex items-center gap-1.5">
-                      <div className="bg-gn-black border border-gn-border text-gn-gold font-mono text-[10px] font-bold px-2 py-0.5">
+                    <div className="absolute top-2 right-2 sm:top-3 sm:right-3 flex items-center gap-1 sm:gap-1.5">
+                      <div className="bg-gn-black border border-gn-border text-gn-gold font-mono text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5">
                         -{discountPercent}%
                       </div>
                       <button
@@ -195,7 +195,7 @@ export const ProductsSection: React.FC = () => {
                           e.preventDefault();
                           handleWishlistClick(prod);
                         }}
-                        className={`p-1.5 border transition-all ${
+                        className={`p-1 sm:p-1.5 border transition-all ${
                           isInWishlist(prod.id)
                             ? 'bg-red-600 border-red-500 text-white shadow-md'
                             : 'bg-black/75 hover:bg-black border-white/20 text-white hover:text-red-400'
@@ -203,47 +203,47 @@ export const ProductsSection: React.FC = () => {
                         title={isInWishlist(prod.id) ? 'Remove from Wishlist' : 'Add to Wishlist'}
                         aria-label="Wishlist"
                       >
-                        <HeartIcon className="w-3.5 h-3.5" filled={isInWishlist(prod.id)} />
+                        <HeartIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5" filled={isInWishlist(prod.id)} />
                       </button>
                     </div>
                   </div>
 
                   {/* Details */}
-                  <div className="p-5 space-y-3 flex-1 flex flex-col justify-between">
+                  <div className="p-2.5 sm:p-5 space-y-2 sm:space-y-3 flex-1 flex flex-col justify-between">
                     <div>
-                      <div className="text-[10px] font-mono uppercase text-zinc-400 font-medium tracking-wider">
+                      <div className="text-[9px] sm:text-[10px] font-mono uppercase text-zinc-400 font-medium tracking-wider truncate">
                         {prod.category}
                       </div>
                       <Link
                         href={`/products/${prod.slug}`}
-                        className="font-heading font-bold text-lg text-gn-ivory hover:text-gn-gold transition-colors uppercase tracking-wide line-clamp-2 block mt-1"
+                        className="font-heading font-bold text-sm sm:text-lg text-gn-ivory hover:text-gn-gold transition-colors uppercase tracking-wide line-clamp-2 block mt-0.5 sm:mt-1"
                       >
                         {prod.name}
                       </Link>
                     </div>
 
-                    <div className="space-y-3 pt-2 border-t border-gn-border/50">
-                      <div className="flex items-baseline gap-2">
-                        <span className="font-heading font-bold text-2xl text-gn-gold">
+                    <div className="space-y-2 sm:space-y-3 pt-2 border-t border-gn-border/50">
+                      <div className="flex items-baseline gap-1.5 sm:gap-2">
+                        <span className="font-heading font-bold text-lg sm:text-2xl text-gn-gold">
                           ₹{(prod.pricePaise / 100).toLocaleString('en-IN')}
                         </span>
-                        <span className="text-xs font-mono font-medium text-zinc-400 line-through">
+                        <span className="text-[10px] sm:text-xs font-mono font-medium text-zinc-400 line-through">
                           ₹{(prod.mrpPaise / 100).toLocaleString('en-IN')}
                         </span>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
                         <Link
                           href={`/products/${prod.slug}`}
-                          className="py-2.5 bg-gn-black hover:bg-gn-surface border border-gn-border hover:border-gn-gold text-gn-ivory font-sans font-semibold text-xs uppercase tracking-wider text-center transition-colors"
+                          className="py-2 sm:py-2.5 bg-gn-black hover:bg-gn-surface border border-gn-border hover:border-gn-gold text-gn-ivory font-sans font-semibold text-[10px] sm:text-xs uppercase tracking-wider text-center transition-colors"
                         >
                           DETAILS
                         </Link>
                         <button
                           onClick={() => handleQuickAdd(prod)}
-                          className="py-2.5 bg-gn-maroon hover:bg-gn-maroon/80 text-white font-sans font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors shadow-md"
+                          className="py-2 sm:py-2.5 bg-gn-maroon hover:bg-gn-maroon/80 text-white font-sans font-semibold text-[10px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-1 sm:gap-1.5 transition-colors shadow-md"
                         >
-                          <CartIcon className="w-3.5 h-3.5" />
+                          <CartIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                           <span>+ ADD</span>
                         </button>
                       </div>
