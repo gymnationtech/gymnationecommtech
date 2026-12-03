@@ -553,262 +553,173 @@ async function main() {
   await prisma.product.deleteMany({});
   await prisma.category.deleteMany({});
 
-  const catProtein = await prisma.category.create({
+  const catMensHealth = await prisma.category.create({
     data: {
-      name: 'Whey Protein',
-      slug: 'protein',
-      description: 'Ultra-filtered whey isolate and concentrate for maximum muscle synthesis and rapid recovery.',
-      image: { url: 'https://images.unsplash.com/photo-1593095948071-474c5cc2989d?q=80&w=600', publicId: 'cat_protein' },
+      name: "Men's Health",
+      slug: 'mens-health',
+      description: 'Targeted men’s health, vitality, and daily wellness formulations.',
+      image: { url: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?q=80&w=600', publicId: 'cat_mens_health' },
       sortOrder: 1,
       isActive: true,
     },
   });
 
-  const catCreatine = await prisma.category.create({
+  const catSupplements = await prisma.category.create({
     data: {
-      name: 'Creatine',
-      slug: 'creatine',
-      description: 'Pure micronized creatine monohydrate to enhance ATP recycling, explosive strength, and cellular hydration.',
-      image: { url: 'https://images.unsplash.com/photo-1579758629938-03607ccdbaba?q=80&w=600', publicId: 'cat_creatine' },
+      name: 'Supplements',
+      slug: 'supplements',
+      description: 'High-performance protein and essential amino supplements for muscle recovery and strength.',
+      image: { url: 'https://images.unsplash.com/photo-1593095948071-474c5cc2989d?q=80&w=600', publicId: 'cat_supplements' },
       sortOrder: 2,
-      isActive: true,
-    },
-  });
-
-  const catPreWorkout = await prisma.category.create({
-    data: {
-      name: 'Pre-Workout',
-      slug: 'pre-workout',
-      description: 'High-octane formulas designed for razor-sharp focus, nitric oxide blood flow pumps, and fatigue resistance.',
-      image: { url: 'https://images.unsplash.com/photo-1546483875-ad9014c88eba?q=80&w=600', publicId: 'cat_preworkout' },
-      sortOrder: 3,
-      isActive: true,
-    },
-  });
-
-  const catMassGainer = await prisma.category.create({
-    data: {
-      name: 'Mass Gainer',
-      slug: 'mass-gainer',
-      description: 'Clean carbohydrate and multi-stage protein blends formulated for lean bulk and hardgainers.',
-      image: { url: 'https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?q=80&w=600', publicId: 'cat_massgainer' },
-      sortOrder: 4,
-      isActive: true,
-    },
-  });
-
-  const catApparel = await prisma.category.create({
-    data: {
-      name: 'Apparel',
-      slug: 'apparel',
-      description: 'Performance-engineered athletic wear designed for breathability and freedom of movement.',
-      image: { url: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=600', publicId: 'cat_apparel' },
-      sortOrder: 5,
-      isActive: true,
-    },
-  });
-
-  const catAccessories = await prisma.category.create({
-    data: {
-      name: 'Accessories',
-      slug: 'accessories',
-      description: 'Shaker bottles, lifting straps, wrist wraps, and gym essentials.',
-      image: { url: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?q=80&w=600', publicId: 'cat_accessories' },
-      sortOrder: 6,
       isActive: true,
     },
   });
   console.log('✓ Categories seeded');
 
   // Products with variants
-  const prodWhey = await prisma.product.create({
+  const prodMensHealth = await prisma.product.create({
     data: {
-      name: 'GymNation 100% Gold Whey Protein',
-      slug: 'gymnation-gold-whey-protein',
+      name: "Men's Health Product",
+      slug: 'mens-health-product',
       brand: 'GymNation Nutrition',
-      shortDescription: '25g Protein, 5.5g BCAAs, 4g Glutamine per scoop with digestive enzymes for zero bloating.',
-      description: `<h3>Engineered for Pure Muscle Growth</h3>
-<p>GymNation 100% Gold Whey Protein is an ultra-pure whey protein isolate and concentrate blend. Tested by independent third-party laboratories, each scoop delivers 25g of high-bioavailability protein to fuel muscle recovery, repair micro-tears from training, and stimulate MPS (Muscle Protein Synthesis).</p>
-<h4>Key Highlights:</h4>
+      shortDescription: "Premium Men's Health formulation available in 200gm (Net Weight 125g) and 350gm (Net Weight 250g) packs.",
+      description: `<h3>Men's Health Vitality Formula</h3>
+<p>Specially formulated for daily men's health, stamina, energy, and overall performance.</p>
+<h4>Available Pack Sizes:</h4>
 <ul>
-  <li>25g pure protein per serving</li>
-  <li>Enhanced with DigeZyme® digestive enzyme complex</li>
-  <li>Zero added sugar, gluten-free and banned substance tested</li>
-  <li>Fast dissolving with smooth texture in water or milk</li>
+  <li>200gm Pack (Net Weight: 125g)</li>
+  <li>350gm Pack (Net Weight: 250g)</li>
 </ul>`,
-      categoryId: catProtein.id,
-      price: 299900, // ₹2,999 base
-      mrp: 359900,
-      sku: 'GN-WHEY-GOLD',
+      categoryId: catMensHealth.id,
+      price: 149900, // ₹1,499 base (placeholder - editable in Admin)
+      mrp: 179900,
+      sku: 'GN-MH-PROD',
       hsnCode: '21069099',
       gstRate: 18.0,
-      weightGrams: 1000,
-      lengthCm: 18,
-      breadthCm: 18,
-      heightCm: 28,
-      badge: '-17%',
-      isFeatured: true,
-      isActive: true,
-      seoTitle: 'GymNation 100% Gold Whey Protein | Buy Authentic Whey in Surat',
-      seoDescription: 'Order GymNation 100% Gold Whey Protein online in Surat with express delivery. 25g protein per scoop, lab-tested.',
-      images: [
-        { url: 'https://images.unsplash.com/photo-1593095948071-474c5cc2989d?q=80&w=800', publicId: 'prod_whey_1', alt: 'GymNation Whey Front' },
-        { url: 'https://images.unsplash.com/photo-1579758629938-03607ccdbaba?q=80&w=800', publicId: 'prod_whey_2', alt: 'Nutrition Facts Label' },
-      ],
-      variants: {
-        create: [
-          { label: 'Chocolate / 1 kg', flavour: 'Chocolate', size: '1 kg', sku: 'GN-WHEY-CHOC-1KG', price: 299900, mrp: 359900, stock: 45, weightGrams: 1000, isActive: true },
-          { label: 'Chocolate / 2 kg', flavour: 'Chocolate', size: '2 kg', sku: 'GN-WHEY-CHOC-2KG', price: 549900, mrp: 699900, stock: 30, weightGrams: 2000, isActive: true },
-          { label: 'Vanilla / 1 kg', flavour: 'Vanilla', size: '1 kg', sku: 'GN-WHEY-VAN-1KG', price: 299900, mrp: 359900, stock: 25, weightGrams: 1000, isActive: true },
-          { label: 'Strawberry / 1 kg', flavour: 'Strawberry', size: '1 kg', sku: 'GN-WHEY-STR-1KG', price: 299900, mrp: 359900, stock: 15, weightGrams: 1000, isActive: true },
-        ],
-      },
-    },
-  });
-
-  const prodCreatine = await prisma.product.create({
-    data: {
-      name: 'GymNation Micronized Creatine Monohydrate',
-      slug: 'gymnation-micronized-creatine',
-      brand: 'GymNation Nutrition',
-      shortDescription: '100% Creapure® grade micronized creatine monohydrate for raw power, ATP recovery and lean muscle fullness.',
-      description: `<h3>Unleash Explosive Strength</h3>
-<p>GymNation Creatine Monohydrate is micronized to 200 mesh for instantaneous dissolution in water. Creatine increases phosphocreatine stores in your muscle fibers, allowing higher workloads and rapid recovery between explosive sets.</p>`,
-      categoryId: catCreatine.id,
-      price: 99900, // ₹999
-      mrp: 124900,
-      sku: 'GN-CREA-MIC',
-      hsnCode: '21069099',
-      gstRate: 18.0,
-      weightGrams: 250,
-      badge: '-20%',
-      isFeatured: true,
-      isActive: true,
-      seoTitle: 'Micronized Creatine Monohydrate | GymNation Surat',
-      seoDescription: 'Boost athletic performance with GymNation Micronized Creatine. Pure, unflavored, no fillers.',
-      images: [
-        { url: 'https://images.unsplash.com/photo-1579758629938-03607ccdbaba?q=80&w=800', publicId: 'prod_creatine_1', alt: 'Creatine Tub' },
-      ],
-      variants: {
-        create: [
-          { label: 'Unflavoured / 250 g', flavour: 'Unflavoured', size: '250 g', sku: 'GN-CREA-UNFL-250G', price: 99900, mrp: 124900, stock: 60, weightGrams: 250, isActive: true },
-          { label: 'Unflavoured / 500 g', flavour: 'Unflavoured', size: '500 g', sku: 'GN-CREA-UNFL-500G', price: 179900, mrp: 229900, stock: 40, weightGrams: 500, isActive: true },
-        ],
-      },
-    },
-  });
-
-  const prodPreWorkout = await prisma.product.create({
-    data: {
-      name: 'GymNation Ignite Pre-Workout Matrix',
-      slug: 'gymnation-ignite-pre-workout',
-      brand: 'GymNation Nutrition',
-      shortDescription: 'Caffeine Anhydrous, L-Citrulline Malate, Beta-Alanine, and Electrolytes for intense energy and skin-splitting pumps.',
-      description: `<h3>Maximum Laser Focus & Blood Flow</h3>
-<p>Formulated for intense sessions. 300mg Caffeine combined with 6g L-Citrulline Malate and 3.2g Beta-Alanine guarantees unmatched mental clarity and zero post-workout crash.</p>`,
-      categoryId: catPreWorkout.id,
-      price: 189900, // ₹1,899
-      mrp: 224900,
-      sku: 'GN-PRE-IGNITE',
-      hsnCode: '21069099',
-      gstRate: 18.0,
-      weightGrams: 300,
-      badge: '-15%',
-      isFeatured: true,
-      isActive: true,
-      images: [
-        { url: 'https://images.unsplash.com/photo-1546483875-ad9014c88eba?q=80&w=800', publicId: 'prod_pre_1', alt: 'Pre-Workout Container' },
-      ],
-      variants: {
-        create: [
-          { label: 'Blue Raspberry / 300 g', flavour: 'Blue Raspberry', size: '300 g', sku: 'GN-PRE-BLUE-300G', price: 189900, mrp: 224900, stock: 35, weightGrams: 300, isActive: true },
-          { label: 'Watermelon / 300 g', flavour: 'Watermelon', size: '300 g', sku: 'GN-PRE-WAT-300G', price: 189900, mrp: 224900, stock: 20, weightGrams: 300, isActive: true },
-        ],
-      },
-    },
-  });
-
-  const prodMassGainer = await prisma.product.create({
-    data: {
-      name: 'GymNation Heavy Mass Gainer',
-      slug: 'gymnation-heavy-mass-gainer',
-      brand: 'GymNation Nutrition',
-      shortDescription: '1,250 Calories, 50g Protein, and 250g Clean Carbohydrates per serving for accelerated mass building.',
-      description: `<p>The ultimate mass gainer for hardgainers and high-metabolism athletes seeking serious size and strength.</p>`,
-      categoryId: catMassGainer.id,
-      price: 349900, // ₹3,499
-      mrp: 389900,
-      sku: 'GN-MASS-3KG',
-      hsnCode: '21069099',
-      gstRate: 18.0,
-      weightGrams: 3000,
-      badge: '-10%',
-      isFeatured: true,
-      isActive: true,
-      images: [
-        { url: 'https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?q=80&w=800', publicId: 'prod_mass_1', alt: 'Mass Gainer Tub' },
-      ],
-      variants: {
-        create: [
-          { label: 'Chocolate Fudge / 3 kg', flavour: 'Chocolate Fudge', size: '3 kg', sku: 'GN-MASS-CHOC-3KG', price: 349900, mrp: 389900, stock: 25, weightGrams: 3000, isActive: true },
-        ],
-      },
-    },
-  });
-
-  const prodTshirt = await prisma.product.create({
-    data: {
-      name: 'GymNation Pro Performance T-Shirt',
-      slug: 'gymnation-pro-performance-tshirt',
-      brand: 'GymNation Wear',
-      shortDescription: 'Athletic fit, breathable 4-way stretch fabric with anti-odor silver ion technology.',
-      description: `<p>Designed specifically for lifting heavy. Deep armhole cut and tapered waist highlight your physique while keeping you cool.</p>`,
-      categoryId: catApparel.id,
-      price: 89900, // ₹899
-      mrp: 119900,
-      sku: 'GN-WEAR-TSHIRT',
-      hsnCode: '61091000',
-      gstRate: 12.0,
       weightGrams: 200,
-      badge: '-25%',
-      isFeatured: false,
+      lengthCm: 12,
+      breadthCm: 12,
+      heightCm: 18,
+      badge: 'NEW',
+      isFeatured: true,
       isActive: true,
+      seoTitle: "Men's Health Product | GymNation",
+      seoDescription: "Buy GymNation Men's Health Product in 200gm (NW 125g) and 350gm (NW 250g) packs.",
       images: [
-        { url: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=800', publicId: 'prod_tshirt_1', alt: 'GymNation Performance T-Shirt' },
+        { url: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?q=80&w=800', publicId: 'prod_mens_health_1', alt: "Men's Health Product" },
       ],
       variants: {
         create: [
-          { label: 'Black / M', flavour: 'Black', size: 'M', sku: 'GN-TSHIRT-BLK-M', price: 89900, mrp: 119900, stock: 20, weightGrams: 200, isActive: true },
-          { label: 'Black / L', flavour: 'Black', size: 'L', sku: 'GN-TSHIRT-BLK-L', price: 89900, mrp: 119900, stock: 30, weightGrams: 200, isActive: true },
-          { label: 'Black / XL', flavour: 'Black', size: 'XL', sku: 'GN-TSHIRT-BLK-XL', price: 89900, mrp: 119900, stock: 15, weightGrams: 200, isActive: true },
+          {
+            label: '200gm (NW 125g)',
+            flavour: 'Standard',
+            size: '200gm (NW 125g)',
+            sku: 'GN-MH-200G-NW125',
+            price: 149900,
+            mrp: 179900,
+            stock: 50,
+            weightGrams: 200,
+            isActive: true,
+          },
+          {
+            label: '350gm (NW 250g)',
+            flavour: 'Standard',
+            size: '350gm (NW 250g)',
+            sku: 'GN-MH-350G-NW250',
+            price: 249900,
+            mrp: 299900,
+            stock: 50,
+            weightGrams: 350,
+            isActive: true,
+          },
         ],
       },
     },
   });
 
-  const prodShaker = await prisma.product.create({
+  const prodProtein = await prisma.product.create({
     data: {
-      name: 'GymNation Stainless Steel Shaker Bottle 750ml',
-      slug: 'gymnation-stainless-shaker-750ml',
-      brand: 'GymNation Wear',
-      shortDescription: 'Leakproof double-wall vacuum insulated stainless steel shaker bottle keeping shakes ice-cold for 12 hours.',
-      description: `<p>Ditch plastic shakers. Surgical grade stainless steel eliminates lingering supplement odors and stays freezing cold all workout long.</p>`,
-      categoryId: catAccessories.id,
-      price: 69900, // ₹699
-      mrp: 79900,
-      sku: 'GN-ACC-SHAKER',
-      hsnCode: '73239390',
+      name: 'Protein (2.350 kg)',
+      slug: 'protein-2350gm',
+      brand: 'GymNation Nutrition',
+      shortDescription: '2.350 kg (2350gm) high-bioavailability protein supplement for lean muscle growth and recovery.',
+      description: `<h3>GymNation Protein — 2.350 kg</h3>
+<p>Clean, fast-absorbing protein supplement designed for daily muscle protein synthesis, strength, and post-workout recovery.</p>`,
+      categoryId: catSupplements.id,
+      price: 499900, // ₹4,999 base (placeholder - editable in Admin)
+      mrp: 599900,
+      sku: 'GN-SUP-PROT-2350G',
+      hsnCode: '21069099',
       gstRate: 18.0,
-      weightGrams: 350,
-      badge: '-12%',
-      isFeatured: false,
+      weightGrams: 2350,
+      lengthCm: 20,
+      breadthCm: 20,
+      heightCm: 30,
+      badge: 'BESTSELLER',
+      isFeatured: true,
       isActive: true,
+      seoTitle: 'Protein 2.350 kg | GymNation Supplements',
+      seoDescription: 'Order GymNation 2.350 kg Protein supplement online.',
       images: [
-        { url: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?q=80&w=800', publicId: 'prod_shaker_1', alt: 'Stainless Steel Shaker' },
+        { url: 'https://images.unsplash.com/photo-1593095948071-474c5cc2989d?q=80&w=800', publicId: 'prod_protein_2350', alt: 'Protein 2.350 kg' },
       ],
       variants: {
         create: [
-          { label: 'Matte Black / 750 ml', flavour: 'Matte Black', size: '750 ml', sku: 'GN-SHAKER-BLK-750', price: 69900, mrp: 79900, stock: 50, weightGrams: 350, isActive: true },
+          {
+            label: '2.350 kg (2350gm)',
+            flavour: 'Standard',
+            size: '2.350 kg',
+            sku: 'GN-SUP-PROT-2350G-STD',
+            price: 499900,
+            mrp: 599900,
+            stock: 40,
+            weightGrams: 2350,
+            isActive: true,
+          },
+        ],
+      },
+    },
+  });
+
+  const prodEwa = await prisma.product.create({
+    data: {
+      name: 'EWA (600gm)',
+      slug: 'ewa-600gm',
+      brand: 'GymNation Nutrition',
+      shortDescription: '600gm EWA intra-workout & recovery supplement for hydration, endurance, and muscle repair.',
+      description: `<h3>GymNation EWA — 600gm</h3>
+<p>Formulated to support endurance, cellular hydration, and rapid muscle recovery during and after intense training sessions.</p>`,
+      categoryId: catSupplements.id,
+      price: 199900, // ₹1,999 base (placeholder - editable in Admin)
+      mrp: 249900,
+      sku: 'GN-SUP-EWA-600G',
+      hsnCode: '21069099',
+      gstRate: 18.0,
+      weightGrams: 600,
+      lengthCm: 14,
+      breadthCm: 14,
+      heightCm: 22,
+      badge: 'NEW',
+      isFeatured: true,
+      isActive: true,
+      seoTitle: 'EWA 600gm | GymNation Supplements',
+      seoDescription: 'Buy GymNation 600gm EWA supplement online.',
+      images: [
+        { url: 'https://images.unsplash.com/photo-1579758629938-03607ccdbaba?q=80&w=800', publicId: 'prod_ewa_600', alt: 'EWA 600gm' },
+      ],
+      variants: {
+        create: [
+          {
+            label: '600gm',
+            flavour: 'Standard',
+            size: '600gm',
+            sku: 'GN-SUP-EWA-600G-STD',
+            price: 199900,
+            mrp: 249900,
+            stock: 40,
+            weightGrams: 600,
+            isActive: true,
+          },
         ],
       },
     },
