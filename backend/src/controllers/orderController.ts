@@ -137,13 +137,14 @@ export const listAdminOrders = async (
       }),
     ]);
 
-    // Build counts dictionary for UI tab badges
-    const statusCounts: Record<string, number> = {
-      ALL: await prisma.order.count(),
-    };
+    // Build counts dictionary for UI tab badges without an extra DB count query
+    let allOrdersCount = 0;
+    const statusCounts: Record<string, number> = { ALL: 0 };
     for (const group of statusCountsRaw) {
       statusCounts[group.status] = group._count.id;
+      allOrdersCount += group._count.id;
     }
+    statusCounts.ALL = allOrdersCount;
 
     res.json({
       success: true,

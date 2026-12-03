@@ -31,9 +31,19 @@ export const getAccessToken = (): string | null => {
   return accessToken;
 };
 
-// Request interceptor to attach access token
+const ADMIN_GET_CACHE_TTL_MS = 25_000;
+const adminGetCache = new Map<string, { response: any; expiresAt: number }>();
+
+export const clearAdminApiCache = () => {
+  adminGetCache.clear();
+};
+
+// Request interceptor to attach access token & invalidate cache on mutations
 apiClient.interceptors.request.use(
   (config) => {
+    if (config.method && config.method.toLowerCase() !== 'get') {
+      adminGetCache.clear();
+    }
     const token = getAccessToken();
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -42,6 +52,29 @@ apiClient.interceptors.request.use(
   },
   (error) => Promise.reject(error)
 );
+
+// Instant GET cache for smooth sub-second Admin tab switching
+const originalGet = apiClient.get.bind(apiClient);
+apiClient.get = (async (url: string, config?: any) => {
+  const skipCache = Boolean(config?.headers?.['x-no-cache']) || /\/admin\/orders\/[^/?]+/.test(url);
+  const cacheKey = config?.params ? `${url}?${JSON.stringify(config.params)}` : url;
+
+  if (!skipCache) {
+    const hit = adminGetCache.get(cacheKey);
+    if (hit && hit.expiresAt > Date.now()) {
+      return hit.response;
+    }
+  }
+
+  const res = await originalGet(url, config);
+  if (!skipCache && res?.status >= 200 && res?.status < 300) {
+    adminGetCache.set(cacheKey, {
+      response: res,
+      expiresAt: Date.now() + ADMIN_GET_CACHE_TTL_MS,
+    });
+  }
+  return res;
+}) as typeof apiClient.get;
 
 // Response interceptor to handle token refresh on 401
 let isRefreshing = false;

@@ -9,6 +9,7 @@ import { env } from './config/env.js';
 import { logger } from './utils/logger.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import { sanitizeInputs } from './middlewares/security.js';
+import { apiResponseCache } from './middlewares/responseCache.js';
 import apiV1Routes from './routes/index.js';
 
 export const createApp = (): Express => {
@@ -139,8 +140,8 @@ export const createApp = (): Express => {
     });
   });
 
-  // 8. API Routes
-  app.use('/api/v1', apiV1Routes);
+  // 8. API Routes (with short-TTL public read cache & mutation invalidation)
+  app.use('/api/v1', apiResponseCache, apiV1Routes);
 
   // 9. 404 Handler
   app.use((req, res) => {
