@@ -234,7 +234,7 @@ export default function InventoryPage() {
       setSavingId(variantId);
       await apiClient.patch(`/admin/inventory/variant/${variantId}`, {
         stock: newStock,
-      }).catch(() => {});
+      });
 
       // Update in local state
       setItems((prev) =>
@@ -266,7 +266,7 @@ export default function InventoryPage() {
         variantId,
         stock: editedStocks[variantId],
       }));
-      await apiClient.post('/admin/inventory/bulk-update', { updates }).catch(() => {});
+      await apiClient.post('/admin/inventory/bulk-update', { updates });
 
       // Apply to items state
       setItems((prev) =>

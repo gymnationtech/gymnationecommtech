@@ -433,20 +433,26 @@ model CartItem {
 }
 
 model Coupon {
-  id            String     @id @default(cuid())
-  code          String     @unique
-  type          CouponType @default(PERCENT)
-  value         Int        // 25 for 25% or amount in paise for FLAT
-  minOrderValue Int        @default(0) // in paise
-  maxDiscount   Int?       // in paise (e.g. 50000 = ₹500 cap)
-  usageLimit    Int?       // null = unlimited
-  usedCount     Int        @default(0)
-  perUserLimit  Int        @default(1)
-  startsAt      DateTime?
-  endsAt        DateTime?
-  isActive      Boolean    @default(true)
-  createdAt     DateTime   @default(now())
-  updatedAt     DateTime   @updatedAt
+  id                   String     @id @default(cuid())
+  code                 String     @unique
+  type                 CouponType @default(PERCENT)
+  value                Int        // 25 for 25% or amount in paise for FLAT
+  minOrderValue        Int        @default(0) // in paise
+  maxDiscount          Int?       // in paise (e.g. 50000 = ₹500 cap)
+  usageLimit           Int?       // null = unlimited
+  usedCount            Int        @default(0)
+  perUserLimit         Int        @default(1)
+  appliesTo            String     @default("ALL") // ALL, PRODUCTS_ONLY, MEMBERSHIPS_ONLY, SPECIFIC_CATEGORY
+  targetCategory       String?
+  showInHeroSlider     Boolean    @default(false)
+  heroBadgeText        String?
+  showInMarquee        Boolean    @default(false)
+  marqueeHighlightText String?
+  startsAt             DateTime?
+  endsAt               DateTime?
+  isActive             Boolean    @default(true)
+  createdAt            DateTime   @default(now())
+  updatedAt            DateTime   @updatedAt
 
   @@index([code])
   @@index([isActive])

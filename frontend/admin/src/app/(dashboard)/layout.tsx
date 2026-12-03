@@ -3,7 +3,6 @@
 import React from 'react';
 import { Sidebar } from '../../components/layout/Sidebar';
 import { useAuth } from '../../context/AuthContext';
-import { MapPinIcon } from '../../components/common/Icons';
 
 export default function DashboardLayout({
   children,
@@ -33,27 +32,6 @@ export default function DashboardLayout({
     <div className="min-h-screen bg-gn-black text-gn-ivory flex flex-col lg:flex-row w-full">
       <Sidebar />
       <div className="flex-1 flex flex-col min-w-0 w-full">
-        <header className="hidden lg:flex items-center justify-between px-8 py-4 bg-gn-surface border-b border-gn-border sticky top-0 z-30">
-          <div className="flex items-center gap-3">
-            <span className="text-xs uppercase font-mono tracking-widest text-gn-muted flex items-center gap-1.5">
-              <MapPinIcon className="w-3.5 h-3.5 text-gn-maroon" />
-              <span>BHATAR, SURAT, GUJARAT, IN</span>
-            </span>
-            <span className="text-gn-border">|</span>
-            <span className="text-xs uppercase font-mono tracking-wider text-gn-gold flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 bg-green-400 rounded-none inline-block animate-pulse" />
-              <span>STORE STATUS: ONLINE</span>
-            </span>
-          </div>
-          <div className="flex items-center gap-4">
-            <div className="text-right">
-              <div className="text-xs uppercase font-semibold text-gn-ivory">{user.name}</div>
-              <div className="text-[10px] text-gn-muted font-mono uppercase">{user.role}</div>
-            </div>
-            <div className="w-2.5 h-2.5 bg-green-500 rounded-none border border-green-400 animate-pulse" />
-          </div>
-        </header>
-
         <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
           {children}
         </main>

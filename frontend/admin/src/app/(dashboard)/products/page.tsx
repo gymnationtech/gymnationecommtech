@@ -156,7 +156,7 @@ export default function ProductsPage() {
   // Add Product Modal State
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [newProductName, setNewProductName] = useState('');
-  const [newProductCategory, setNewProductCategory] = useState('PROTEIN');
+  const [newProductCategory, setNewProductCategory] = useState('');
   const [newProductBrand, setNewProductBrand] = useState('GymNation Nutrition');
   const [newProductSku, setNewProductSku] = useState('');
   const [newProductPrice, setNewProductPrice] = useState('');
@@ -165,6 +165,8 @@ export default function ProductsPage() {
   const [newProductBadge, setNewProductBadge] = useState('');
   const [newProductDesc, setNewProductDesc] = useState('');
   const [newProductImagePreview, setNewProductImagePreview] = useState<string | null>(null);
+  const [newProductImagePublicId, setNewProductImagePublicId] = useState<string | null>(null);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const fetchProducts = async () => {
@@ -175,7 +177,7 @@ export default function ProductsPage() {
       if (selectedCategory) url += `&categoryId=${selectedCategory}`;
 
       const res = await apiClient.get(url);
-      if (res.data?.success && Array.isArray(res.data.data) && res.data.data.length > 0) {
+      if (res.data?.success && Array.isArray(res.data.data)) {
         setProducts(res.data.data);
       }
     } catch {
@@ -185,19 +187,29 @@ export default function ProductsPage() {
     }
   };
 
-  useEffect(() => {
-    const fetchCats = async () => {
-      try {
-        const res = await apiClient.get('/admin/categories');
-        if (res.data?.data && res.data.data.length > 0) {
-          setCategories(res.data.data);
-        }
-      } catch {
-        // Continue
+  const fetchCats = async () => {
+    try {
+      const res = await apiClient.get('/admin/categories');
+      if (res.data?.data && res.data.data.length > 0) {
+        setCategories(res.data.data);
+        setNewProductCategory((prev) =>
+          prev && res.data.data.some((c: any) => c.id === prev) ? prev : res.data.data[0].id
+        );
       }
-    };
+    } catch {
+      // Continue
+    }
+  };
+
+  useEffect(() => {
     fetchCats();
   }, []);
+
+  useEffect(() => {
+    if (isAddModalOpen) {
+      fetchCats();
+    }
+  }, [isAddModalOpen]);
 
   useEffect(() => {
     fetchProducts();
@@ -205,13 +217,18 @@ export default function ProductsPage() {
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
+    const targetId = deleteTarget.id;
     try {
-      await apiClient.delete(`/admin/products/${deleteTarget.id}`).catch(() => {});
-      setProducts((prev) => prev.filter((p) => p.id !== deleteTarget.id));
-      setFeedback({ type: 'success', message: 'Product archived / deleted successfully' });
+      const res = await apiClient.delete(`/admin/products/${targetId}`);
+      setProducts((prev) => prev.filter((p) => p.id !== targetId));
       setDeleteTarget(null);
+      setFeedback({
+        type: 'success',
+        message: res.data?.message || 'Product deleted successfully',
+      });
     } catch (err: any) {
       setFeedback({ type: 'error', message: err.response?.data?.message || 'Delete failed' });
+      setDeleteTarget(null);
     }
   };
 
@@ -233,15 +250,48 @@ export default function ProductsPage() {
     }
   };
 
-  // Image Upload handler with instant local preview
-  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Image Upload handler using Cloudinary signed upload
+  const handleImageFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setNewProductImagePreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+
+    try {
+      setIsUploadingImage(true);
+      const signRes = await apiClient.get('/admin/media/sign?folder=gymnation/products');
+      const { signature, timestamp, apiKey, cloudName, folder } = signRes.data.data;
+
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('api_key', apiKey);
+      formData.append('timestamp', String(timestamp));
+      formData.append('signature', signature);
+      formData.append('folder', folder);
+
+      const uploadRes = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+        method: 'POST',
+        body: formData,
+      });
+      const uploadJson = await uploadRes.json();
+      if (!uploadRes.ok || !uploadJson.secure_url) {
+        throw new Error(uploadJson.error?.message || 'Cloudinary upload failed');
+      }
+
+      await apiClient.post('/admin/media/record', {
+        url: uploadJson.secure_url,
+        publicId: uploadJson.public_id,
+        format: uploadJson.format,
+        width: uploadJson.width,
+        height: uploadJson.height,
+        bytes: uploadJson.bytes,
+        folder,
+      }).catch(() => {});
+
+      setNewProductImagePreview(uploadJson.secure_url);
+      setNewProductImagePublicId(uploadJson.public_id);
+    } catch (err: any) {
+      setFeedback({ type: 'error', message: err.message || 'Image upload failed' });
+    } finally {
+      setIsUploadingImage(false);
     }
   };
 
@@ -253,35 +303,62 @@ export default function ProductsPage() {
       return;
     }
 
+    const activeCategoryId = newProductCategory || categories[0]?.id;
+    if (!activeCategoryId) {
+      setFeedback({ type: 'error', message: 'Please create or select a valid category first.' });
+      return;
+    }
+
     try {
       setIsSubmitting(true);
       const priceNum = Math.round(parseFloat(newProductPrice) * 100);
       const mrpNum = Math.round(parseFloat(newProductMrp) * 100);
       const stockNum = parseInt(newProductStock, 10) || 25;
-      const skuVal = newProductSku.trim() || `GN-${newProductName.slice(0, 4).toUpperCase()}-${Date.now().toString().slice(-4)}`;
+      const skuVal = newProductSku.trim() || `GN-${newProductName.replace(/[^a-zA-Z0-9]/g, '').slice(0, 4).toUpperCase()}-${Date.now().toString().slice(-4)}`;
+      const shortDesc = newProductDesc.trim() || `${newProductName.trim()} by ${newProductBrand.trim() || 'GymNation Nutrition'}`;
+      const imageUrl = newProductImagePreview || 'https://res.cloudinary.com/m33yhv80/image/upload/v1796280175/gymnation/products/protein_2350gm.jpg';
+      const imagePublicId = newProductImagePublicId || 'gymnation/products/protein_2350gm';
 
-      const newProductItem: ProductRecord = {
-        id: `prod_${Date.now()}`,
+      const payload = {
         name: newProductName.trim(),
-        slug: newProductName.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
         brand: newProductBrand.trim() || 'GymNation Nutrition',
-        sku: skuVal,
-        hsnCode: '21061000',
+        shortDescription: shortDesc,
+        description: `<p>${shortDesc}</p>`,
+        categoryId: activeCategoryId,
         price: priceNum,
         mrp: mrpNum,
+        sku: skuVal,
+        hsnCode: '21069099',
+        gstRate: 18,
+        weightGrams: 500,
+        lengthCm: 15,
+        breadthCm: 15,
+        heightCm: 20,
+        images: [{ url: imageUrl, publicId: imagePublicId, alt: newProductName.trim() }],
         badge: newProductBadge.trim() || null,
         isFeatured: true,
         isActive: true,
-        images: [{ url: newProductImagePreview || '/protein_tub.jpg' }],
-        category: { id: `cat_${newProductCategory.toLowerCase()}`, name: newProductCategory },
-        variants: [{ id: `var_${Date.now()}`, label: 'Standard Tub', stock: stockNum, price: priceNum }],
+        variants: [
+          {
+            label: 'Standard Pack',
+            flavour: 'Standard',
+            size: 'Standard',
+            sku: `${skuVal}-STD`,
+            price: priceNum,
+            mrp: mrpNum,
+            stock: stockNum,
+            weightGrams: 500,
+            isActive: true,
+          },
+        ],
       };
 
-      // Try backend call
-      await apiClient.post('/admin/products', newProductItem).catch(() => {});
-
-      // Insert at top of list
-      setProducts((prev) => [newProductItem, ...prev]);
+      const createRes = await apiClient.post('/admin/products', payload);
+      if (createRes.data?.data) {
+        setProducts((prev) => [createRes.data.data, ...prev]);
+      } else {
+        fetchProducts();
+      }
 
       // Clear form & close modal
       setNewProductName('');
@@ -292,15 +369,19 @@ export default function ProductsPage() {
       setNewProductBadge('');
       setNewProductDesc('');
       setNewProductImagePreview(null);
+      setNewProductImagePublicId(null);
       setIsAddModalOpen(false);
 
       // Prominent success message
       setFeedback({
         type: 'success',
-        message: `✓ SUCCESS: "${newProductItem.name}" has been added to catalog and synchronized with the storefront!`,
+        message: `✓ SUCCESS: "${payload.name}" saved to Supabase database and synced with storefront!`,
       });
     } catch (err: any) {
-      setFeedback({ type: 'error', message: err.message || 'Failed to create product' });
+      setFeedback({
+        type: 'error',
+        message: err.response?.data?.message || err.message || 'Failed to create product',
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -584,8 +665,8 @@ export default function ProductsPage() {
 
       {/* POPUP MODAL: ADD PRODUCT WINDOW */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-gn-surface border border-gn-border max-w-xl w-full p-6 space-y-6 shadow-2xl relative my-8">
+        <div className="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-gn-surface border border-gn-border max-w-xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-5 shadow-2xl relative my-auto">
             <div className="flex items-center justify-between pb-3 border-b border-gn-border">
               <div>
                 <h3 className="font-heading text-xl font-bold uppercase tracking-wider text-white">
@@ -627,14 +708,14 @@ export default function ProductsPage() {
                   <select
                     value={newProductCategory}
                     onChange={(e) => setNewProductCategory(e.target.value)}
+                    required
                     className="w-full bg-gn-black border border-gn-border px-3.5 py-2.5 text-gn-ivory focus:outline-none focus:border-gn-gold uppercase"
                   >
-                    <option value="PROTEIN">PROTEIN</option>
-                    <option value="CREATINE">CREATINE</option>
-                    <option value="PRE-WORKOUT">PRE-WORKOUT</option>
-                    <option value="MASS GAINER">MASS GAINER</option>
-                    <option value="AMINO ACIDS">AMINO ACIDS</option>
-                    <option value="ACCESSORIES">ACCESSORIES & GEAR</option>
+                    {categories.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.name}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
@@ -735,17 +816,26 @@ export default function ProductsPage() {
                   <input
                     type="file"
                     accept="image/*"
+                    disabled={isUploadingImage}
                     onChange={handleImageFileChange}
-                    className="text-xs text-zinc-400 file:mr-3 file:py-1.5 file:px-3 file:border-0 file:text-xs file:font-mono file:bg-gn-maroon file:text-white file:cursor-pointer hover:file:bg-gn-maroon-dark cursor-pointer"
+                    className="text-xs text-zinc-400 file:mr-3 file:py-1.5 file:px-3 file:border-0 file:text-xs file:font-mono file:bg-gn-maroon file:text-white file:cursor-pointer hover:file:bg-gn-maroon-dark cursor-pointer disabled:opacity-50"
                   />
-                  {newProductImagePreview && (
-                    <div className="w-12 h-12 bg-white p-1 border border-gn-gold flex items-center justify-center shrink-0">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={newProductImagePreview}
-                        alt="Preview"
-                        className="w-full h-full object-contain"
-                      />
+                  {isUploadingImage && (
+                    <span className="text-[11px] font-mono text-gn-gold animate-pulse uppercase shrink-0">
+                      ⏳ Uploading...
+                    </span>
+                  )}
+                  {!isUploadingImage && newProductImagePreview && (
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="text-[10px] font-mono text-emerald-400 uppercase">✓ Ready</span>
+                      <div className="w-12 h-12 bg-white p-1 border border-gn-gold flex items-center justify-center shrink-0">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={newProductImagePreview}
+                          alt="Preview"
+                          className="w-full h-full object-contain"
+                        />
+                      </div>
                     </div>
                   )}
                 </div>
@@ -777,10 +867,10 @@ export default function ProductsPage() {
                 </button>
                 <button
                   type="submit"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || isUploadingImage}
                   className="px-6 py-2.5 bg-gn-gold hover:bg-yellow-400 text-gn-black font-mono font-bold text-xs uppercase tracking-wider transition-colors shadow-lg disabled:opacity-50"
                 >
-                  {isSubmitting ? 'SAVING...' : '+ CREATE & PUBLISH PRODUCT'}
+                  {isUploadingImage ? 'UPLOADING IMAGE...' : isSubmitting ? 'SAVING...' : '+ CREATE & PUBLISH PRODUCT'}
                 </button>
               </div>
             </form>

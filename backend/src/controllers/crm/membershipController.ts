@@ -365,24 +365,23 @@ export const cancelAdminMembership = async (
       return;
     }
 
-    const updated = await prisma.membershipPurchase.update({
-      where: { id },
-      data: { status: MembershipStatus.CANCELLED },
-      include: { plan: true },
-    });
+    await prisma.membershipPurchase.delete({ where: { id } });
 
     await recordAuditLog({
       adminUserId: admin.id,
-      action: 'CANCEL',
+      action: 'CANCEL_DELETE',
       entity: 'MEMBERSHIP',
       entityId: id,
-      diff: { previousStatus: existing.status, newStatus: MembershipStatus.CANCELLED },
+      diff: {
+        previousStatus: existing.status,
+        deletedMember: { name: existing.name, phone: existing.phone, email: existing.email },
+      },
     });
 
     res.json({
       success: true,
-      message: 'Membership status updated to CANCELLED',
-      data: updated,
+      message: 'Membership cancelled and removed from database',
+      data: { id },
     });
   } catch (err) {
     next(err);

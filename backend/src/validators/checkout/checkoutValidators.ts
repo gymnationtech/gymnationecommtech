@@ -60,6 +60,12 @@ export const couponCrudSchema = z.object({
   maxDiscount: z.number().int().min(0).nullable().optional(), // in paise
   usageLimit: z.number().int().min(1).nullable().optional(),
   perUserLimit: z.number().int().min(1).default(1),
+  appliesTo: z.enum(['ALL', 'PRODUCTS_ONLY', 'MEMBERSHIPS_ONLY', 'SPECIFIC_CATEGORY']).default('ALL'),
+  targetCategory: z.string().nullable().optional(),
+  showInHeroSlider: z.boolean().default(false),
+  heroBadgeText: z.string().nullable().optional(),
+  showInMarquee: z.boolean().default(false),
+  marqueeHighlightText: z.string().nullable().optional(),
   startsAt: z.string().nullable().optional(),
   endsAt: z.string().nullable().optional(),
   isActive: z.boolean().default(true),

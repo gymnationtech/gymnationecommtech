@@ -197,8 +197,9 @@ export default function MembershipsPage() {
       setCancelling(true);
       const res = await apiClient.patch(`/admin/memberships/${cancelTarget.id}/cancel`);
       if (res.data?.success) {
-        setFeedback({ type: 'success', message: 'Membership cancelled' });
+        setMemberships((prev) => prev.filter((m) => m.id !== cancelTarget.id));
         setCancelTarget(null);
+        setFeedback({ type: 'success', message: 'Membership cancelled and removed from list & database' });
         fetchMemberships();
       }
     } catch (err: any) {
@@ -713,8 +714,8 @@ export default function MembershipsPage() {
 
       {/* MODAL 4: DIGITAL MEMBERSHIP CARD VIEWER & PDF PRINT */}
       {cardTarget && (
-        <div className="fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4 backdrop-blur-sm overflow-y-auto">
-          <div className="bg-gn-surface border border-gn-border p-6 max-w-xl w-full space-y-5">
+        <div className="fixed inset-0 bg-black/85 z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 backdrop-blur-sm overflow-y-auto">
+          <div className="bg-gn-surface border border-gn-border p-5 sm:p-6 max-w-xl w-full max-h-[90vh] overflow-y-auto space-y-5 my-auto">
             <div className="flex items-center justify-between border-b border-gn-border pb-3">
               <div>
                 <h3 className="font-heading text-xl font-bold uppercase text-gn-ivory">

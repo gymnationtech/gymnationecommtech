@@ -277,8 +277,8 @@ export default function TrainersPage() {
 
       {/* POPUP MODAL: REGISTER / EDIT TRAINER */}
       {(editingTrainer || isCreating) && (
-        <div className="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-gn-surface border border-gn-border max-w-3xl w-full p-6 space-y-6 shadow-2xl relative my-8">
+        <div className="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-gn-surface border border-gn-border max-w-3xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-5 shadow-2xl relative my-auto">
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
               <div className="flex items-center justify-between border-b border-gn-border pb-4">
                 <div>

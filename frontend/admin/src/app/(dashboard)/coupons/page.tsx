@@ -102,11 +102,11 @@ export default function CouponsPage() {
     try {
       setLoading(true);
       const res = await apiClient.get('/admin/coupons');
-      if (res.data?.data && Array.isArray(res.data.data) && res.data.data.length > 0) {
+      if (res.data?.success && Array.isArray(res.data.data)) {
         setCoupons(res.data.data);
       }
     } catch {
-      // Keep rich default state if backend coupons table has different schema
+      // Keep default state if offline
     } finally {
       setLoading(false);
     }
@@ -187,49 +187,41 @@ export default function CouponsPage() {
         createdAt: editingCoupon ? editingCoupon.createdAt : new Date().toISOString(),
       };
 
-      try {
-        if (editingCoupon) {
-          await apiClient.put(`/admin/coupons/${editingCoupon.id}`, newItem);
-        } else {
-          await apiClient.post('/admin/coupons', newItem);
-        }
-      } catch {
-        // Fallback local state update
+      if (editingCoupon) {
+        const res = await apiClient.put(`/admin/coupons/${editingCoupon.id}`, newItem);
+        const saved = res.data?.data || newItem;
+        setCoupons((prev) => prev.map((item) => (item.id === editingCoupon.id ? saved : item)));
+      } else {
+        const res = await apiClient.post('/admin/coupons', newItem);
+        const saved = res.data?.data || newItem;
+        setCoupons((prev) => [saved, ...prev]);
       }
-
-      setCoupons((prev) => {
-        if (editingCoupon) {
-          return prev.map((item) => (item.id === editingCoupon.id ? newItem : item));
-        }
-        return [newItem, ...prev];
-      });
 
       setFeedback({
         type: 'success',
         message: editingCoupon
-          ? `Coupon ${newItem.code} updated & synced with Hero Slider & Marquee`
-          : `New promo code ${newItem.code} deployed successfully`,
+          ? `Coupon ${newItem.code} updated & synced with database`
+          : `New promo code ${newItem.code} saved to database`,
       });
       setEditingCoupon(null);
       setIsCreating(false);
     } catch (err: any) {
-      setFeedback({ type: 'error', message: err.message || 'Operation failed' });
+      setFeedback({ type: 'error', message: err.response?.data?.message || err.message || 'Operation failed' });
     }
   };
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
+    const targetId = deleteTarget.id;
+    const targetCode = deleteTarget.code;
     try {
-      try {
-        await apiClient.delete(`/admin/coupons/${deleteTarget.id}`);
-      } catch {
-        // fallback
-      }
-      setCoupons((prev) => prev.filter((c) => c.id !== deleteTarget.id));
-      setFeedback({ type: 'success', message: `Coupon ${deleteTarget.code} deleted` });
+      await apiClient.delete(`/admin/coupons/${targetId}`);
+      setCoupons((prev) => prev.filter((c) => c.id !== targetId));
       setDeleteTarget(null);
+      setFeedback({ type: 'success', message: `Coupon ${targetCode} deleted` });
     } catch (err: any) {
-      setFeedback({ type: 'error', message: err.message || 'Delete failed' });
+      setFeedback({ type: 'error', message: err.response?.data?.message || err.message || 'Delete failed' });
+      setDeleteTarget(null);
     }
   };
 
@@ -279,8 +271,8 @@ export default function CouponsPage() {
 
       {/* POPUP MODAL: CREATE / EDIT PROMO COUPON */}
       {(editingCoupon || isCreating) && (
-        <div className="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-gn-surface border border-gn-border max-w-3xl w-full p-6 space-y-6 shadow-2xl relative my-8">
+        <div className="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-gn-surface border border-gn-border max-w-3xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-5 shadow-2xl relative my-auto">
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <div className="flex items-center justify-between border-b border-gn-border pb-4">
             <div>
@@ -587,12 +579,13 @@ export default function CouponsPage() {
         <table className="w-full min-w-[720px] text-left border-collapse text-xs font-mono">
           <thead>
             <tr className="border-b border-gn-border bg-gn-black/80 text-gn-muted uppercase tracking-wider">
-              <th className="p-3.5">CODE</th>
-              <th className="p-3.5">BENEFIT</th>
+              <th className="p-3.5">CODE & TYPE</th>
+              <th className="p-3.5">BENEFIT & CAP</th>
               <th className="p-3.5">APPLIES TO</th>
-              <th className="p-3.5">INTEGRATIONS</th>
               <th className="p-3.5">MIN ORDER</th>
-              <th className="p-3.5">USAGE</th>
+              <th className="p-3.5">LIMITS & USAGE</th>
+              <th className="p-3.5">VALIDITY WINDOW</th>
+              <th className="p-3.5">INTEGRATIONS & TEXT</th>
               <th className="p-3.5">STATUS</th>
               <th className="p-3.5 text-right">ACTIONS</th>
             </tr>
@@ -600,13 +593,13 @@ export default function CouponsPage() {
           <tbody className="divide-y divide-gn-border">
             {loading ? (
               <tr>
-                <td colSpan={8} className="p-8 text-center text-gn-muted uppercase">
+                <td colSpan={9} className="p-8 text-center text-gn-muted uppercase">
                   SYNCHRONIZING PROMO DATABASE...
                 </td>
               </tr>
             ) : coupons.length === 0 ? (
               <tr>
-                <td colSpan={8} className="p-8 text-center text-gn-muted uppercase">
+                <td colSpan={9} className="p-8 text-center text-gn-muted uppercase">
                   NO COUPONS FOUND. CLICK "+ CREATE PROMO COUPON" TO ADD ONE.
                 </td>
               </tr>
@@ -614,65 +607,87 @@ export default function CouponsPage() {
               coupons.map((c) => {
                 const benefitStr =
                   c.type === 'PERCENT' ? `${c.value}% OFF` : `₹${(c.value / 100).toLocaleString('en-IN')} OFF`;
+                const startStr = c.startsAt ? new Date(c.startsAt).toLocaleDateString('en-IN') : null;
+                const endStr = c.endsAt ? new Date(c.endsAt).toLocaleDateString('en-IN') : null;
 
                 return (
-                  <tr key={c.id} className="hover:bg-gn-black/40 transition-colors">
-                    {/* Code */}
+                  <tr key={c.id} className="hover:bg-gn-black/40 transition-colors align-top">
+                    {/* Code & Type */}
                     <td className="p-3.5">
                       <div className="font-heading text-base font-bold text-gn-gold tracking-wider">
                         {c.code}
                       </div>
-                      <div className="text-[10px] text-zinc-500 uppercase mt-0.5">
-                        Max: {c.maxDiscount ? `₹${(c.maxDiscount / 100).toLocaleString('en-IN')}` : 'No Cap'}
+                      <div className="text-[10px] text-zinc-400 uppercase mt-0.5">
+                        Type: {c.type}
                       </div>
                     </td>
 
-                    {/* Benefit */}
-                    <td className="p-3.5 text-gn-ivory font-bold">{benefitStr}</td>
+                    {/* Benefit & Cap */}
+                    <td className="p-3.5">
+                      <div className="text-gn-ivory font-bold">{benefitStr}</div>
+                      <div className="text-[10px] text-zinc-400 uppercase mt-0.5">
+                        Max Cap: {c.maxDiscount ? `₹${(c.maxDiscount / 100).toLocaleString('en-IN')}` : 'No Cap'}
+                      </div>
+                    </td>
 
                     {/* Scope */}
                     <td className="p-3.5">
-                      <span className="text-[10px] px-2 py-0.5 bg-gn-black border border-gn-border text-gn-ivory uppercase font-bold">
+                      <span className="text-[10px] px-2 py-0.5 bg-gn-black border border-gn-border text-gn-ivory uppercase font-bold inline-block">
                         {c.appliesTo === 'PRODUCTS_ONLY'
                           ? 'Supplements Only'
                           : c.appliesTo === 'MEMBERSHIPS_ONLY'
                           ? 'Memberships Only'
                           : c.appliesTo === 'SPECIFIC_CATEGORY'
-                          ? c.targetCategory || 'Category'
+                          ? `Category: ${c.targetCategory || 'All'}`
                           : 'Storewide & Plans'}
                       </span>
                     </td>
 
-                    {/* Integrations (Hero Slider / Marquee) */}
+                    {/* Min Order */}
+                    <td className="p-3.5 text-gn-ivory font-bold">
+                      {c.minOrderValue > 0 ? `₹${(c.minOrderValue / 100).toLocaleString('en-IN')}` : 'No Min'}
+                    </td>
+
+                    {/* Limits & Usage */}
                     <td className="p-3.5">
-                      <div className="flex flex-col gap-1 text-[10px]">
-                        {c.showInHeroSlider && (
-                          <span className="text-gn-gold flex items-center gap-1 font-bold">
-                            <span className="w-1.5 h-1.5 bg-gn-gold inline-block" />
-                            Hero Slider Badge
-                          </span>
-                        )}
-                        {c.showInMarquee && (
-                          <span className="text-gn-ivory flex items-center gap-1">
-                            <span className="w-1.5 h-1.5 bg-gn-maroon inline-block" />
-                            Top Marquee Ticker
-                          </span>
-                        )}
-                        {!c.showInHeroSlider && !c.showInMarquee && (
-                          <span className="text-zinc-600">Checkout Only</span>
-                        )}
+                      <div>
+                        <span className="text-gn-ivory font-bold">{c.usedCount}</span>
+                        <span className="text-gn-muted"> / {c.usageLimit ? c.usageLimit : '∞'}</span>
+                      </div>
+                      <div className="text-[10px] text-zinc-400 uppercase mt-0.5">
+                        Per User: {c.perUserLimit || 1}x
                       </div>
                     </td>
 
-                    {/* Min Order */}
-                    <td className="p-3.5 text-gn-muted">
-                      ₹{(c.minOrderValue / 100).toLocaleString('en-IN')}
+                    {/* Validity Window */}
+                    <td className="p-3.5 text-[10px]">
+                      {startStr || endStr ? (
+                        <div className="space-y-0.5">
+                          <div className="text-zinc-300">Start: {startStr || 'Now'}</div>
+                          <div className="text-zinc-400">End: {endStr || 'No Expiry'}</div>
+                        </div>
+                      ) : (
+                        <span className="text-zinc-400 uppercase">Always Active</span>
+                      )}
                     </td>
 
-                    {/* Usage */}
-                    <td className="p-3.5">
-                      <span className="text-gn-ivory font-bold">{c.usedCount}</span>
-                      <span className="text-gn-muted"> / {c.usageLimit ? c.usageLimit : '∞'}</span>
+                    {/* Integrations & Texts */}
+                    <td className="p-3.5 max-w-[220px]">
+                      <div className="flex flex-col gap-1 text-[10px]">
+                        {c.showInHeroSlider && (
+                          <div className="text-gn-gold">
+                            <span className="font-bold">Hero:</span> {c.heroBadgeText || 'Enabled'}
+                          </div>
+                        )}
+                        {c.showInMarquee && (
+                          <div className="text-gn-ivory">
+                            <span className="font-bold text-gn-gold">Marquee:</span> {c.marqueeHighlightText || 'Enabled'}
+                          </div>
+                        )}
+                        {!c.showInHeroSlider && !c.showInMarquee && (
+                          <span className="text-zinc-500">Checkout Code Only</span>
+                        )}
+                      </div>
                     </td>
 
                     {/* Status without brackets */}

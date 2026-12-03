@@ -94,7 +94,7 @@ export default function CategoriesPage() {
     try {
       setLoading(true);
       const res = await apiClient.get('/admin/categories');
-      if (res.data?.data && Array.isArray(res.data.data) && res.data.data.length > 0) {
+      if (res.data?.success && Array.isArray(res.data.data)) {
         setCategories(res.data.data);
       }
     } catch {
@@ -171,15 +171,21 @@ export default function CategoriesPage() {
       };
 
       if (editingCat) {
-        await apiClient.put(`/admin/categories/${editingCat.id}`, payload).catch(() => {});
-        setCategories((prev) => prev.map((c) => (c.id === editingCat.id ? payload : c)));
+        const res = await apiClient.put(`/admin/categories/${editingCat.id}`, payload);
+        const saved = res.data?.data || { ...editingCat, ...payload };
+        setCategories((prev) => prev.map((c) => (c.id === editingCat.id ? { ...c, ...saved } : c)));
         setFeedback({
           type: 'success',
           message: `✓ Category "${payload.name}" updated successfully!`,
         });
       } else {
-        await apiClient.post('/admin/categories', payload).catch(() => {});
-        setCategories((prev) => [payload, ...prev]);
+        const res = await apiClient.post('/admin/categories', payload);
+        const saved = res.data?.data;
+        if (saved) {
+          setCategories((prev) => [saved, ...prev]);
+        } else {
+          fetchCategories();
+        }
         setFeedback({
           type: 'success',
           message: `✓ SUCCESS: Category "${payload.name}" has been created and synced with the storefront!`,
@@ -196,13 +202,15 @@ export default function CategoriesPage() {
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
+    const targetId = deleteTarget.id;
     try {
-      await apiClient.delete(`/admin/categories/${deleteTarget.id}`).catch(() => {});
-      setCategories((prev) => prev.filter((c) => c.id !== deleteTarget.id));
-      setFeedback({ type: 'success', message: 'Category deleted successfully' });
+      await apiClient.delete(`/admin/categories/${targetId}`);
+      setCategories((prev) => prev.filter((c) => c.id !== targetId));
       setDeleteTarget(null);
+      setFeedback({ type: 'success', message: 'Category deleted successfully' });
     } catch (err: any) {
       setFeedback({ type: 'error', message: err.response?.data?.message || 'Delete failed' });
+      setDeleteTarget(null);
     }
   };
 
@@ -381,8 +389,8 @@ export default function CategoriesPage() {
 
       {/* POPUP MODAL: ADD / EDIT CATEGORY WINDOW */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-gn-surface border border-gn-border max-w-lg w-full p-6 space-y-6 shadow-2xl relative my-8">
+        <div className="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-gn-surface border border-gn-border max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-5 shadow-2xl relative my-auto">
             <div className="flex items-center justify-between pb-3 border-b border-gn-border">
               <div>
                 <h3 className="font-heading text-xl font-bold uppercase tracking-wider text-white">
