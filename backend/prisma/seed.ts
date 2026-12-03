@@ -606,7 +606,7 @@ async function main() {
       seoTitle: "Men's Health Product | GymNation",
       seoDescription: "Buy GymNation Men's Health Product in 200gm (NW 125g) and 350gm (NW 250g) packs.",
       images: [
-        { url: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?q=80&w=800', publicId: 'prod_mens_health_1', alt: "Men's Health Product" },
+        { url: 'https://res.cloudinary.com/m33yhv80/image/upload/v1796280171/gymnation/products/mens_health_product.jpg', publicId: 'gymnation/products/mens_health_product', alt: "Men's Health Product" },
       ],
       variants: {
         create: [
@@ -661,7 +661,7 @@ async function main() {
       seoTitle: 'Protein 2.350 kg | GymNation Supplements',
       seoDescription: 'Order GymNation 2.350 kg Protein supplement online.',
       images: [
-        { url: 'https://images.unsplash.com/photo-1593095948071-474c5cc2989d?q=80&w=800', publicId: 'prod_protein_2350', alt: 'Protein 2.350 kg' },
+        { url: 'https://res.cloudinary.com/m33yhv80/image/upload/v1796280175/gymnation/products/protein_2350gm.jpg', publicId: 'gymnation/products/protein_2350gm', alt: 'Protein 2.350 kg' },
       ],
       variants: {
         create: [
@@ -705,7 +705,7 @@ async function main() {
       seoTitle: 'EWA 600gm | GymNation Supplements',
       seoDescription: 'Buy GymNation 600gm EWA supplement online.',
       images: [
-        { url: 'https://images.unsplash.com/photo-1579758629938-03607ccdbaba?q=80&w=800', publicId: 'prod_ewa_600', alt: 'EWA 600gm' },
+        { url: 'https://res.cloudinary.com/m33yhv80/image/upload/v1796280178/gymnation/products/ewa_600gm.jpg', publicId: 'gymnation/products/ewa_600gm', alt: 'EWA 600gm' },
       ],
       variants: {
         create: [

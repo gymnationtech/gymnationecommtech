@@ -13,8 +13,13 @@ import {
   PhoneIcon,
   HeartIcon,
 } from '../../../components/common/Icons';
+import { apiClient } from '../../../lib/api';
 
 interface WeightOption {
+  variantId?: string;
+  sku?: string;
+  weightGrams?: number;
+  stock?: number;
   label: string;
   price: number;
   originalPrice: number;
@@ -228,33 +233,138 @@ export default function ProductDetailPage() {
   const { addItem, setIsDrawerOpen, setIsCheckoutOpen } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
 
-  // Find product by slug or fallback
-  const product =
+  // Fallback product by slug
+  const fallbackProduct =
     CATALOG_DATA[slug] ||
     (slug.includes('creatine')
       ? CATALOG_DATA['micronized-creatine-monohydrate']
       : CATALOG_DATA['gold-standard-100-whey-protein']);
 
+  const [product, setProduct] = useState<ProductDetail>(fallbackProduct);
+  const [suggestedProducts, setSuggestedProducts] = useState(
+    ALL_SUGGESTED_PRODUCTS.filter((p) => (slug.includes('creatine') ? p.id !== 'prod_2' : p.id !== 'prod_1')).slice(0, 5)
+  );
   const [selectedWeightIndex, setSelectedWeightIndex] = useState<number>(0);
-  const [selectedFlavor, setSelectedFlavor] = useState<string>(product.flavors[0]);
+  const [selectedFlavor, setSelectedFlavor] = useState<string>(fallbackProduct.flavors[0]);
   const [quantity, setQuantity] = useState<number>(1);
   const [activeTab, setActiveTab] = useState<'desc' | 'nutrition' | 'reviews' | 'surat'>('desc');
   const [pincode, setPincode] = useState<string>('');
   const [pincodeStatus, setPincodeStatus] = useState<string | null>(null);
 
-  // Filter out the current active product and take exactly 5 distinct suggested products
-  const suggestedProducts = ALL_SUGGESTED_PRODUCTS.filter((p) => {
-    if (slug.includes('creatine')) {
-      return p.id !== 'prod_2';
-    }
-    return p.id !== 'prod_1';
-  }).slice(0, 5);
-
   useEffect(() => {
-    setSelectedWeightIndex(0);
-    setSelectedFlavor(product.flavors[0]);
-    setQuantity(1);
-  }, [slug, product]);
+    let active = true;
+    const fetchLiveProduct = async () => {
+      try {
+        const [prodRes, listRes] = await Promise.all([
+          apiClient.get(`/products/${slug}`),
+          apiClient.get('/products?limit=6'),
+        ]);
+        const p = prodRes.data?.data?.product || prodRes.data?.data;
+        if (active && p) {
+          const activeVariants = Array.isArray(p.variants) && p.variants.length > 0
+            ? p.variants.filter((v: any) => v.isActive !== false)
+            : [];
+          const flavorsList: string[] = Array.from(
+            new Set(
+              activeVariants
+                .map((v: any) => v.flavour)
+                .filter((f: any) => typeof f === 'string' && f.trim().length > 0)
+            )
+          );
+          if (flavorsList.length === 0) flavorsList.push('Standard');
+
+          const weightsList: WeightOption[] =
+            activeVariants.length > 0
+              ? activeVariants.map((v: any) => ({
+                  variantId: v.id,
+                  sku: v.sku,
+                  weightGrams: v.weightGrams || p.weightGrams || 500,
+                  stock: v.stock ?? 0,
+                  label: v.size || v.label || 'Standard',
+                  price: Math.round((v.price || p.price) / 100),
+                  originalPrice: Math.round((v.mrp || p.mrp || v.price) / 100),
+                  servings: `${v.weightGrams || p.weightGrams || 500}g Pack`,
+                }))
+              : [
+                  {
+                    variantId: `var_${p.id}`,
+                    sku: p.sku,
+                    weightGrams: p.weightGrams || 500,
+                    stock: 25,
+                    label: `${p.weightGrams || 500}g`,
+                    price: Math.round(p.price / 100),
+                    originalPrice: Math.round((p.mrp || p.price) / 100),
+                    servings: `${p.weightGrams || 500}g Pack`,
+                  },
+                ];
+
+          const imgs = Array.isArray(p.images) && p.images.length > 0
+            ? p.images.map((im: any) => im.url).filter(Boolean)
+            : ['https://res.cloudinary.com/m33yhv80/image/upload/v1796280175/gymnation/products/protein_2350gm.jpg'];
+
+          const totalStock = activeVariants.reduce((sum: number, v: any) => sum + (v.stock || 0), 0);
+
+          const mapped: ProductDetail = {
+            id: p.id,
+            name: p.name,
+            slug: p.slug,
+            subtitle: p.shortDescription || p.brand || 'GymNation Authentic Nutrition',
+            badge: p.badge || 'AUTHENTIC',
+            category: p.category?.name || 'Supplements',
+            description: p.description?.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() || p.shortDescription || '',
+            images: imgs,
+            flavors: flavorsList,
+            weights: weightsList,
+            servingSize: `${p.weightGrams || 500}g`,
+            rating: 4.9,
+            reviewsCount: 48,
+            stock: totalStock || 25,
+            nutritionFacts: [
+              { label: 'Net / Pack Weight', amount: weightsList[0]?.label || `${p.weightGrams || 500}g` },
+              { label: 'HSN Code', amount: p.hsnCode || '21069099' },
+              { label: 'GST Included', amount: `${p.gstRate ?? 18}%` },
+            ],
+            ingredients: p.shortDescription || 'Lab-tested GymNation formulation.',
+            usageInstructions: 'Use as directed on the pack or consult your certified fitness coach.',
+          };
+          setProduct(mapped);
+          setSelectedWeightIndex(0);
+          setSelectedFlavor(mapped.flavors[0]);
+          setQuantity(1);
+        }
+
+        const listData = listRes.data?.data;
+        if (active && Array.isArray(listData) && listData.length > 0) {
+          const others = listData
+            .filter((item: any) => item.slug !== slug)
+            .slice(0, 5)
+            .map((item: any) => ({
+              id: item.id,
+              name: item.name,
+              slug: item.slug,
+              pricePaise: item.variants?.[0]?.price ?? item.price,
+              mrpPaise: item.variants?.[0]?.mrp ?? item.mrp ?? item.price,
+              badge: item.badge || 'AUTHENTIC',
+              category: item.category?.name || 'Supplements',
+              image:
+                item.images?.[0]?.url ||
+                'https://res.cloudinary.com/m33yhv80/image/upload/v1796280175/gymnation/products/protein_2350gm.jpg',
+              defaultVariantId: item.variants?.[0]?.id || `var_${item.id}`,
+              defaultSku: item.variants?.[0]?.sku || item.sku,
+              rating: 4.9,
+              reviewsCount: 36,
+            }));
+          if (others.length > 0) setSuggestedProducts(others);
+        }
+      } catch {
+        // keep fallback
+      }
+    };
+    fetchLiveProduct();
+    return () => {
+      active = false;
+    };
+  }, [slug]);
 
   const currentWeight = product.weights[selectedWeightIndex] || product.weights[0];
   const discountPercent = Math.round(
@@ -276,30 +386,30 @@ export default function ProductDetailPage() {
 
   const handleAddToCart = () => {
     addItem({
-      id: `${product.id}-${selectedFlavor}-${currentWeight.label}`,
+      id: currentWeight.variantId || `${product.id}-${selectedFlavor}-${currentWeight.label}`,
       productId: product.id,
       name: `${product.name} - ${currentWeight.label}`,
       variantLabel: `${selectedFlavor} • ${currentWeight.label}`,
       pricePaise: currentWeight.price * 100,
       image: product.images[0],
       qty: quantity,
-      sku: `${product.slug.toUpperCase()}-${selectedFlavor.slice(0, 3).toUpperCase()}`,
-      weightGrams: currentWeight.label.includes('10 LB') ? 4500 : 1000,
+      sku: currentWeight.sku || `${product.slug.toUpperCase()}-${selectedFlavor.slice(0, 3).toUpperCase()}`,
+      weightGrams: currentWeight.weightGrams || (currentWeight.label.includes('10 LB') ? 4500 : 1000),
     });
     setIsDrawerOpen(true);
   };
 
   const handleBuyNow = () => {
     addItem({
-      id: `${product.id}-${selectedFlavor}-${currentWeight.label}`,
+      id: currentWeight.variantId || `${product.id}-${selectedFlavor}-${currentWeight.label}`,
       productId: product.id,
       name: `${product.name} - ${currentWeight.label}`,
       variantLabel: `${selectedFlavor} • ${currentWeight.label}`,
       pricePaise: currentWeight.price * 100,
       image: product.images[0],
       qty: quantity,
-      sku: `${product.slug.toUpperCase()}-${selectedFlavor.slice(0, 3).toUpperCase()}`,
-      weightGrams: currentWeight.label.includes('10 LB') ? 4500 : 1000,
+      sku: currentWeight.sku || `${product.slug.toUpperCase()}-${selectedFlavor.slice(0, 3).toUpperCase()}`,
+      weightGrams: currentWeight.weightGrams || (currentWeight.label.includes('10 LB') ? 4500 : 1000),
     });
     setIsCheckoutOpen(true);
   };
@@ -315,8 +425,8 @@ export default function ProductDetailPage() {
       image: product.images[0],
       category: product.category,
       badge: product.badge,
-      defaultVariantId: `${product.id}-${selectedFlavor}-${currentWeight.label}`,
-      defaultSku: `${product.slug.toUpperCase()}-${selectedFlavor.slice(0, 3).toUpperCase()}`,
+      defaultVariantId: currentWeight.variantId || `${product.id}-${selectedFlavor}-${currentWeight.label}`,
+      defaultSku: currentWeight.sku || `${product.slug.toUpperCase()}-${selectedFlavor.slice(0, 3).toUpperCase()}`,
     });
   };
 

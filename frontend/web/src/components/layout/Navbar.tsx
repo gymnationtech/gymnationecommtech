@@ -80,18 +80,18 @@ export const Navbar: React.FC = () => {
       {/* Main Navigation Bar */}
       <nav className="flex items-center justify-between gap-2 xl:gap-3 px-3 sm:px-4 xl:px-6 2xl:px-8 py-2.5 sm:py-3 w-full">
         {/* Brand Logo */}
-        <Link href="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0 group select-none">
+        <Link href="/" className="flex items-center gap-2.5 sm:gap-3.5 shrink-0 group select-none">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/gymnationlogo.png"
             alt="GymNation Logo"
-            className="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0"
+            className="w-12 h-12 sm:w-14 sm:h-14 xl:w-16 xl:h-16 object-contain shrink-0 drop-shadow-[0_0_8px_rgba(212,175,55,0.25)] transition-transform duration-200 group-hover:scale-105"
           />
           <div className="shrink-0 flex flex-col justify-center">
-            <div className="font-heading text-lg sm:text-xl xl:text-2xl font-bold tracking-wider text-gn-ivory uppercase group-hover:text-gn-gold transition-colors leading-none whitespace-nowrap">
+            <div className="font-heading text-xl sm:text-2xl xl:text-[26px] font-bold tracking-wider text-gn-ivory uppercase group-hover:text-gn-gold transition-colors leading-none whitespace-nowrap">
               GYMNATION
             </div>
-            <div className="text-[8.5px] sm:text-[9.5px] font-mono font-medium tracking-widest text-gn-gold uppercase mt-0.5 leading-none whitespace-nowrap">
+            <div className="text-[9px] sm:text-[10px] font-mono font-medium tracking-widest text-gn-gold uppercase mt-1 leading-none whitespace-nowrap">
               THE FITNESS HUB
             </div>
           </div>

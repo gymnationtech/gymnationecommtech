@@ -38,14 +38,14 @@ export const Footer: React.FC = () => {
       <div className="max-w-7xl mx-auto px-6 lg:px-16 py-14 grid grid-cols-1 md:grid-cols-12 gap-10">
         {/* Col 1: Brand Info (4 cols) */}
         <div className="md:col-span-4 space-y-4">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/gymnationlogo.png" alt="GymNation Logo" className="w-10 h-10 object-contain" />
+            <img src="/gymnationlogo.png" alt="GymNation Logo" className="w-14 h-14 sm:w-16 sm:h-16 object-contain drop-shadow-[0_0_8px_rgba(212,175,55,0.2)]" />
             <div>
-              <div className="font-heading text-2xl font-extrabold tracking-widest text-gn-ivory uppercase">
+              <div className="font-heading text-2xl sm:text-3xl font-extrabold tracking-widest text-gn-ivory uppercase">
                 GYMNATION
               </div>
-              <div className="text-[10px] text-gn-gold tracking-widest uppercase">THE FITNESS HUB</div>
+              <div className="text-[11px] text-gn-gold tracking-widest uppercase">THE FITNESS HUB</div>
             </div>
           </div>
 

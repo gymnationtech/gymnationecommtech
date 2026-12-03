@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { CartIcon, FilterIcon, SearchIcon, HeartIcon, CloseIcon, CheckIcon } from '../../components/common/Icons';
 import { PageHeaderBanner } from '../../components/common/PageHeaderBanner';
+import { apiClient } from '../../lib/api';
 
 interface ProductItem {
   id: string;
@@ -22,144 +23,52 @@ interface ProductItem {
   defaultSku: string;
 }
 
-const PRODUCTS: ProductItem[] = [
+const FALLBACK_PRODUCTS: ProductItem[] = [
   {
-    id: 'prod_1',
-    name: 'GymNation 100% Whey Isolate 10 LB (4.5 KG Mega Tub)',
-    slug: 'gold-standard-100-whey-protein',
-    pricePaise: 749900,
-    mrpPaise: 999900,
-    badge: '10 LB MEGA TUB',
-    category: 'PROTEIN',
-    form: 'POWDER',
-    inStock: true,
-    image: '/protein_tub.jpg',
-    defaultVariantId: 'var_whey_10lb',
-    defaultSku: 'GN-WHEY-ISO-10LB',
-  },
-  {
-    id: 'prod_2',
-    name: 'GymNation 100% Pure Micronized Creatine 500g (200 Mesh)',
-    slug: 'micronized-creatine-monohydrate',
-    pricePaise: 129900,
+    id: 'prod_mens_health',
+    name: "Men's Health Product",
+    slug: 'mens-health-product',
+    pricePaise: 149900,
     mrpPaise: 179900,
-    badge: '500G PRO TUB',
-    category: 'CREATINE',
+    badge: 'NEW',
+    category: "MEN'S HEALTH",
     form: 'POWDER',
     inStock: true,
-    image: '/creatine_tub.jpg',
-    defaultVariantId: 'var_creatine_500g',
-    defaultSku: 'GN-CREATINE-500G',
+    image: 'https://res.cloudinary.com/m33yhv80/image/upload/v1796280171/gymnation/products/mens_health_product.jpg',
+    defaultVariantId: 'var_mh_200',
+    defaultSku: 'GN-MH-200G-NW125',
   },
   {
-    id: 'prod_3',
-    name: 'GymNation 100% Whey Isolate 1 KG (Double Rich Chocolate)',
-    slug: 'gold-standard-100-whey-protein',
-    pricePaise: 349900,
-    mrpPaise: 449900,
+    id: 'prod_protein_2350',
+    name: 'Protein (2.350 kg)',
+    slug: 'protein-2350gm',
+    pricePaise: 499900,
+    mrpPaise: 599900,
     badge: 'BESTSELLER',
-    category: 'PROTEIN',
+    category: 'SUPPLEMENTS',
     form: 'POWDER',
     inStock: true,
-    image: '/protein_tub.jpg',
-    defaultVariantId: 'var_whey_1kg',
-    defaultSku: 'GN-WHEY-ISO-1KG',
+    image: 'https://res.cloudinary.com/m33yhv80/image/upload/v1796280175/gymnation/products/protein_2350gm.jpg',
+    defaultVariantId: 'var_prot_2350',
+    defaultSku: 'GN-SUP-PROT-2350G-STD',
   },
   {
-    id: 'prod_4',
-    name: 'GymNation Micronized Creatine 250g (Compact Tub)',
-    slug: 'micronized-creatine-monohydrate',
-    pricePaise: 79900,
-    mrpPaise: 119900,
-    badge: '200 MESH',
-    category: 'CREATINE',
+    id: 'prod_ewa_600',
+    name: 'EWA (600gm)',
+    slug: 'ewa-600gm',
+    pricePaise: 199900,
+    mrpPaise: 249900,
+    badge: 'NEW',
+    category: 'SUPPLEMENTS',
     form: 'POWDER',
     inStock: true,
-    image: '/creatine_tub.jpg',
-    defaultVariantId: 'var_creatine_250g',
-    defaultSku: 'GN-CREATINE-250G',
-  },
-  {
-    id: 'prod_5',
-    name: 'Pre-Workout Explosive Nitro 300g (Watermelon Blast)',
-    slug: 'gold-standard-100-whey-protein',
-    pricePaise: 159900,
-    mrpPaise: 219900,
-    badge: 'NEW FORMULA',
-    category: 'PRE-WORKOUT',
-    form: 'POWDER',
-    inStock: true,
-    image: 'https://images.unsplash.com/photo-1546483875-ad9014c88eba?w=600&auto=format&fit=crop&q=80',
-    defaultVariantId: 'var_pre_1',
-    defaultSku: 'GN-PRE-NITRO-300G',
-  },
-  {
-    id: 'prod_6',
-    name: 'Anabolic Mass Gainer 5 KG (Chocolate Fudge)',
-    slug: 'gold-standard-100-whey-protein',
-    pricePaise: 389900,
-    mrpPaise: 499900,
-    badge: 'HEAVY BULK',
-    category: 'MASS GAINER',
-    form: 'POWDER',
-    inStock: true,
-    image: '/protein_tub.jpg',
-    defaultVariantId: 'var_mass_5kg',
-    defaultSku: 'GN-MASS-5KG',
-  },
-  {
-    id: 'prod_7',
-    name: 'GymNation Heavy-Duty Stainless Steel Shaker Bottle 750ml',
-    slug: 'gold-standard-100-whey-protein',
-    pricePaise: 59900,
-    mrpPaise: 89900,
-    badge: 'GEAR',
-    category: 'ACCESSORIES',
-    form: 'GEAR',
-    inStock: true,
-    image: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=600&auto=format&fit=crop&q=80',
-    defaultVariantId: 'var_shaker_1',
-    defaultSku: 'GN-SHAKER-STEEL',
-  },
-  {
-    id: 'prod_8',
-    name: 'GymNation BCAA 2:1:1 Intra-Workout 400g (Green Apple)',
-    slug: 'gold-standard-100-whey-protein',
-    pricePaise: 169900,
-    mrpPaise: 239900,
-    badge: 'INTRA-WORKOUT',
-    category: 'AMINO ACIDS',
-    form: 'POWDER',
-    inStock: true,
-    image: '/protein_tub.jpg',
-    defaultVariantId: 'var_bcaa_400g',
-    defaultSku: 'GN-BCAA-400G',
-  },
-  {
-    id: 'prod_9',
-    name: 'GymNation Raw 100% Whey Concentrate 80% 1 KG (Unflavored)',
-    slug: 'gold-standard-100-whey-protein',
-    pricePaise: 219900,
-    mrpPaise: 299900,
-    badge: 'RAW UNFLAVORED',
-    category: 'PROTEIN',
-    form: 'POWDER',
-    inStock: false,
-    image: '/protein_tub.jpg',
-    defaultVariantId: 'var_whey_raw',
-    defaultSku: 'GN-WHEY-RAW-1KG',
+    image: 'https://res.cloudinary.com/m33yhv80/image/upload/v1796280178/gymnation/products/ewa_600gm.jpg',
+    defaultVariantId: 'var_ewa_600',
+    defaultSku: 'GN-SUP-EWA-600G-STD',
   },
 ];
 
-const CATEGORIES = [
-  'ALL',
-  'PROTEIN',
-  'CREATINE',
-  'PRE-WORKOUT',
-  'MASS GAINER',
-  'AMINO ACIDS',
-  'ACCESSORIES',
-] as const;
+const DEFAULT_CATEGORIES = ['ALL', "MEN'S HEALTH", 'SUPPLEMENTS'];
 
 const PRICE_RANGES = [
   { id: 'ALL', label: 'All Prices' },
@@ -178,6 +87,53 @@ const SUPPLEMENT_FORMS = [
 export default function ProductsPage() {
   const { addItem } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
+
+  const [products, setProducts] = useState<ProductItem[]>(FALLBACK_PRODUCTS);
+  const [categoriesList, setCategoriesList] = useState<string[]>(DEFAULT_CATEGORIES);
+
+  useEffect(() => {
+    const fetchCatalog = async () => {
+      try {
+        const [prodRes, catRes] = await Promise.all([
+          apiClient.get('/products?limit=100'),
+          apiClient.get('/categories'),
+        ]);
+        const apiProducts = prodRes.data?.data;
+        if (Array.isArray(apiProducts) && apiProducts.length > 0) {
+          const mapped: ProductItem[] = apiProducts.map((p: any) => {
+            const catName = (p.category?.name || 'SUPPLEMENTS').toUpperCase();
+            const hasStock = Array.isArray(p.variants) && p.variants.length > 0
+              ? p.variants.some((v: any) => v.isActive && v.stock > 0)
+              : true;
+            const firstVariant = p.variants?.[0];
+            return {
+              id: p.id,
+              name: p.name,
+              slug: p.slug,
+              pricePaise: firstVariant?.price ?? p.price,
+              mrpPaise: firstVariant?.mrp ?? p.mrp ?? Math.round(p.price * 1.2),
+              badge: p.badge || 'AUTHENTIC',
+              category: catName,
+              form: catName.includes('APPAREL') || catName.includes('ACCESSOR') ? 'GEAR' : 'POWDER',
+              inStock: hasStock,
+              image: p.images?.[0]?.url || 'https://res.cloudinary.com/m33yhv80/image/upload/v1796280175/gymnation/products/protein_2350gm.jpg',
+              defaultVariantId: firstVariant?.id || `var_${p.id}`,
+              defaultSku: firstVariant?.sku || p.sku || 'GN-SKU',
+            };
+          });
+          setProducts(mapped);
+        }
+        const apiCats = catRes.data?.data;
+        if (Array.isArray(apiCats) && apiCats.length > 0) {
+          const names = ['ALL', ...apiCats.map((c: any) => String(c.name).toUpperCase())];
+          setCategoriesList(Array.from(new Set(names)));
+        }
+      } catch {
+        // fallback already set
+      }
+    };
+    fetchCatalog();
+  }, []);
 
   // Filter state
   const [selectedCat, setSelectedCat] = useState<string>('ALL');
@@ -209,16 +165,16 @@ export default function ProductsPage() {
 
   // Category counts based on overall products
   const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = { ALL: PRODUCTS.length };
-    PRODUCTS.forEach((p) => {
+    const counts: Record<string, number> = { ALL: products.length };
+    products.forEach((p) => {
       counts[p.category] = (counts[p.category] || 0) + 1;
     });
     return counts;
-  }, []);
+  }, [products]);
 
   // Filtered & sorted products
   const filtered = useMemo(() => {
-    return PRODUCTS.filter((p) => {
+    return products.filter((p) => {
       // Category filter
       if (selectedCat !== 'ALL' && p.category !== selectedCat) return false;
 
@@ -255,7 +211,7 @@ export default function ProductsPage() {
       }
       return 0;
     });
-  }, [selectedCat, selectedPriceRange, inStockOnly, selectedForm, search, sortBy]);
+  }, [products, selectedCat, selectedPriceRange, inStockOnly, selectedForm, search, sortBy]);
 
   // Filter sidebar contents (reusable for both desktop sidebar and mobile offcanvas drawer)
   const FilterControls = () => (
@@ -276,7 +232,7 @@ export default function ProductsPage() {
           )}
         </div>
         <div className="space-y-1">
-          {CATEGORIES.map((cat) => {
+          {categoriesList.map((cat) => {
             const isSelected = selectedCat === cat;
             const count = categoryCounts[cat] || 0;
             return (
@@ -570,7 +526,7 @@ export default function ProductsPage() {
             <div className="flex items-center justify-between text-xs font-mono text-zinc-400 pb-2 border-b border-gn-border/50">
               <div>
                 SHOWING <strong className="text-white">{filtered.length}</strong> OF{' '}
-                <strong className="text-white">{PRODUCTS.length}</strong> SUPPLEMENTS
+                <strong className="text-white">{products.length}</strong> SUPPLEMENTS
               </div>
               <div className="hidden sm:block text-[11px] text-zinc-500 uppercase">
                 100% Genuine Importer Hologram Guaranteed
