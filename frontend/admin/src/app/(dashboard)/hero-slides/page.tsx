@@ -45,6 +45,11 @@ export default function HeroSlidesPage() {
   const [isCreating, setIsCreating] = useState(false);
   const [uploadingRight, setUploadingRight] = useState(false);
   const [uploadingBg, setUploadingBg] = useState(false);
+  const [rightFileName, setRightFileName] = useState('');
+  const [bgFileName, setBgFileName] = useState('');
+  const [productOptions, setProductOptions] = useState<Array<{ label: string; value: string }>>([]);
+  const [primaryDropdownOpen, setPrimaryDropdownOpen] = useState(false);
+  const [primarySearch, setPrimarySearch] = useState('');
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<HeroSlide | null>(null);
 
@@ -110,6 +115,8 @@ export default function HeroSlidesPage() {
         .catch(() => {});
 
       setValue(targetField, uploadJson.secure_url);
+      if (targetField === 'rightImageUrl') setRightFileName(file.name);
+      if (targetField === 'bgMediaUrl') setBgFileName(file.name);
     } catch (err: any) {
       setFeedback({ type: 'error', message: err.message || 'Upload failed' });
     } finally {
@@ -145,11 +152,37 @@ export default function HeroSlidesPage() {
 
   useEffect(() => {
     fetchSlides();
+    apiClient
+      .get('/admin/products?limit=100')
+      .then((res) => {
+        const list = res.data?.data;
+        if (Array.isArray(list)) {
+          setProductOptions(
+            list.map((p: any) => ({
+              label: `Product: ${p.name} (/products/${p.slug})`,
+              value: `/products/${p.slug}`,
+            }))
+          );
+        }
+      })
+      .catch(() => {});
   }, []);
+
+  const allPrimaryOptions = [...productOptions, ...CTA_LINK_OPTIONS];
+  const filteredPrimaryOptions = allPrimaryOptions.filter(
+    (opt) =>
+      opt.label.toLowerCase().includes(primarySearch.toLowerCase()) ||
+      opt.value.toLowerCase().includes(primarySearch.toLowerCase())
+  );
+  const livePrimaryHref = watch('ctaPrimaryHref');
 
   const startEdit = (slide: HeroSlide) => {
     setEditingSlide(slide);
     setIsCreating(false);
+    setRightFileName(slide.rightImage?.url ? slide.rightImage.url.split('/').pop() || 'Uploaded' : '');
+    setBgFileName(slide.bgMedia?.url ? slide.bgMedia.url.split('/').pop() || 'Uploaded' : '');
+    setPrimaryDropdownOpen(false);
+    setPrimarySearch('');
     reset({
       eyebrow: slide.eyebrow,
       heading: slide.heading,
@@ -173,6 +206,10 @@ export default function HeroSlidesPage() {
   const startCreate = () => {
     setEditingSlide(null);
     setIsCreating(true);
+    setRightFileName('');
+    setBgFileName('');
+    setPrimaryDropdownOpen(false);
+    setPrimarySearch('');
     reset({
       eyebrow: "SURAT'S FITNESS HUB",
       heading: 'DISCIPLINE BUILDS',
@@ -462,20 +499,55 @@ export default function HeroSlidesPage() {
                 />
               </div>
 
-              <div>
+              <div className="relative">
                 <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1">
-                  PRIMARY CTA LINK
+                  PRIMARY CTA LINK (SEARCH PRODUCT OR PAGE)
                 </label>
-                <select
-                  {...register('ctaPrimaryHref')}
-                  className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-ivory focus:border-gn-maroon focus:outline-none font-mono"
+                <button
+                  type="button"
+                  onClick={() => setPrimaryDropdownOpen((o) => !o)}
+                  className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-ivory focus:border-gn-maroon focus:outline-none font-mono flex items-center justify-between gap-2 text-left"
                 >
-                  {CTA_LINK_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
+                  <span className="truncate">
+                    {allPrimaryOptions.find((o) => o.value === livePrimaryHref)?.label || livePrimaryHref || 'Select link...'}
+                  </span>
+                  <span className="text-xs text-zinc-400 shrink-0">▼</span>
+                </button>
+
+                {primaryDropdownOpen && (
+                  <div className="absolute left-0 right-0 top-full mt-1 z-50 bg-gn-black border border-gn-gold shadow-2xl max-h-60 flex flex-col">
+                    <input
+                      type="text"
+                      value={primarySearch}
+                      onChange={(e) => setPrimarySearch(e.target.value)}
+                      placeholder="Search product or page..."
+                      autoFocus
+                      className="w-full bg-gn-surface border-b border-gn-border px-3 py-2 text-xs font-mono text-gn-ivory focus:outline-none"
+                    />
+                    <div className="overflow-y-auto flex-1 divide-y divide-gn-border/40">
+                      {filteredPrimaryOptions.length === 0 ? (
+                        <div className="p-3 text-xs font-mono text-zinc-500 text-center">No matching links</div>
+                      ) : (
+                        filteredPrimaryOptions.map((opt) => (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            onClick={() => {
+                              setValue('ctaPrimaryHref', opt.value);
+                              setPrimaryDropdownOpen(false);
+                              setPrimarySearch('');
+                            }}
+                            className={`w-full text-left px-3 py-2 text-xs font-mono hover:bg-gn-maroon/40 transition-colors ${
+                              livePrimaryHref === opt.value ? 'bg-gn-maroon/30 text-gn-gold font-bold' : 'text-gn-ivory'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div>
@@ -492,17 +564,28 @@ export default function HeroSlidesPage() {
                       if (f) handleCloudinaryUpload(f, 'rightImageUrl', false);
                       e.target.value = '';
                     }}
-                    className="text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2.5 file:border-0 file:text-[10px] file:font-mono file:bg-gn-maroon file:text-white file:cursor-pointer cursor-pointer w-full"
+                    className="text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2.5 file:border-0 file:text-[10px] file:font-mono file:bg-gn-maroon file:text-white file:cursor-pointer cursor-pointer w-28 shrink-0"
                   />
-                  {uploadingRight && <span className="text-[10px] font-mono text-gn-gold animate-pulse shrink-0">⏳</span>}
-                  {!uploadingRight && liveRightImage && (
-                    <button
-                      type="button"
-                      onClick={() => setValue('rightImageUrl', '')}
-                      className="text-[10px] text-red-400 hover:text-red-300 font-mono shrink-0"
-                    >
-                      CLEAR
-                    </button>
+                  {uploadingRight ? (
+                    <span className="text-[10px] font-mono text-gn-gold animate-pulse truncate">⏳ Uploading...</span>
+                  ) : liveRightImage ? (
+                    <div className="flex items-center justify-between gap-2 flex-1 min-w-0">
+                      <span className="text-[10px] font-mono text-emerald-400 truncate" title={rightFileName || liveRightImage}>
+                        ✓ {rightFileName || 'Uploaded'}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setValue('rightImageUrl', '');
+                          setRightFileName('');
+                        }}
+                        className="text-[10px] text-red-400 hover:text-red-300 font-mono shrink-0"
+                      >
+                        CLEAR
+                      </button>
+                    </div>
+                  ) : (
+                    <span className="text-[10px] font-mono text-zinc-500 truncate">No image selected</span>
                   )}
                 </div>
               </div>
@@ -563,10 +646,13 @@ export default function HeroSlidesPage() {
                     }}
                     className="text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2.5 file:border-0 file:text-[10px] file:font-mono file:bg-gn-maroon file:text-white file:cursor-pointer cursor-pointer w-full"
                   />
-                  {uploadingBg && <span className="text-[10px] font-mono text-gn-gold animate-pulse shrink-0">⏳ Uploading...</span>}
-                  {!uploadingBg && liveBgMedia && (
-                    <span className="text-[10px] font-mono text-emerald-400 shrink-0">✓ Uploaded</span>
-                  )}
+                  {uploadingBg ? (
+                    <span className="text-[10px] font-mono text-gn-gold animate-pulse shrink-0">⏳ Uploading...</span>
+                  ) : liveBgMedia ? (
+                    <span className="text-[10px] font-mono text-emerald-400 truncate" title={bgFileName || liveBgMedia}>
+                      ✓ {bgFileName || 'Uploaded'}
+                    </span>
+                  ) : null}
                 </div>
               </div>
 
