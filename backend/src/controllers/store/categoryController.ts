@@ -60,7 +60,7 @@ export const listAdminCategories = async (req: AuthenticatedAdminRequest, res: R
 
 export const createCategory = async (req: AuthenticatedAdminRequest, res: Response, next: NextFunction) => {
   try {
-    const { name, slug, description, image, isActive, sortOrder } = req.body;
+    const { name, slug, description, isActive, sortOrder } = req.body;
     const finalSlug = slug ? slugify(slug) : slugify(name);
 
     const existing = await prisma.category.findUnique({ where: { slug: finalSlug } });
@@ -73,7 +73,6 @@ export const createCategory = async (req: AuthenticatedAdminRequest, res: Respon
         name,
         slug: finalSlug,
         description,
-        image,
         isActive: typeof isActive === 'boolean' ? isActive : true,
         sortOrder: Number(sortOrder) || 0,
       },
@@ -97,7 +96,7 @@ export const createCategory = async (req: AuthenticatedAdminRequest, res: Respon
 export const updateCategory = async (req: AuthenticatedAdminRequest, res: Response, next: NextFunction) => {
   try {
     const id = req.params.id as string;
-    const { name, slug, description, image, isActive, sortOrder } = req.body;
+    const { name, slug, description, isActive, sortOrder } = req.body;
 
     const existing = await prisma.category.findUnique({ where: { id } });
     if (!existing) throw new AppError('Category not found', 404);
@@ -117,7 +116,6 @@ export const updateCategory = async (req: AuthenticatedAdminRequest, res: Respon
         ...(name && { name }),
         slug: finalSlug,
         description,
-        image,
         ...(typeof isActive === 'boolean' && { isActive }),
         ...(typeof sortOrder === 'number' && { sortOrder }),
       },

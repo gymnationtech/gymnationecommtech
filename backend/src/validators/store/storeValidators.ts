@@ -5,7 +5,6 @@ export const categorySchema = z.object({
   name: z.string().min(1, 'Category name is required'),
   slug: z.string().optional(),
   description: z.string().nullable().optional(),
-  image: mediaObjectSchema.nullable().optional(),
   isActive: z.boolean().default(true),
   sortOrder: z.number().int().default(0),
 });

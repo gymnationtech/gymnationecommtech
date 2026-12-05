@@ -296,7 +296,6 @@ model Category {
   name        String
   slug        String    @unique
   description String?   @db.Text
-  image       Json?
   isActive    Boolean   @default(true)
   sortOrder   Int       @default(0)
   createdAt   DateTime  @default(now())

@@ -85,7 +85,6 @@ export default function CategoriesPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Category | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
 
   const { register, handleSubmit, reset, setValue, watch } = useForm<any>();
   const watchName = watch('name');
@@ -110,7 +109,6 @@ export default function CategoriesPage() {
 
   const openCreateModal = () => {
     setEditingCat(null);
-    setImagePreview(null);
     reset({
       name: '',
       slug: '',
@@ -122,7 +120,6 @@ export default function CategoriesPage() {
 
   const openEditModal = (c: Category) => {
     setEditingCat(c);
-    setImagePreview(c.image?.url || null);
     reset({
       name: c.name,
       slug: c.slug,
@@ -145,18 +142,6 @@ export default function CategoriesPage() {
     }
   }, [watchName, editingCat, setValue]);
 
-  // File upload change handler
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImagePreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
   const onSubmit = async (data: any) => {
     try {
       const payload: Category = {
@@ -164,7 +149,6 @@ export default function CategoriesPage() {
         name: data.name.toUpperCase().trim(),
         slug: data.slug.toLowerCase().trim(),
         description: data.description || null,
-        image: imagePreview ? { url: imagePreview, publicId: 'cat_' + Date.now() } : null,
         isActive: Boolean(data.isActive),
         sortOrder: editingCat ? editingCat.sortOrder : categories.length + 1,
         productCount: editingCat ? editingCat.productCount : 0,
@@ -194,7 +178,6 @@ export default function CategoriesPage() {
 
       setIsModalOpen(false);
       setEditingCat(null);
-      setImagePreview(null);
     } catch (err: any) {
       setFeedback({ type: 'error', message: err.response?.data?.message || 'Operation failed' });
     }
@@ -252,11 +235,10 @@ export default function CategoriesPage() {
       {/* Prominent Feedback Notification */}
       {feedback && (
         <div
-          className={`p-4 text-xs font-mono border flex items-center justify-between ${
-            feedback.type === 'success'
+          className={`p-4 text-xs font-mono border flex items-center justify-between ${feedback.type === 'success'
               ? 'bg-green-950/60 border-green-700 text-green-300 shadow-md'
               : 'bg-red-950/60 border-red-700 text-red-300'
-          }`}
+            }`}
         >
           <div className="flex items-center gap-2">
             {feedback.type === 'success' && <span className="text-base font-bold">✓</span>}
@@ -320,26 +302,12 @@ export default function CategoriesPage() {
                   </td>
 
                   <td className="p-3.5">
-                    <div className="flex items-center gap-3">
-                      {c.image?.url ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={c.image.url}
-                          alt={c.name}
-                          className="w-12 h-12 object-contain bg-white p-1 border border-gn-border shrink-0"
-                        />
-                      ) : (
-                        <div className="w-12 h-12 bg-gn-black border border-gn-border flex items-center justify-center text-[10px] text-zinc-500 shrink-0">
-                          NO IMG
-                        </div>
-                      )}
-                      <div>
-                        <div className="font-heading text-base font-bold text-gn-ivory uppercase tracking-wide">
-                          {c.name}
-                        </div>
-                        <div className="text-[10px] text-zinc-500 uppercase">
-                          POS #{c.sortOrder}
-                        </div>
+                    <div>
+                      <div className="font-heading text-base font-bold text-gn-ivory uppercase tracking-wide">
+                        {c.name}
+                      </div>
+                      <div className="text-[10px] text-zinc-500 uppercase">
+                        POS #{c.sortOrder}
                       </div>
                     </div>
                   </td>
@@ -404,7 +372,6 @@ export default function CategoriesPage() {
                 onClick={() => {
                   setIsModalOpen(false);
                   setEditingCat(null);
-                  setImagePreview(null);
                 }}
                 className="text-zinc-400 hover:text-white text-lg font-mono p-1"
                 aria-label="Close"
@@ -452,34 +419,6 @@ export default function CategoriesPage() {
                 />
               </div>
 
-              {/* ONLY OPTION FOR IMAGE: UPLOAD THE IMAGE (FILE INPUT) */}
-              <div className="space-y-2">
-                <label className="block text-zinc-400 uppercase tracking-wider mb-1">
-                  CATEGORY ICON / IMAGE (UPLOAD FILE)
-                </label>
-                <div className="flex items-center gap-4 p-3 bg-gn-black border border-gn-border">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleFileChange}
-                    className="text-xs text-zinc-400 file:mr-3 file:py-1.5 file:px-3 file:border-0 file:text-xs file:font-mono file:bg-gn-maroon file:text-white file:cursor-pointer hover:file:bg-gn-maroon-dark cursor-pointer"
-                  />
-                  {imagePreview && (
-                    <div className="w-12 h-12 bg-white p-1 border border-gn-gold flex items-center justify-center shrink-0">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={imagePreview}
-                        alt="Preview"
-                        className="w-full h-full object-contain"
-                      />
-                    </div>
-                  )}
-                </div>
-                <div className="text-[10px] text-zinc-500">
-                  Select a category icon or packshot photo (JPG, PNG, WEBP).
-                </div>
-              </div>
-
               <div className="flex items-center gap-2 p-3 bg-gn-black border border-gn-border">
                 <input
                   type="checkbox"
@@ -498,7 +437,6 @@ export default function CategoriesPage() {
                   onClick={() => {
                     setIsModalOpen(false);
                     setEditingCat(null);
-                    setImagePreview(null);
                   }}
                   className="px-4 py-2.5 bg-gn-black border border-gn-border text-zinc-400 hover:text-white uppercase font-mono text-xs"
                 >

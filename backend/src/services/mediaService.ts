@@ -52,16 +52,7 @@ export const checkMediaUsage = async (publicId: string, url: string) => {
     }
   }
 
-  // 3. Categories
-  const categories = await prisma.category.findMany();
-  for (const c of categories) {
-    const raw = JSON.stringify(c.image);
-    if (raw.includes(publicId) || raw.includes(url)) {
-      usages.push({ entity: 'CATEGORY', id: c.id, name: c.name });
-    }
-  }
-
-  // 4. Gallery
+  // 3. Gallery
   const gallery = await prisma.galleryItem.findMany();
   for (const g of gallery) {
     const raw = JSON.stringify(g.media);
