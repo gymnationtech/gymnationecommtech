@@ -1,7 +1,9 @@
 import { Request, Response, NextFunction } from 'express';
+import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import { prisma } from '../config/db.js';
 import { sendSuccess, AppError } from '../utils/response.js';
+import { sendPasswordResetOtpEmail } from '../utils/mailer.js';
 import {
   signCustomerAccessToken,
   signCustomerRefreshToken,
@@ -283,6 +285,91 @@ export const deleteCustomerAddress = async (req: AuthenticatedCustomerRequest, r
 
     await prisma.address.delete({ where: { id } });
     return sendSuccess(res, null, 'Address deleted');
+  } catch (error) {
+    next(error);
+  }
+};
+
+const hashOtp = (otp: string): string => crypto.createHash('sha256').update(otp).digest('hex');
+
+export const forgotCustomerPassword = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { email } = req.body;
+    const customer = await prisma.customer.findUnique({
+      where: { email },
+      select: { id: true, name: true, email: true },
+    });
+
+    if (!customer) {
+      return sendSuccess(
+        res,
+        { sent: true },
+        'If an account exists for this email, a 6-digit OTP has been sent.'
+      );
+    }
+
+    const otp = String(crypto.randomInt(100000, 1000000));
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+
+    await prisma.customer.update({
+      where: { id: customer.id },
+      data: {
+        resetOtpHash: hashOtp(otp),
+        resetOtpExpiresAt: expiresAt,
+      },
+    });
+
+    const { sentViaSmtp } = await sendPasswordResetOtpEmail(customer.email, customer.name, otp);
+
+    return sendSuccess(
+      res,
+      {
+        sent: true,
+        ...(!sentViaSmtp && process.env.NODE_ENV !== 'production' ? { devOtp: otp } : {}),
+      },
+      sentViaSmtp
+        ? 'A 6-digit OTP has been sent to your email address.'
+        : 'OTP generated (SMTP not configured in local dev — use devOtp shown below).'
+    );
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const resetCustomerPassword = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { email, otp, newPassword } = req.body;
+
+    const customer = await prisma.customer.findUnique({
+      where: { email },
+      select: { id: true, resetOtpHash: true, resetOtpExpiresAt: true },
+    });
+
+    if (
+      !customer ||
+      !customer.resetOtpHash ||
+      !customer.resetOtpExpiresAt ||
+      customer.resetOtpExpiresAt < new Date()
+    ) {
+      throw new AppError('Invalid or expired OTP. Please request a new one.', 400);
+    }
+
+    if (customer.resetOtpHash !== hashOtp(otp)) {
+      throw new AppError('Incorrect OTP. Please check and try again.', 400);
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+
+    await prisma.customer.update({
+      where: { id: customer.id },
+      data: {
+        passwordHash,
+        resetOtpHash: null,
+        resetOtpExpiresAt: null,
+      },
+    });
+
+    return sendSuccess(res, { reset: true }, 'Password reset successful! You can now sign in.');
   } catch (error) {
     next(error);
   }

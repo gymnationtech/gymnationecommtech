@@ -58,3 +58,13 @@ export const customerProfileUpdateSchema = z.object({
     })
     .optional(),
 });
+
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().toLowerCase().email('Please enter a valid email address'),
+});
+
+export const resetPasswordSchema = z.object({
+  email: z.string().trim().toLowerCase().email('Please enter a valid email address'),
+  otp: z.string().trim().regex(/^\d{6}$/, 'OTP must be a 6-digit number'),
+  newPassword: z.string().min(6, 'New password must be at least 6 characters'),
+});

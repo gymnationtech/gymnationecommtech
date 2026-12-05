@@ -123,9 +123,17 @@ export default function CustomerLoginPage() {
             </div>
 
             <div>
-              <label className="block text-zinc-200 font-heading uppercase tracking-wider font-bold mb-1">
-                PASSWORD *
-              </label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-zinc-200 font-heading uppercase tracking-wider font-bold">
+                  PASSWORD *
+                </label>
+                <Link
+                  href="/forgot-password"
+                  className="text-[11px] font-mono text-[#F2B91D] hover:underline uppercase tracking-wider"
+                >
+                  Forgot Password?
+                </Link>
+              </div>
               <input
                 type="password"
                 required

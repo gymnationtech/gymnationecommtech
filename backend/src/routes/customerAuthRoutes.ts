@@ -10,17 +10,27 @@ import {
   addCustomerAddress,
   updateCustomerAddress,
   deleteCustomerAddress,
+  forgotCustomerPassword,
+  resetCustomerPassword,
 } from '../controllers/customerAuthController.js';
 import { requireCustomerAuth } from '../middlewares/authMiddleware.js';
 import { validateBody } from '../middlewares/validate.js';
 import { authRateLimiter } from '../middlewares/security.js';
-import { customerRegisterSchema, customerLoginSchema, customerProfileUpdateSchema } from '../validators/authValidators.js';
+import {
+  customerRegisterSchema,
+  customerLoginSchema,
+  customerProfileUpdateSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
+} from '../validators/authValidators.js';
 
 const router = Router();
 
 // Customer auth endpoints with brute-force rate limiter
 router.post('/register', authRateLimiter, validateBody(customerRegisterSchema), registerCustomer);
 router.post('/login', authRateLimiter, validateBody(customerLoginSchema), loginCustomer);
+router.post('/forgot-password', authRateLimiter, validateBody(forgotPasswordSchema), forgotCustomerPassword);
+router.post('/reset-password', authRateLimiter, validateBody(resetPasswordSchema), resetCustomerPassword);
 router.post('/refresh', refreshCustomerToken);
 router.post('/logout', logoutCustomer);
 router.get('/me', requireCustomerAuth, getCustomerProfile);
