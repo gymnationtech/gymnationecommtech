@@ -233,24 +233,24 @@ export default function HeroSlidesPage() {
   const onSubmit = async (data: any) => {
     try {
       const payload = {
-        eyebrow: data.eyebrow,
-        heading: data.heading,
-        cursiveWord: data.cursiveWord,
-        subText: data.subText,
-        ctaPrimaryLabel: data.ctaPrimaryLabel,
+        eyebrow: String(data.eyebrow || '').trim().toUpperCase(),
+        heading: String(data.heading || '').trim().toUpperCase(),
+        cursiveWord: String(data.cursiveWord || '').trim().toUpperCase(),
+        subText: String(data.subText || '').trim().toUpperCase(),
+        ctaPrimaryLabel: String(data.ctaPrimaryLabel || '').trim().toUpperCase(),
         ctaPrimaryHref: data.ctaPrimaryHref,
-        ctaSecondaryLabel: data.ctaSecondaryLabel,
+        ctaSecondaryLabel: String(data.ctaSecondaryLabel || '').trim().toUpperCase(),
         ctaSecondaryHref: data.ctaSecondaryHref,
         rightImage: data.rightImageUrl
-          ? { url: data.rightImageUrl, publicId: 'hero_right_' + Date.now(), alt: data.heading }
+          ? { url: data.rightImageUrl, publicId: 'hero_right_' + Date.now(), alt: String(data.heading || '').trim().toUpperCase() }
           : null,
         bgType: data.bgType,
         bgMedia: data.bgMediaUrl
           ? { url: data.bgMediaUrl, publicId: 'hero_bg_' + Date.now() }
           : null,
         overlayOpacity: Number(data.overlayOpacity),
-        offerBadgeText: data.offerBadgeText || null,
-        offerBadgeSubtext: data.offerBadgeSubtext || null,
+        offerBadgeText: data.offerBadgeText ? String(data.offerBadgeText).trim().toUpperCase() : null,
+        offerBadgeSubtext: data.offerBadgeSubtext ? String(data.offerBadgeSubtext).trim().toUpperCase() : null,
         isActive: Boolean(data.isActive),
         sortOrder: Number(data.sortOrder) || 1,
       };
