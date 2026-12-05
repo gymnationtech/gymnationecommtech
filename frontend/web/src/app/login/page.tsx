@@ -15,12 +15,6 @@ export default function CustomerLoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleDemoFill = () => {
-    setEmail('harshil.patel@gymnation.in');
-    setPassword('Member@2026!');
-    setError(null);
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -148,14 +142,6 @@ export default function CustomerLoginPage() {
               className="w-full py-3 bg-[#F2B91D] hover:bg-yellow-400 text-[#0B0A0A] font-sans font-bold text-xs uppercase tracking-widest transition-colors shadow-lg disabled:opacity-50"
             >
               {submitting ? 'AUTHENTICATING...' : 'SIGN IN TO DASHBOARD'}
-            </button>
-
-            <button
-              type="button"
-              onClick={handleDemoFill}
-              className="w-full py-2 bg-white/5 hover:bg-white/10 border border-white/15 text-zinc-300 font-mono text-[11px] font-bold uppercase tracking-wider transition-colors"
-            >
-              ⚡ AUTO-FILL DEMO MEMBER
             </button>
           </form>
 
