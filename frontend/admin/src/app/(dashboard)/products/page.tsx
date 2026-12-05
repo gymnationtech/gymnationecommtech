@@ -14,11 +14,25 @@ interface ProductRecord {
   price: number; // in paise
   mrp: number;
   badge?: string | null;
+  shortDescription?: string;
+  description?: string;
+  categoryId?: string;
+  weightGrams?: number;
   isFeatured: boolean;
   isActive: boolean;
-  images: Array<{ url: string }>;
+  images: Array<{ url: string; publicId?: string }>;
   category: { id: string; name: string };
-  variants: Array<{ id: string; label: string; stock: number; price: number }>;
+  variants: Array<{
+    id: string;
+    label: string;
+    flavour?: string;
+    size?: string;
+    sku?: string;
+    weightGrams?: number;
+    mrp?: number;
+    stock: number;
+    price: number;
+  }>;
 }
 
 const SEED_PRODUCTS: ProductRecord[] = [
@@ -146,23 +160,75 @@ export default function ProductsPage() {
   const [deleteTarget, setDeleteTarget] = useState<ProductRecord | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
-  // Add Product Modal State
+  // Add / Edit Product Modal State
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [editingProductId, setEditingProductId] = useState<string | null>(null);
   const [newProductName, setNewProductName] = useState('');
   const [newProductCategory, setNewProductCategory] = useState('');
   const [newProductBrand, setNewProductBrand] = useState('GymNation Nutrition');
   const [newProductSku, setNewProductSku] = useState('');
-  const [newProductPrice, setNewProductPrice] = useState('');
-  const [newProductMrp, setNewProductMrp] = useState('');
-  const [newProductStock, setNewProductStock] = useState('50');
   const [newProductBadge, setNewProductBadge] = useState('');
   const [newProductDesc, setNewProductDesc] = useState('');
   const [newProductImages, setNewProductImages] = useState<Array<{ url: string; publicId: string }>>([]);
   const [newWeightVariants, setNewWeightVariants] = useState<
-    Array<{ size: string; weightGrams: string; price: string; mrp: string; stock: string }>
+    Array<{ id?: string; size: string; weightGrams: string; price: string; mrp: string; stock: string }>
   >([{ size: '1 kg', weightGrams: '1000', price: '', mrp: '', stock: '50' }]);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const openCreateModal = () => {
+    setEditingProductId(null);
+    setNewProductName('');
+    setNewProductCategory(categories[0]?.id || '');
+    setNewProductBrand('GymNation Nutrition');
+    setNewProductSku('');
+    setNewProductBadge('');
+    setNewProductDesc('');
+    setNewProductImages([]);
+    setNewWeightVariants([{ size: '1 kg', weightGrams: '1000', price: '', mrp: '', stock: '50' }]);
+    setIsAddModalOpen(true);
+  };
+
+  const openEditModal = (p: ProductRecord) => {
+    setEditingProductId(p.id);
+    setNewProductName(p.name || '');
+    setNewProductCategory(p.category?.id || p.categoryId || categories[0]?.id || '');
+    setNewProductBrand(p.brand || 'GymNation Nutrition');
+    setNewProductSku(p.sku || '');
+    setNewProductBadge(p.badge || '');
+    setNewProductDesc(
+      p.shortDescription || (p.description ? p.description.replace(/<[^>]+>/g, ' ').trim() : '')
+    );
+    setNewProductImages(
+      Array.isArray(p.images)
+        ? p.images.map((im, idx) => ({
+            url: im.url,
+            publicId: im.publicId || `img_${idx}_${Date.now()}`,
+          }))
+        : []
+    );
+    setNewWeightVariants(
+      Array.isArray(p.variants) && p.variants.length > 0
+        ? p.variants.map((v) => ({
+            id: v.id,
+            size: v.size || v.label || '1 kg',
+            weightGrams: String(v.weightGrams || p.weightGrams || 1000),
+            price: String(Math.round((v.price || p.price || 0) / 100)),
+            mrp: String(Math.round((v.mrp || p.mrp || v.price || 0) / 100)),
+            stock: String(v.stock ?? 0),
+          }))
+        : [
+            {
+              size: '1 kg',
+              weightGrams: String(p.weightGrams || 1000),
+              price: String(Math.round((p.price || 0) / 100)),
+              mrp: String(Math.round((p.mrp || p.price || 0) / 100)),
+              stock: '0',
+            },
+          ]
+    );
+    setIsAddModalOpen(true);
+  };
 
   const fetchProducts = async () => {
     try {
@@ -348,6 +414,7 @@ export default function ProductsPage() {
         isFeatured: true,
         isActive: true,
         variants: validVariants.map((v, idx) => ({
+          ...(v.id ? { id: v.id } : {}),
           label: v.size.trim(),
           flavour: 'Standard',
           size: v.size.trim(),
@@ -360,19 +427,28 @@ export default function ProductsPage() {
         })),
       };
 
-      const createRes = await apiClient.post('/admin/products', payload);
-      if (createRes.data?.data) {
-        setProducts((prev) => [createRes.data.data, ...prev]);
+      if (editingProductId) {
+        const updateRes = await apiClient.put(`/admin/products/${editingProductId}`, payload);
+        if (updateRes.data?.data) {
+          setProducts((prev) =>
+            prev.map((item) => (item.id === editingProductId ? updateRes.data.data : item))
+          );
+        } else {
+          fetchProducts();
+        }
       } else {
-        fetchProducts();
+        const createRes = await apiClient.post('/admin/products', payload);
+        if (createRes.data?.data) {
+          setProducts((prev) => [createRes.data.data, ...prev]);
+        } else {
+          fetchProducts();
+        }
       }
 
       // Clear form & close modal
+      setEditingProductId(null);
       setNewProductName('');
       setNewProductSku('');
-      setNewProductPrice('');
-      setNewProductMrp('');
-      setNewProductStock('50');
       setNewProductBadge('');
       setNewProductDesc('');
       setNewProductImages([]);
@@ -382,7 +458,9 @@ export default function ProductsPage() {
       // Prominent success message
       setFeedback({
         type: 'success',
-        message: `✓ SUCCESS: "${payload.name}" saved to Supabase database and synced with storefront!`,
+        message: editingProductId
+          ? `✓ UPDATED: "${payload.name}" saved to Supabase database and synced with storefront!`
+          : `✓ SUCCESS: "${payload.name}" saved to Supabase database and synced with storefront!`,
       });
     } catch (err: any) {
       setFeedback({
@@ -469,7 +547,7 @@ export default function ProductsPage() {
             EXPORT CSV
           </button>
           <button
-            onClick={() => setIsAddModalOpen(true)}
+            onClick={openCreateModal}
             className="px-4 py-2 bg-gn-maroon hover:bg-gn-maroon-dark text-white border border-gn-maroon text-xs uppercase font-mono tracking-wider transition-colors shadow-lg flex items-center gap-1.5"
           >
             <span>+ ADD PRODUCT</span>
@@ -649,12 +727,13 @@ export default function ProductsPage() {
                     </td>
 
                     <td className="p-3.5 text-right space-x-3">
-                      <Link
-                        href={`/products/${p.id}`}
-                        className="text-gn-gold hover:underline uppercase"
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(p)}
+                        className="text-gn-gold hover:underline uppercase font-bold"
                       >
                         EDIT
-                      </Link>
+                      </button>
                       <button
                         onClick={() => setDeleteTarget(p)}
                         className="text-red-400 hover:text-red-300 uppercase"
@@ -677,14 +756,17 @@ export default function ProductsPage() {
             <div className="flex items-center justify-between pb-3 border-b border-gn-border">
               <div>
                 <h3 className="font-heading text-xl font-bold uppercase tracking-wider text-white">
-                  ADD NEW SUPPLEMENT PRODUCT
+                  {editingProductId ? 'EDIT PRODUCT' : 'ADD NEW SUPPLEMENT PRODUCT'}
                 </h3>
                 <p className="text-[11px] font-mono text-gn-gold uppercase mt-0.5">
-                  DIRECT SYNCHRONIZATION WITH USER STOREFRONT & INVENTORY
+                  DIRECT SYNCHRONIZATION WITH USER STOREFRONT &amp; INVENTORY
                 </p>
               </div>
               <button
-                onClick={() => setIsAddModalOpen(false)}
+                onClick={() => {
+                  setIsAddModalOpen(false);
+                  setEditingProductId(null);
+                }}
                 className="text-zinc-400 hover:text-white text-lg font-mono p-1"
                 aria-label="Close"
               >
@@ -962,7 +1044,13 @@ export default function ProductsPage() {
                   disabled={isSubmitting || isUploadingImage}
                   className="px-6 py-2.5 bg-gn-gold hover:bg-yellow-400 text-gn-black font-mono font-bold text-xs uppercase tracking-wider transition-colors shadow-lg disabled:opacity-50"
                 >
-                  {isUploadingImage ? 'UPLOADING IMAGE...' : isSubmitting ? 'SAVING...' : '+ CREATE & PUBLISH PRODUCT'}
+                  {isUploadingImage
+                    ? 'UPLOADING IMAGE...'
+                    : isSubmitting
+                    ? 'SAVING...'
+                    : editingProductId
+                    ? 'UPDATE PRODUCT'
+                    : '+ CREATE & PUBLISH PRODUCT'}
                 </button>
               </div>
             </form>
