@@ -511,11 +511,10 @@ export default function CheckoutPage() {
                 <h2 className="font-heading text-xl font-bold uppercase text-[#F2B91D] tracking-wider border-b border-white/10 pb-2">
                   2. PAYMENT METHOD
                 </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
                   {[
                     { id: 'ONLINE', title: 'ONLINE PAY', sub: 'UPI / Cards / Netbanking' },
                     { id: 'COD', title: 'CASH ON DELIVERY', sub: 'Pay at doorstep' },
-                    { id: 'STORE_PICKUP', title: 'STORE PICKUP', sub: 'Free Surat pickup' },
                   ].map((m) => (
                     <button
                       key={m.id}

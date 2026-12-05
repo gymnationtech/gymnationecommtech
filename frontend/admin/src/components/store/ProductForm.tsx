@@ -27,14 +27,10 @@ export const ProductForm: React.FC<ProductFormProps> = ({ initialData, isEdit })
   const router = useRouter();
   const [categories, setCategories] = useState<Array<{ id: string; name: string }>>([]);
   const [images, setImages] = useState<Array<{ url: string; publicId: string }>>(
-    initialData?.images || [
-      {
-        url: 'https://images.unsplash.com/photo-1593095948071-474c5cc2989d?q=80&w=800',
-        publicId: 'prod_' + Date.now(),
-      },
-    ]
+    initialData?.images || []
   );
   const [imageUrlInput, setImageUrlInput] = useState('');
+  const [isUploadingImages, setIsUploadingImages] = useState(false);
   const [variants, setVariants] = useState<VariantInput[]>(
     initialData?.variants
       ? initialData.variants.map((v: any) => ({
@@ -153,6 +149,57 @@ export const ProductForm: React.FC<ProductFormProps> = ({ initialData, isEdit })
 
   const removeImage = (index: number) => {
     setImages(images.filter((_, i) => i !== index));
+  };
+
+  const handleMultiFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files ? Array.from(e.target.files) : [];
+    if (files.length === 0) return;
+
+    try {
+      setIsUploadingImages(true);
+      const signRes = await apiClient.get('/admin/media/sign?folder=gymnation/products');
+      const { signature, timestamp, apiKey, cloudName, folder } = signRes.data.data;
+
+      const uploaded: Array<{ url: string; publicId: string }> = [];
+      for (const file of files) {
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('api_key', apiKey);
+        formData.append('timestamp', String(timestamp));
+        formData.append('signature', signature);
+        formData.append('folder', folder);
+
+        const uploadRes = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+          method: 'POST',
+          body: formData,
+        });
+        const uploadJson = await uploadRes.json();
+        if (!uploadRes.ok || !uploadJson.secure_url) {
+          throw new Error(uploadJson.error?.message || 'Cloudinary upload failed');
+        }
+
+        await apiClient
+          .post('/admin/media/record', {
+            url: uploadJson.secure_url,
+            publicId: uploadJson.public_id,
+            format: uploadJson.format,
+            width: uploadJson.width,
+            height: uploadJson.height,
+            bytes: uploadJson.bytes,
+            folder,
+          })
+          .catch(() => {});
+
+        uploaded.push({ url: uploadJson.secure_url, publicId: uploadJson.public_id });
+      }
+
+      setImages((prev) => [...prev, ...uploaded]);
+    } catch (err: any) {
+      alert(err.message || 'Image upload failed');
+    } finally {
+      setIsUploadingImages(false);
+      e.target.value = '';
+    }
   };
 
   const addVariant = () => {
@@ -532,7 +579,23 @@ export const ProductForm: React.FC<ProductFormProps> = ({ initialData, isEdit })
       {/* 03. Product Images Gallery */}
       <div className="bg-gn-surface border border-gn-border p-6 space-y-4">
         <div className="text-xs font-mono uppercase tracking-widest text-gn-gold border-b border-gn-border pb-2">
-          03. PRODUCT IMAGE GALLERY (DRAG / REORDER)
+          03. PRODUCT IMAGE GALLERY (UPLOAD MULTIPLE IMAGES)
+        </div>
+
+        <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center p-3 bg-gn-black border border-gn-border">
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            disabled={isUploadingImages}
+            onChange={handleMultiFileUpload}
+            className="text-xs text-zinc-300 file:mr-3 file:py-1.5 file:px-3 file:border-0 file:text-xs file:font-mono file:bg-gn-maroon file:text-white file:cursor-pointer hover:file:bg-gn-maroon-dark cursor-pointer disabled:opacity-50"
+          />
+          {isUploadingImages && (
+            <span className="text-xs font-mono text-gn-gold animate-pulse uppercase">
+              ⏳ Uploading images...
+            </span>
+          )}
         </div>
 
         <div className="flex gap-2">
@@ -540,7 +603,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({ initialData, isEdit })
             type="text"
             value={imageUrlInput}
             onChange={(e) => setImageUrlInput(e.target.value)}
-            placeholder="Add image URL e.g. https://images.unsplash.com/..."
+            placeholder="Or paste image URL e.g. https://..."
             className="flex-1 bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-ivory focus:border-gn-maroon focus:outline-none"
           />
           <button
@@ -548,7 +611,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({ initialData, isEdit })
             onClick={addImage}
             className="px-4 py-2 bg-gn-black border border-gn-border text-xs font-mono text-gn-gold uppercase hover:border-gn-gold"
           >
-            + ADD IMAGE
+            + ADD URL
           </button>
         </div>
 

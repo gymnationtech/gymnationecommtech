@@ -138,14 +138,7 @@ const SEED_PRODUCTS: ProductRecord[] = [
 
 export default function ProductsPage() {
   const [products, setProducts] = useState<ProductRecord[]>([]);
-  const [categories, setCategories] = useState<Array<{ id: string; name: string }>>([
-    { id: 'cat_protein', name: 'PROTEIN' },
-    { id: 'cat_creatine', name: 'CREATINE' },
-    { id: 'cat_pre', name: 'PRE-WORKOUT' },
-    { id: 'cat_mass', name: 'MASS GAINER' },
-    { id: 'cat_amino', name: 'AMINO ACIDS' },
-    { id: 'cat_gear', name: 'ACCESSORIES' },
-  ]);
+  const [categories, setCategories] = useState<Array<{ id: string; name: string }>>([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
@@ -164,8 +157,10 @@ export default function ProductsPage() {
   const [newProductStock, setNewProductStock] = useState('50');
   const [newProductBadge, setNewProductBadge] = useState('');
   const [newProductDesc, setNewProductDesc] = useState('');
-  const [newProductImagePreview, setNewProductImagePreview] = useState<string | null>(null);
-  const [newProductImagePublicId, setNewProductImagePublicId] = useState<string | null>(null);
+  const [newProductImages, setNewProductImages] = useState<Array<{ url: string; publicId: string }>>([]);
+  const [newWeightVariants, setNewWeightVariants] = useState<
+    Array<{ size: string; weightGrams: string; price: string; mrp: string; stock: string }>
+  >([{ size: '1 kg', weightGrams: '1000', price: '', mrp: '', stock: '50' }]);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -252,54 +247,65 @@ export default function ProductsPage() {
 
   // Image Upload handler using Cloudinary signed upload
   const handleImageFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = e.target.files ? Array.from(e.target.files) : [];
+    if (files.length === 0) return;
 
     try {
       setIsUploadingImage(true);
       const signRes = await apiClient.get('/admin/media/sign?folder=gymnation/products');
       const { signature, timestamp, apiKey, cloudName, folder } = signRes.data.data;
 
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append('api_key', apiKey);
-      formData.append('timestamp', String(timestamp));
-      formData.append('signature', signature);
-      formData.append('folder', folder);
+      const uploaded: Array<{ url: string; publicId: string }> = [];
+      for (const file of files) {
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('api_key', apiKey);
+        formData.append('timestamp', String(timestamp));
+        formData.append('signature', signature);
+        formData.append('folder', folder);
 
-      const uploadRes = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
-        method: 'POST',
-        body: formData,
-      });
-      const uploadJson = await uploadRes.json();
-      if (!uploadRes.ok || !uploadJson.secure_url) {
-        throw new Error(uploadJson.error?.message || 'Cloudinary upload failed');
+        const uploadRes = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+          method: 'POST',
+          body: formData,
+        });
+        const uploadJson = await uploadRes.json();
+        if (!uploadRes.ok || !uploadJson.secure_url) {
+          throw new Error(uploadJson.error?.message || 'Cloudinary upload failed');
+        }
+
+        await apiClient.post('/admin/media/record', {
+          url: uploadJson.secure_url,
+          publicId: uploadJson.public_id,
+          format: uploadJson.format,
+          width: uploadJson.width,
+          height: uploadJson.height,
+          bytes: uploadJson.bytes,
+          folder,
+        }).catch(() => {});
+
+        uploaded.push({ url: uploadJson.secure_url, publicId: uploadJson.public_id });
       }
 
-      await apiClient.post('/admin/media/record', {
-        url: uploadJson.secure_url,
-        publicId: uploadJson.public_id,
-        format: uploadJson.format,
-        width: uploadJson.width,
-        height: uploadJson.height,
-        bytes: uploadJson.bytes,
-        folder,
-      }).catch(() => {});
-
-      setNewProductImagePreview(uploadJson.secure_url);
-      setNewProductImagePublicId(uploadJson.public_id);
+      setNewProductImages((prev) => [...prev, ...uploaded]);
     } catch (err: any) {
       setFeedback({ type: 'error', message: err.message || 'Image upload failed' });
     } finally {
       setIsUploadingImage(false);
+      e.target.value = '';
     }
   };
 
   // Create Product handler
   const handleAddProductSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newProductName.trim() || !newProductPrice || !newProductMrp) {
-      setFeedback({ type: 'error', message: 'Please provide Product Name, Price, and MRP.' });
+    const validVariants = newWeightVariants.filter(
+      (v) => v.size.trim() && Number(v.price) > 0 && Number(v.mrp) > 0 && Number(v.weightGrams) > 0
+    );
+    if (!newProductName.trim() || validVariants.length === 0) {
+      setFeedback({
+        type: 'error',
+        message: 'Please provide Product Name and at least one Weight Variant with Price, MRP & Weight (g).',
+      });
       return;
     }
 
@@ -311,13 +317,16 @@ export default function ProductsPage() {
 
     try {
       setIsSubmitting(true);
-      const priceNum = Math.round(parseFloat(newProductPrice) * 100);
-      const mrpNum = Math.round(parseFloat(newProductMrp) * 100);
-      const stockNum = parseInt(newProductStock, 10) || 25;
+      const firstVariant = validVariants[0];
+      const basePricePaise = Math.round(parseFloat(firstVariant.price) * 100);
+      const baseMrpPaise = Math.round(parseFloat(firstVariant.mrp) * 100);
+      const baseWeightGrams = parseInt(firstVariant.weightGrams, 10) || 1000;
       const skuVal = newProductSku.trim() || `GN-${newProductName.replace(/[^a-zA-Z0-9]/g, '').slice(0, 4).toUpperCase()}-${Date.now().toString().slice(-4)}`;
       const shortDesc = newProductDesc.trim() || `${newProductName.trim()} by ${newProductBrand.trim() || 'GymNation Nutrition'}`;
-      const imageUrl = newProductImagePreview || 'https://res.cloudinary.com/m33yhv80/image/upload/v1796280175/gymnation/products/protein_2350gm.jpg';
-      const imagePublicId = newProductImagePublicId || 'gymnation/products/protein_2350gm';
+      const imagesPayload =
+        newProductImages.length > 0
+          ? newProductImages.map((img) => ({ url: img.url, publicId: img.publicId, alt: newProductName.trim() }))
+          : [{ url: 'https://res.cloudinary.com/m33yhv80/image/upload/v1796280175/gymnation/products/protein_2350gm.jpg', publicId: 'gymnation/products/protein_2350gm', alt: newProductName.trim() }];
 
       const payload = {
         name: newProductName.trim(),
@@ -325,32 +334,30 @@ export default function ProductsPage() {
         shortDescription: shortDesc,
         description: `<p>${shortDesc}</p>`,
         categoryId: activeCategoryId,
-        price: priceNum,
-        mrp: mrpNum,
+        price: basePricePaise,
+        mrp: baseMrpPaise,
         sku: skuVal,
         hsnCode: '21069099',
         gstRate: 18,
-        weightGrams: 500,
+        weightGrams: baseWeightGrams,
         lengthCm: 15,
         breadthCm: 15,
         heightCm: 20,
-        images: [{ url: imageUrl, publicId: imagePublicId, alt: newProductName.trim() }],
+        images: imagesPayload,
         badge: newProductBadge.trim() || null,
         isFeatured: true,
         isActive: true,
-        variants: [
-          {
-            label: 'Standard Pack',
-            flavour: 'Standard',
-            size: 'Standard',
-            sku: `${skuVal}-STD`,
-            price: priceNum,
-            mrp: mrpNum,
-            stock: stockNum,
-            weightGrams: 500,
-            isActive: true,
-          },
-        ],
+        variants: validVariants.map((v, idx) => ({
+          label: v.size.trim(),
+          flavour: 'Standard',
+          size: v.size.trim(),
+          sku: `${skuVal}-${v.size.replace(/[^a-zA-Z0-9]/g, '').toUpperCase() || idx + 1}`,
+          price: Math.round(parseFloat(v.price) * 100),
+          mrp: Math.round(parseFloat(v.mrp) * 100),
+          stock: parseInt(v.stock, 10) || 0,
+          weightGrams: parseInt(v.weightGrams, 10) || 1000,
+          isActive: true,
+        })),
       };
 
       const createRes = await apiClient.post('/admin/products', payload);
@@ -368,8 +375,8 @@ export default function ProductsPage() {
       setNewProductStock('50');
       setNewProductBadge('');
       setNewProductDesc('');
-      setNewProductImagePreview(null);
-      setNewProductImagePublicId(null);
+      setNewProductImages([]);
+      setNewWeightVariants([{ size: '1 kg', weightGrams: '1000', price: '', mrp: '', stock: '50' }]);
       setIsAddModalOpen(false);
 
       // Prominent success message
@@ -733,49 +740,122 @@ export default function ProductsPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-zinc-400 uppercase tracking-wider mb-1">
-                    SELLING PRICE (₹) *
+              {/* Weight / Kg Variants */}
+              <div className="space-y-2.5 border border-gn-border bg-gn-black/50 p-3.5">
+                <div className="flex items-center justify-between">
+                  <label className="text-gn-gold font-bold uppercase tracking-wider text-xs">
+                    WEIGHT / KG VARIANTS *
                   </label>
-                  <input
-                    type="number"
-                    required
-                    min="1"
-                    value={newProductPrice}
-                    onChange={(e) => setNewProductPrice(e.target.value)}
-                    placeholder="7499"
-                    className="w-full bg-gn-black border border-gn-border px-3.5 py-2.5 text-gn-gold font-bold focus:outline-none focus:border-gn-gold"
-                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setNewWeightVariants((prev) => [
+                        ...prev,
+                        { size: '2 kg', weightGrams: '2000', price: '', mrp: '', stock: '50' },
+                      ])
+                    }
+                    className="px-2.5 py-1 bg-gn-surface border border-gn-gold text-gn-gold text-[10px] font-mono uppercase hover:bg-gn-gold hover:text-black transition-colors"
+                  >
+                    + ADD WEIGHT (KG/GM)
+                  </button>
                 </div>
 
-                <div>
-                  <label className="block text-zinc-400 uppercase tracking-wider mb-1">
-                    MRP (₹) *
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    min="1"
-                    value={newProductMrp}
-                    onChange={(e) => setNewProductMrp(e.target.value)}
-                    placeholder="9999"
-                    className="w-full bg-gn-black border border-gn-border px-3.5 py-2.5 text-gn-ivory focus:outline-none focus:border-gn-gold"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-zinc-400 uppercase tracking-wider mb-1">
-                    STOCK UNITS
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={newProductStock}
-                    onChange={(e) => setNewProductStock(e.target.value)}
-                    placeholder="50"
-                    className="w-full bg-gn-black border border-gn-border px-3.5 py-2.5 text-gn-ivory focus:outline-none focus:border-gn-gold"
-                  />
+                <div className="space-y-2">
+                  {newWeightVariants.map((wv, idx) => (
+                    <div key={idx} className="grid grid-cols-2 sm:grid-cols-12 gap-2 items-end bg-gn-black border border-gn-border/70 p-2.5">
+                      <div className="col-span-1 sm:col-span-3">
+                        <label className="block text-[10px] text-zinc-400 uppercase mb-1">SIZE / KG *</label>
+                        <input
+                          type="text"
+                          required
+                          value={wv.size}
+                          onChange={(e) => {
+                            const next = [...newWeightVariants];
+                            next[idx] = { ...next[idx], size: e.target.value };
+                            setNewWeightVariants(next);
+                          }}
+                          placeholder="e.g. 1 kg / 500 gm"
+                          className="w-full bg-gn-surface border border-gn-border px-2.5 py-1.5 text-xs text-gn-ivory focus:outline-none focus:border-gn-gold"
+                        />
+                      </div>
+                      <div className="col-span-1 sm:col-span-2">
+                        <label className="block text-[10px] text-zinc-400 uppercase mb-1">WEIGHT (G) *</label>
+                        <input
+                          type="number"
+                          required
+                          min="1"
+                          value={wv.weightGrams}
+                          onChange={(e) => {
+                            const next = [...newWeightVariants];
+                            next[idx] = { ...next[idx], weightGrams: e.target.value };
+                            setNewWeightVariants(next);
+                          }}
+                          placeholder="1000"
+                          className="w-full bg-gn-surface border border-gn-border px-2.5 py-1.5 text-xs text-gn-ivory focus:outline-none focus:border-gn-gold"
+                        />
+                      </div>
+                      <div className="col-span-1 sm:col-span-2">
+                        <label className="block text-[10px] text-zinc-400 uppercase mb-1">PRICE (₹) *</label>
+                        <input
+                          type="number"
+                          required
+                          min="1"
+                          value={wv.price}
+                          onChange={(e) => {
+                            const next = [...newWeightVariants];
+                            next[idx] = { ...next[idx], price: e.target.value };
+                            setNewWeightVariants(next);
+                          }}
+                          placeholder="2499"
+                          className="w-full bg-gn-surface border border-gn-border px-2.5 py-1.5 text-xs text-gn-gold font-bold focus:outline-none focus:border-gn-gold"
+                        />
+                      </div>
+                      <div className="col-span-1 sm:col-span-2">
+                        <label className="block text-[10px] text-zinc-400 uppercase mb-1">MRP (₹) *</label>
+                        <input
+                          type="number"
+                          required
+                          min="1"
+                          value={wv.mrp}
+                          onChange={(e) => {
+                            const next = [...newWeightVariants];
+                            next[idx] = { ...next[idx], mrp: e.target.value };
+                            setNewWeightVariants(next);
+                          }}
+                          placeholder="3299"
+                          className="w-full bg-gn-surface border border-gn-border px-2.5 py-1.5 text-xs text-gn-ivory focus:outline-none focus:border-gn-gold"
+                        />
+                      </div>
+                      <div className="col-span-1 sm:col-span-2">
+                        <label className="block text-[10px] text-zinc-400 uppercase mb-1">STOCK</label>
+                        <input
+                          type="number"
+                          min="0"
+                          value={wv.stock}
+                          onChange={(e) => {
+                            const next = [...newWeightVariants];
+                            next[idx] = { ...next[idx], stock: e.target.value };
+                            setNewWeightVariants(next);
+                          }}
+                          placeholder="50"
+                          className="w-full bg-gn-surface border border-gn-border px-2.5 py-1.5 text-xs text-gn-ivory focus:outline-none focus:border-gn-gold"
+                        />
+                      </div>
+                      <div className="col-span-1 sm:col-span-1 flex justify-end">
+                        {newWeightVariants.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setNewWeightVariants((prev) => prev.filter((_, i) => i !== idx))
+                            }
+                            className="px-2 py-1.5 text-[10px] text-red-400 hover:text-red-300 border border-red-900/60 uppercase"
+                          >
+                            DEL
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
 
@@ -807,40 +887,52 @@ export default function ProductsPage() {
                 </div>
               </div>
 
-              {/* Product Image File Upload */}
+              {/* Multiple Product Images Upload */}
               <div className="space-y-2">
                 <label className="block text-zinc-400 uppercase tracking-wider mb-1">
-                  PRODUCT PACKSHOT IMAGE (UPLOAD FILE)
+                  PRODUCT IMAGES (UPLOAD MULTIPLE FILES)
                 </label>
-                <div className="flex items-center gap-4 p-3 bg-gn-black border border-gn-border">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-3 bg-gn-black border border-gn-border">
                   <input
                     type="file"
                     accept="image/*"
+                    multiple
                     disabled={isUploadingImage}
                     onChange={handleImageFileChange}
                     className="text-xs text-zinc-400 file:mr-3 file:py-1.5 file:px-3 file:border-0 file:text-xs file:font-mono file:bg-gn-maroon file:text-white file:cursor-pointer hover:file:bg-gn-maroon-dark cursor-pointer disabled:opacity-50"
                   />
                   {isUploadingImage && (
                     <span className="text-[11px] font-mono text-gn-gold animate-pulse uppercase shrink-0">
-                      ⏳ Uploading...
+                      ⏳ Uploading images...
                     </span>
                   )}
-                  {!isUploadingImage && newProductImagePreview && (
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-[10px] font-mono text-emerald-400 uppercase">✓ Ready</span>
-                      <div className="w-12 h-12 bg-white p-1 border border-gn-gold flex items-center justify-center shrink-0">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={newProductImagePreview}
-                          alt="Preview"
-                          className="w-full h-full object-contain"
-                        />
-                      </div>
-                    </div>
-                  )}
                 </div>
+
+                {newProductImages.length > 0 && (
+                  <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 pt-1">
+                    {newProductImages.map((img, idx) => (
+                      <div key={idx} className="relative group aspect-square bg-white p-1 border border-gn-border">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={img.url} alt={`Preview ${idx + 1}`} className="w-full h-full object-contain" />
+                        {idx === 0 && (
+                          <span className="absolute bottom-0.5 left-0.5 px-1 bg-gn-gold text-black text-[8px] font-bold uppercase">
+                            PRIMARY
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setNewProductImages((prev) => prev.filter((_, i) => i !== idx))}
+                          className="absolute top-0.5 right-0.5 px-1 bg-red-700 text-white text-[9px] font-mono opacity-90 hover:opacity-100"
+                        >
+                          &times;
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
                 <div className="text-[10px] text-zinc-500">
-                  Select a JPG, PNG, or WEBP packshot image. Clean white studio backdrops recommended.
+                  Select one or multiple JPG, PNG, or WEBP images. They will appear as a slider on the product detail page.
                 </div>
               </div>
 

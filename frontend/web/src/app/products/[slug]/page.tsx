@@ -250,9 +250,8 @@ export default function ProductDetailPage() {
   const [selectedWeightIndex, setSelectedWeightIndex] = useState<number>(0);
   const [selectedFlavor, setSelectedFlavor] = useState<string>(fallbackProduct.flavors[0]);
   const [quantity, setQuantity] = useState<number>(1);
-  const [activeTab, setActiveTab] = useState<'desc' | 'nutrition' | 'reviews' | 'surat'>('desc');
-  const [pincode, setPincode] = useState<string>('');
-  const [pincodeStatus, setPincodeStatus] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<'desc' | 'nutrition' | 'reviews'>('desc');
+  const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
 
   // Live DB Reviews state
   const [reviewsList, setReviewsList] = useState<any[]>([]);
@@ -338,6 +337,7 @@ export default function ProductDetailPage() {
             usageInstructions: 'Use as directed on the pack or consult your certified fitness coach.',
           };
           setProduct(mapped);
+          setActiveImageIndex(0);
           if (Array.isArray(p.reviews)) {
             setReviewsList(p.reviews);
           }
@@ -408,19 +408,6 @@ export default function ProductDetailPage() {
     ((currentWeight.originalPrice - currentWeight.price) / currentWeight.originalPrice) * 100
   );
 
-  const handleCheckPincode = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!pincode || pincode.length !== 6) {
-      setPincodeStatus('Please enter a valid 6-digit Indian PIN code.');
-      return;
-    }
-    if (pincode.startsWith('395') || pincode.startsWith('394')) {
-      setPincodeStatus('⚡ Available in Surat (Bhatar/Vesu): Same-Day Delivery or Store Pickup within 2 hours!');
-    } else {
-      setPincodeStatus('✓ Delivery available across India via Shiprocket Express Air (2-4 business days).');
-    }
-  };
-
   const handleAddToCart = () => {
     addItem({
       id: currentWeight.variantId || `${product.id}-${selectedFlavor}-${currentWeight.label}`,
@@ -434,22 +421,6 @@ export default function ProductDetailPage() {
       weightGrams: currentWeight.weightGrams || (currentWeight.label.includes('10 LB') ? 4500 : 1000),
     });
     setIsDrawerOpen(true);
-  };
-
-  const handleBuyNow = () => {
-    addItem({
-      id: currentWeight.variantId || `${product.id}-${selectedFlavor}-${currentWeight.label}`,
-      productId: product.id,
-      name: `${product.name} - ${currentWeight.label}`,
-      variantLabel: `${selectedFlavor} • ${currentWeight.label}`,
-      pricePaise: currentWeight.price * 100,
-      image: product.images[0],
-      qty: quantity,
-      sku: currentWeight.sku || `${product.slug.toUpperCase()}-${selectedFlavor.slice(0, 3).toUpperCase()}`,
-      weightGrams: currentWeight.weightGrams || (currentWeight.label.includes('10 LB') ? 4500 : 1000),
-    });
-    setIsDrawerOpen(false);
-    router.push('/checkout');
   };
 
   const handleToggleWishlist = () => {
@@ -482,16 +453,40 @@ export default function ProductDetailPage() {
 
         {/* 2-Column Product Configurator */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Left Column: Clean Solid White Studio Packshot Presentation */}
+          {/* Left Column: Multi-Image Studio Packshot + Bottom Thumbnail Slider */}
           <div className="lg:col-span-6 space-y-4">
             <div className="relative aspect-square w-full bg-white rounded-sm border border-white/20 p-8 sm:p-12 shadow-2xl flex items-center justify-center overflow-hidden group">
               {/* Packshot Image */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={product.images[0]}
-                alt={product.name}
+                src={product.images[activeImageIndex] || product.images[0]}
+                alt={`${product.name} - View ${activeImageIndex + 1}`}
                 className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500 select-none"
               />
+
+              {/* Prev / Next Arrows when multiple images exist */}
+              {product.images.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveImageIndex((prev) => (prev - 1 + product.images.length) % product.images.length)
+                    }
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-black/75 hover:bg-black text-white border border-white/20 flex items-center justify-center font-mono text-sm transition-colors"
+                    aria-label="Previous image"
+                  >
+                    &lsaquo;
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveImageIndex((prev) => (prev + 1) % product.images.length)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-black/75 hover:bg-black text-white border border-white/20 flex items-center justify-center font-mono text-sm transition-colors"
+                    aria-label="Next image"
+                  >
+                    &rsaquo;
+                  </button>
+                </>
+              )}
 
               {/* Badges */}
               <div className="absolute top-4 left-4 bg-[#7A1F25] text-white text-[11px] font-heading font-bold tracking-widest px-3 py-1 uppercase shadow-md">
@@ -504,25 +499,38 @@ export default function ProductDetailPage() {
               {/* Bottom Watermark */}
               <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-[10px] font-mono text-zinc-500 uppercase tracking-widest">
                 <span>100% Genuine Lab Tested</span>
-                <span>Bhatar, Surat Official Hub</span>
+                {product.images.length > 1 && (
+                  <span>
+                    {activeImageIndex + 1} / {product.images.length}
+                  </span>
+                )}
               </div>
             </div>
 
-            {/* Thumbnail Preview strip */}
-            <div className="grid grid-cols-3 gap-3">
-              <div className="border-2 border-[#F2B91D] bg-white p-2 rounded-sm aspect-video flex items-center justify-center">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={product.images[0]} alt="Primary View" className="h-full object-contain" />
+            {/* Horizontal Thumbnail Slider below Image Card */}
+            {product.images.length > 1 && (
+              <div className="flex items-center gap-3 overflow-x-auto pb-1">
+                {product.images.map((imgUrl, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setActiveImageIndex(idx)}
+                    className={`w-20 h-20 sm:w-24 sm:h-24 shrink-0 bg-white p-1.5 rounded-sm border-2 flex items-center justify-center transition-all ${
+                      activeImageIndex === idx
+                        ? 'border-[#F2B91D] shadow-lg scale-[1.02]'
+                        : 'border-white/20 opacity-70 hover:opacity-100'
+                    }`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={imgUrl}
+                      alt={`${product.name} thumbnail ${idx + 1}`}
+                      className="w-full h-full object-contain"
+                    />
+                  </button>
+                ))}
               </div>
-              <div className="border border-white/10 bg-[#161313] p-3 rounded-sm flex flex-col justify-center text-center">
-                <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider block">FSSAI Certified</span>
-                <span className="text-xs font-heading text-[#F2B91D] font-bold">10723026000412</span>
-              </div>
-              <div className="border border-white/10 bg-[#161313] p-3 rounded-sm flex flex-col justify-center text-center">
-                <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider block">Surat Pickup</span>
-                <span className="text-xs font-heading text-emerald-400 font-bold">READY IN 2 HRS</span>
-              </div>
-            </div>
+            )}
           </div>
 
           {/* Right Column: Title, Pricing, Flavor & Weight Selectors, CTAs */}
@@ -673,25 +681,15 @@ export default function ProductDetailPage() {
                 </button>
               </div>
 
-              {/* Action Buttons: 2-column grid on Mobile, flex-1 inline on Desktop */}
-              <div className="grid grid-cols-2 sm:flex sm:flex-1 gap-2.5 sm:gap-3 w-full">
-                {/* Add to Cart */}
+              {/* Add to Cart Button */}
+              <div className="flex flex-1 w-full">
                 <button
                   type="button"
                   onClick={handleAddToCart}
-                  className="flex-1 h-12 bg-transparent border-2 border-[#F2B91D] text-[#F2B91D] hover:bg-[#F2B91D] hover:text-[#0B0A0A] font-sans text-[11px] sm:text-xs md:text-sm uppercase tracking-wider font-bold flex items-center justify-center gap-1.5 transition-colors shadow-sm active:scale-[0.99] px-2 sm:px-4"
+                  className="w-full h-12 bg-[#7A1F25] hover:bg-[#92262D] border border-[#F2B91D]/50 text-white font-sans text-xs sm:text-sm uppercase tracking-wider font-bold flex items-center justify-center gap-2 transition-colors shadow-lg active:scale-[0.99] px-4"
                 >
                   <CartIcon className="w-4 h-4 shrink-0" />
-                  <span className="truncate">ADD TO CART</span>
-                </button>
-
-                {/* Instant Checkout */}
-                <button
-                  type="button"
-                  onClick={handleBuyNow}
-                  className="flex-1 h-12 bg-[#7A1F25] hover:bg-[#92262D] text-white font-sans text-[11px] sm:text-xs md:text-sm uppercase tracking-wider font-bold flex items-center justify-center gap-1.5 transition-colors shadow-lg active:scale-[0.99] px-2 sm:px-4"
-                >
-                  <span className="truncate">INSTANT CHECKOUT</span>
+                  <span>ADD TO CART</span>
                 </button>
               </div>
 
@@ -711,34 +709,6 @@ export default function ProductDetailPage() {
               </button>
             </div>
 
-            {/* Surat PIN Code & Store Pickup Checker */}
-            <div className="bg-[#161313] border border-white/10 p-4 space-y-2">
-              <span className="block text-xs font-heading uppercase tracking-widest text-white/80 font-bold">
-                Check Surat Same-Day Delivery / Bhatar Hub Pickup:
-              </span>
-              <form onSubmit={handleCheckPincode} className="flex gap-2">
-                <input
-                  type="text"
-                  maxLength={6}
-                  value={pincode}
-                  onChange={(e) => setPincode(e.target.value)}
-                  placeholder="Enter 6-digit Pincode (e.g. 395007 / 395017)"
-                  className="flex-1 bg-[#0B0A0A] border border-white/20 text-white text-xs px-3 py-2 font-mono focus:outline-none focus:border-[#F2B91D]"
-                />
-                <button
-                  type="submit"
-                  className="bg-white/10 hover:bg-[#F2B91D] hover:text-[#0B0A0A] text-white text-xs font-heading uppercase tracking-wider px-4 py-2 font-bold transition-colors"
-                >
-                  Check
-                </button>
-              </form>
-              {pincodeStatus && (
-                <p className="text-xs font-mono text-[#F2B91D] pt-1 leading-relaxed">
-                  {pincodeStatus}
-                </p>
-              )}
-            </div>
-
             {/* Authentic Trust Badges */}
             <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 text-center">
               <div className="p-2.5 bg-[#161313]/70 border border-white/5">
@@ -746,12 +716,12 @@ export default function ProductDetailPage() {
                 <span className="text-[10px] text-white/40 font-mono">Authenticity QR Sealed</span>
               </div>
               <div className="p-2.5 bg-[#161313]/70 border border-white/5">
-                <span className="block text-[#F2B91D] font-heading text-xs uppercase font-bold">Bhatar Pickup</span>
-                <span className="text-[10px] text-white/40 font-mono">Collect in 2 Hours</span>
+                <span className="block text-[#F2B91D] font-heading text-xs uppercase font-bold">Lab Tested</span>
+                <span className="text-[10px] text-white/40 font-mono">Certified Purity</span>
               </div>
               <div className="p-2.5 bg-[#161313]/70 border border-white/5">
-                <span className="block text-[#F2B91D] font-heading text-xs uppercase font-bold">Free Shipping</span>
-                <span className="text-[10px] text-white/40 font-mono">On Orders Above ₹999</span>
+                <span className="block text-[#F2B91D] font-heading text-xs uppercase font-bold">Pan-India</span>
+                <span className="text-[10px] text-white/40 font-mono">Live Shiprocket Rates</span>
               </div>
             </div>
           </div>
@@ -790,16 +760,6 @@ export default function ProductDetailPage() {
               }`}
             >
               REVIEWS ({product.reviewsCount})
-            </button>
-            <button
-              onClick={() => setActiveTab('surat')}
-              className={`px-6 py-4 font-heading text-xs sm:text-sm uppercase tracking-wider font-bold shrink-0 transition-colors ${
-                activeTab === 'surat'
-                  ? 'border-b-2 border-[#F2B91D] text-[#F2B91D] bg-[#0B0A0A]/40'
-                  : 'text-white/50 hover:text-white'
-              }`}
-            >
-              SURAT STORE PICKUP & SHIPPING
             </button>
           </div>
 
@@ -1051,29 +1011,6 @@ export default function ProductDetailPage() {
                       </div>
                     ))
                   )}
-                </div>
-              </div>
-            )}
-
-            {activeTab === 'surat' && (
-              <div className="max-w-4xl space-y-4 text-xs font-mono text-white/70 leading-relaxed">
-                <div className="p-4 bg-[#0B0A0A] border border-white/10">
-                  <h4 className="font-heading text-sm uppercase tracking-wider text-[#F2B91D] mb-1 font-bold">
-                    Surat City Same-Day Delivery (0–24 Hours)
-                  </h4>
-                  <p>All orders placed in Surat pincodes (395001 – 395017) are dispatched promptly from our Bhatar central gym facility. Express same-day rider delivery available on orders placed before 4:00 PM.</p>
-                </div>
-                <div className="p-4 bg-[#0B0A0A] border border-white/10">
-                  <h4 className="font-heading text-sm uppercase tracking-wider text-[#F2B91D] mb-1 font-bold">
-                    Free In-Store Pickup at Bhatar, Surat
-                  </h4>
-                  <p>Collect your supplement tub directly from GymNation Front Desk, Bhatar, Surat (Opp. Central Point, Bhatar Road). Open 6:00 AM – 10:00 PM daily. Bring your order confirmation SMS or WhatsApp.</p>
-                </div>
-                <div className="p-4 bg-[#0B0A0A] border border-white/10">
-                  <h4 className="font-heading text-sm uppercase tracking-wider text-[#F2B91D] mb-1 font-bold">
-                    All-India Express Air Shipping via Shiprocket
-                  </h4>
-                  <p>Nationwide orders outside Surat are securely bubble-wrapped and shipped via Bluedart / Delhivery Air with live SMS tracking.</p>
                 </div>
               </div>
             )}
