@@ -765,30 +765,30 @@ export default function DashboardPage() {
             );
           })()}
 
-          {/* Bar Graph Summary Footer */}
+          {/* Bar Graph Summary Footer (100% Live DB Data) */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-gn-border text-xs font-mono">
             <div className="p-2.5 bg-gn-black border border-gn-border">
-              <div className="text-[11px] text-zinc-300 font-semibold uppercase">TOTAL SALES</div>
+              <div className="text-[11px] text-zinc-300 font-semibold uppercase">TODAY SALES</div>
               <div className="font-heading font-extrabold text-lg text-emerald-400 mt-0.5">
-                {salesTimeframe === 'WEEK' ? '₹3.30L' : '₹8.73L'}
+                ₹{((financials.revenueTodayPaise || 0) / 100).toLocaleString('en-IN')}
               </div>
             </div>
             <div className="p-2.5 bg-gn-black border border-gn-border">
-              <div className="text-[11px] text-zinc-300 font-semibold uppercase">DAILY AVERAGE</div>
+              <div className="text-[11px] text-zinc-300 font-semibold uppercase">MONTH SALES</div>
               <div className="font-heading font-extrabold text-lg text-gn-ivory mt-0.5">
-                {salesTimeframe === 'WEEK' ? '₹47k/D' : '₹29k/D'}
+                ₹{((financials.revenueMonthPaise || 0) / 100).toLocaleString('en-IN')}
               </div>
             </div>
             <div className="p-2.5 bg-gn-black border border-gn-border">
-              <div className="text-[11px] text-zinc-300 font-semibold uppercase">HIGHEST</div>
+              <div className="text-[11px] text-zinc-300 font-semibold uppercase">AVG ORDER</div>
               <div className="font-heading font-extrabold text-lg text-emerald-400 mt-0.5">
-                {salesTimeframe === 'WEEK' ? 'SAT ₹68k' : 'WK 3 ₹2.5L'}
+                ₹{((financials.avgOrderValuePaise || 0) / 100).toLocaleString('en-IN')}
               </div>
             </div>
             <div className="p-2.5 bg-gn-black border border-gn-border">
               <div className="text-[11px] text-zinc-300 font-semibold uppercase">TOTAL ORDERS</div>
               <div className="font-heading font-extrabold text-lg text-sky-400 mt-0.5">
-                {salesTimeframe === 'WEEK' ? '104' : '273'}
+                {orders.totalOrders ?? 0}
               </div>
             </div>
           </div>
@@ -986,30 +986,30 @@ export default function DashboardPage() {
             );
           })()}
 
-          {/* Membership Bar Graph Summary Footer */}
+          {/* Membership Bar Graph Summary Footer (100% Live DB Data) */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-gn-border text-xs font-mono">
             <div className="p-2.5 bg-gn-black border border-gn-border">
               <div className="text-[11px] text-zinc-300 font-semibold uppercase">ACTIVE MEMBERS</div>
               <div className="font-heading font-extrabold text-lg text-emerald-400 mt-0.5">
-                {memberships.activeCount || 22} MEMBERS
+                {memberships.activeCount ?? 0} MEMBERS
               </div>
             </div>
             <div className="p-2.5 bg-gn-black border border-gn-border">
               <div className="text-[11px] text-zinc-300 font-semibold uppercase">ONLINE JOININGS</div>
               <div className="font-heading font-extrabold text-lg text-sky-400 mt-0.5">
-                {memberships.onlineCount || 14} MEMBERS
+                {memberships.onlineCount ?? 0} MEMBERS
               </div>
             </div>
             <div className="p-2.5 bg-gn-black border border-gn-border">
               <div className="text-[11px] text-zinc-300 font-semibold uppercase">WALK-IN JOININGS</div>
               <div className="font-heading font-extrabold text-lg text-violet-400 mt-0.5">
-                {memberships.walkInCount || 14} MEMBERS
+                {memberships.walkInCount ?? 0} MEMBERS
               </div>
             </div>
             <div className="p-2.5 bg-gn-black border border-gn-border">
               <div className="text-[11px] text-zinc-300 font-semibold uppercase">EXPIRING (7 DAYS)</div>
               <div className="font-heading font-extrabold text-lg text-red-400 mt-0.5">
-                {memberships.expiringIn7DaysCount || 5} MEMBERS
+                {memberships.expiringIn7DaysCount ?? 0} MEMBERS
               </div>
             </div>
           </div>
