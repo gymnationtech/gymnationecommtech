@@ -81,7 +81,7 @@ const DEFAULT_TRAINERS: TrainerItem[] = [
 ];
 
 export default function TrainersPage() {
-  const [trainers, setTrainers] = useState<TrainerItem[]>(DEFAULT_TRAINERS);
+  const [trainers, setTrainers] = useState<TrainerItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [editingTrainer, setEditingTrainer] = useState<TrainerItem | null>(null);
   const [isCreating, setIsCreating] = useState(false);

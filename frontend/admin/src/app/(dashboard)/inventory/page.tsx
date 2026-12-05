@@ -179,7 +179,7 @@ const SEED_INVENTORY: VariantInventory[] = [
 ];
 
 export default function InventoryPage() {
-  const [items, setItems] = useState<VariantInventory[]>(SEED_INVENTORY);
+  const [items, setItems] = useState<VariantInventory[]>([]);
   const [loading, setLoading] = useState(false);
   const [filterMode, setFilterMode] = useState<'ALL' | 'LOW' | 'CRITICAL' | 'OUT_OF_STOCK'>('ALL');
   const [search, setSearch] = useState('');

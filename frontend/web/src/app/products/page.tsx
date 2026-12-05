@@ -92,7 +92,7 @@ export default function ProductsPage() {
 
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [catalogLoaded, setCatalogLoaded] = useState(false);
-  const [categoriesList, setCategoriesList] = useState<string[]>(DEFAULT_CATEGORIES);
+  const [categoriesList, setCategoriesList] = useState<string[]>(['ALL']);
 
   useEffect(() => {
     const fetchCatalog = async () => {
@@ -128,7 +128,7 @@ export default function ProductsPage() {
           });
           setProducts(mapped);
         } else {
-          setProducts(FALLBACK_PRODUCTS);
+          setProducts([]);
         }
         const apiCats = catRes.data?.data;
         if (Array.isArray(apiCats) && apiCats.length > 0) {
@@ -136,7 +136,7 @@ export default function ProductsPage() {
           setCategoriesList(Array.from(new Set(names)));
         }
       } catch {
-        setProducts(FALLBACK_PRODUCTS);
+        setProducts([]);
       } finally {
         setCatalogLoaded(true);
       }

@@ -74,7 +74,7 @@ const DEFAULT_PLANS: MembershipPlan[] = [
 ];
 
 export default function PlansPage() {
-  const [plans, setPlans] = useState<MembershipPlan[]>(DEFAULT_PLANS);
+  const [plans, setPlans] = useState<MembershipPlan[]>([]);
   const [loading, setLoading] = useState(false);
   const [editingPlan, setEditingPlan] = useState<MembershipPlan | null>(null);
   const [isCreating, setIsCreating] = useState(false);

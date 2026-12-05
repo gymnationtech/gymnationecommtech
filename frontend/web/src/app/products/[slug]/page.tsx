@@ -244,9 +244,9 @@ export default function ProductDetailPage() {
       : CATALOG_DATA['gold-standard-100-whey-protein']);
 
   const [product, setProduct] = useState<ProductDetail>(fallbackProduct);
-  const [suggestedProducts, setSuggestedProducts] = useState(
-    ALL_SUGGESTED_PRODUCTS.filter((p) => (slug.includes('creatine') ? p.id !== 'prod_2' : p.id !== 'prod_1')).slice(0, 5)
-  );
+  const [loadingProduct, setLoadingProduct] = useState(true);
+  const [notFoundError, setNotFoundError] = useState(false);
+  const [suggestedProducts, setSuggestedProducts] = useState<any[]>([]);
   const [selectedWeightIndex, setSelectedWeightIndex] = useState<number>(0);
   const [selectedFlavor, setSelectedFlavor] = useState<string>(fallbackProduct.flavors[0]);
   const [quantity, setQuantity] = useState<number>(1);
@@ -368,9 +368,13 @@ export default function ProductDetailPage() {
               reviewsCount: Number(item.reviewsCount ?? 0),
             }));
           if (others.length > 0) setSuggestedProducts(others);
+        } else if (active) {
+          setSuggestedProducts([]);
         }
       } catch {
-        // keep fallback
+        if (active) setNotFoundError(true);
+      } finally {
+        if (active) setLoadingProduct(false);
       }
     };
     fetchLiveProduct();
@@ -378,6 +382,26 @@ export default function ProductDetailPage() {
       active = false;
     };
   }, [slug]);
+
+  if (loadingProduct) {
+    return (
+      <div className="min-h-screen bg-[#0B0A0A] text-[#F4EFE8] flex items-center justify-center p-12 font-mono text-xs uppercase tracking-widest text-zinc-400">
+        LOADING PRODUCT DETAILS...
+      </div>
+    );
+  }
+
+  if (notFoundError) {
+    return (
+      <div className="min-h-screen bg-[#0B0A0A] text-[#F4EFE8] flex flex-col items-center justify-center p-12 space-y-4 text-center">
+        <h1 className="font-heading text-3xl font-bold uppercase text-white">PRODUCT NOT FOUND</h1>
+        <p className="text-xs font-mono text-zinc-400">This product does not exist or is currently unavailable.</p>
+        <Link href="/products" className="px-6 py-3 bg-[#F2B91D] text-black font-heading font-bold text-xs uppercase tracking-wider">
+          BROWSE ALL PRODUCTS &rarr;
+        </Link>
+      </div>
+    );
+  }
 
   const currentWeight = product.weights[selectedWeightIndex] || product.weights[0];
   const discountPercent = Math.round(

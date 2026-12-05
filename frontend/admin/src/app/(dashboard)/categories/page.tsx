@@ -79,7 +79,7 @@ const SEED_CATEGORIES: Category[] = [
 ];
 
 export default function CategoriesPage() {
-  const [categories, setCategories] = useState<Category[]>(SEED_CATEGORIES);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(false);
   const [editingCat, setEditingCat] = useState<Category | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);

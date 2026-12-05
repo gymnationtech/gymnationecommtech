@@ -137,7 +137,7 @@ const SEED_PRODUCTS: ProductRecord[] = [
 ];
 
 export default function ProductsPage() {
-  const [products, setProducts] = useState<ProductRecord[]>(SEED_PRODUCTS);
+  const [products, setProducts] = useState<ProductRecord[]>([]);
   const [categories, setCategories] = useState<Array<{ id: string; name: string }>>([
     { id: 'cat_protein', name: 'PROTEIN' },
     { id: 'cat_creatine', name: 'CREATINE' },

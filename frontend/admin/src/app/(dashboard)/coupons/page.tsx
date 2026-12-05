@@ -85,7 +85,7 @@ const DEFAULT_COUPONS: CouponItem[] = [
 ];
 
 export default function CouponsPage() {
-  const [coupons, setCoupons] = useState<CouponItem[]>(DEFAULT_COUPONS);
+  const [coupons, setCoupons] = useState<CouponItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [editingCoupon, setEditingCoupon] = useState<CouponItem | null>(null);
   const [isCreating, setIsCreating] = useState(false);

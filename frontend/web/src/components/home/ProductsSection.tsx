@@ -102,10 +102,10 @@ export const ProductsSection: React.FC = () => {
           }));
           setProducts(liveList);
         } else {
-          setProducts(FEATURED_PRODUCTS);
+          setProducts([]);
         }
       } catch {
-        setProducts(FEATURED_PRODUCTS);
+        setProducts([]);
       }
     };
     fetchLiveProducts();

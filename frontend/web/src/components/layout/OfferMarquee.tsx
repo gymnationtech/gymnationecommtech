@@ -13,7 +13,7 @@ const DEFAULT_OFFERS = [
 ];
 
 export const OfferMarquee: React.FC = () => {
-  const [offers, setOffers] = useState<string[]>(DEFAULT_OFFERS);
+  const [offers, setOffers] = useState<string[]>([]);
 
   useEffect(() => {
     const fetchOffers = async () => {
@@ -28,20 +28,14 @@ export const OfferMarquee: React.FC = () => {
           }
         }
       } catch {
-        // Fallback to local storage or defaults
-        try {
-          const cached = localStorage.getItem('gn_marquee_offers');
-          if (cached) {
-            setOffers(JSON.parse(cached));
-          }
-        } catch {
-          // keep defaults
-        }
+        setOffers([]);
       }
     };
 
     fetchOffers();
   }, []);
+
+  if (offers.length === 0) return null;
 
   return (
     <div className="w-full bg-[#7A1F25] overflow-hidden border-b border-[#F2B91D]/30 py-2.5 sm:py-3 text-white select-none shadow-inner">
