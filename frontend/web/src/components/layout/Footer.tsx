@@ -62,16 +62,13 @@ export const Footer: React.FC = () => {
         {/* Col 2: Navigation Multi-Pages (3 cols) */}
         <div className="md:col-span-3 space-y-4">
           <div className="text-xs uppercase font-heading font-bold text-[#F2B91D] tracking-widest border-b border-gn-border pb-2">
-            EXPLORE PAGES
+            EXPLORE GYMNATION
           </div>
           <div className="space-y-2 uppercase">
             <div><Link href="/" className="font-sans font-medium text-xs tracking-wider text-zinc-300 hover:text-[#F2B91D] transition-colors">HOME</Link></div>
-            <div><Link href="/about" className="font-sans font-medium text-xs tracking-wider text-zinc-300 hover:text-[#F2B91D] transition-colors">ABOUT US</Link></div>
-            <div><Link href="/why-us" className="font-sans font-medium text-xs tracking-wider text-zinc-300 hover:text-[#F2B91D] transition-colors">WHY GYMNATION</Link></div>
-            <div><Link href="/gallery" className="font-sans font-medium text-xs tracking-wider text-zinc-300 hover:text-[#F2B91D] transition-colors">FACILITY GALLERY</Link></div>
-            <div><Link href="/membership" className="font-sans font-medium text-xs tracking-wider text-zinc-300 hover:text-[#F2B91D] transition-colors">MEMBERSHIP PLANS</Link></div>
             <div><Link href="/products" className="font-sans font-medium text-xs tracking-wider text-zinc-300 hover:text-[#F2B91D] transition-colors">SUPPLEMENTS STORE</Link></div>
-            <div><Link href="/testimonials" className="font-sans font-medium text-xs tracking-wider text-zinc-300 hover:text-[#F2B91D] transition-colors">REAL RESULTS</Link></div>
+            <div><Link href="/membership" className="font-sans font-medium text-xs tracking-wider text-zinc-300 hover:text-[#F2B91D] transition-colors">MEMBERSHIP PLANS</Link></div>
+            <div><Link href="/about" className="font-sans font-medium text-xs tracking-wider text-zinc-300 hover:text-[#F2B91D] transition-colors">ABOUT US</Link></div>
             <div><Link href="/faq" className="font-sans font-medium text-xs tracking-wider text-zinc-300 hover:text-[#F2B91D] transition-colors">FAQ</Link></div>
             <div><Link href="/contact" className="font-sans font-medium text-xs tracking-wider text-zinc-300 hover:text-[#F2B91D] transition-colors">CONTACT DESK</Link></div>
           </div>
