@@ -78,9 +78,38 @@ export const getPublicProducts = async (req: Request, res: Response, next: NextF
       prisma.product.count({ where }),
     ]);
 
+    const productIds = products.map((p) => p.id);
+    const reviewStats = productIds.length
+      ? await prisma.productReview.groupBy({
+          by: ['productId'],
+          where: { productId: { in: productIds } },
+          _avg: { rating: true },
+          _count: { id: true },
+        })
+      : [];
+
+    const statsMap = new Map(
+      reviewStats.map((r) => [
+        r.productId,
+        {
+          rating: r._avg.rating ? Number(r._avg.rating.toFixed(1)) : 0,
+          reviewsCount: r._count.id || 0,
+        },
+      ])
+    );
+
+    const enrichedProducts = products.map((p) => {
+      const stat = statsMap.get(p.id);
+      return {
+        ...p,
+        rating: stat?.rating ?? 0,
+        reviewsCount: stat?.reviewsCount ?? 0,
+      };
+    });
+
     return sendSuccess(
       res,
-      products,
+      enrichedProducts,
       'Products list retrieved',
       {
         total,
@@ -125,22 +154,41 @@ export const getPublicProductBySlug = async (req: Request, res: Response, next: 
       throw new AppError('Product not found', 404);
     }
 
-    // Related products in the same category
-    const relatedProducts = await prisma.product.findMany({
-      where: {
-        categoryId: product.categoryId,
-        id: { not: product.id },
-        isActive: true,
-        deletedAt: null,
-      },
-      include: {
-        category: true,
-        variants: { where: { isActive: true } },
-      },
-      take: 4,
-    });
+    // Related products & review summary in parallel
+    const [relatedProducts, reviewAgg, recentReviews] = await Promise.all([
+      prisma.product.findMany({
+        where: {
+          categoryId: product.categoryId,
+          id: { not: product.id },
+          isActive: true,
+          deletedAt: null,
+        },
+        include: {
+          category: true,
+          variants: { where: { isActive: true } },
+        },
+        take: 4,
+      }),
+      prisma.productReview.aggregate({
+        where: { productId: product.id },
+        _avg: { rating: true },
+        _count: { id: true },
+      }),
+      prisma.productReview.findMany({
+        where: { productId: product.id },
+        orderBy: { createdAt: 'desc' },
+        take: 25,
+      }),
+    ]);
 
-    return sendSuccess(res, { product, relatedProducts }, 'Product details retrieved');
+    const enrichedProduct = {
+      ...product,
+      rating: reviewAgg._avg.rating ? Number(reviewAgg._avg.rating.toFixed(1)) : 0,
+      reviewsCount: reviewAgg._count.id || 0,
+      reviews: recentReviews,
+    };
+
+    return sendSuccess(res, { product: enrichedProduct, relatedProducts }, 'Product details retrieved');
   } catch (error) {
     next(error);
   }

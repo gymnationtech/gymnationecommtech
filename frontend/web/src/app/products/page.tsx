@@ -4,7 +4,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
-import { CartIcon, FilterIcon, SearchIcon, HeartIcon, CloseIcon, CheckIcon } from '../../components/common/Icons';
+import { CartIcon, FilterIcon, SearchIcon, HeartIcon, CloseIcon, CheckIcon, StarIcon } from '../../components/common/Icons';
 import { PageHeaderBanner } from '../../components/common/PageHeaderBanner';
 import { apiClient } from '../../lib/api';
 
@@ -21,6 +21,8 @@ interface ProductItem {
   image: string;
   defaultVariantId: string;
   defaultSku: string;
+  rating?: number;
+  reviewsCount?: number;
 }
 
 const FALLBACK_PRODUCTS: ProductItem[] = [
@@ -120,6 +122,8 @@ export default function ProductsPage() {
               image: p.images?.[0]?.url || 'https://res.cloudinary.com/m33yhv80/image/upload/v1796280175/gymnation/products/protein_2350gm.jpg',
               defaultVariantId: firstVariant?.id || `var_${p.id}`,
               defaultSku: firstVariant?.sku || p.sku || 'GN-SKU',
+              rating: Number(p.rating ?? 0),
+              reviewsCount: Number(p.reviewsCount ?? 0),
             };
           });
           setProducts(mapped);
@@ -145,6 +149,7 @@ export default function ProductsPage() {
   const [selectedPriceRange, setSelectedPriceRange] = useState<string>('ALL');
   const [inStockOnly, setInStockOnly] = useState<boolean>(false);
   const [selectedForm, setSelectedForm] = useState<string>('ALL');
+  const [minRating, setMinRating] = useState<number>(0);
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState('FEATURED');
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
@@ -156,15 +161,17 @@ export default function ProductsPage() {
     if (selectedPriceRange !== 'ALL') count++;
     if (inStockOnly) count++;
     if (selectedForm !== 'ALL') count++;
+    if (minRating > 0) count++;
     if (search.trim() !== '') count++;
     return count;
-  }, [selectedCat, selectedPriceRange, inStockOnly, selectedForm, search]);
+  }, [selectedCat, selectedPriceRange, inStockOnly, selectedForm, minRating, search]);
 
   const resetAllFilters = () => {
     setSelectedCat('ALL');
     setSelectedPriceRange('ALL');
     setInStockOnly(false);
     setSelectedForm('ALL');
+    setMinRating(0);
     setSearch('');
   };
 
@@ -196,6 +203,9 @@ export default function ProductsPage() {
       // Form filter
       if (selectedForm !== 'ALL' && p.form !== selectedForm) return false;
 
+      // Customer rating filter
+      if (minRating > 0 && (p.rating ?? 0) < minRating) return false;
+
       // Search keyword filter
       if (search.trim()) {
         const query = search.toLowerCase();
@@ -216,7 +226,7 @@ export default function ProductsPage() {
       }
       return 0;
     });
-  }, [products, selectedCat, selectedPriceRange, inStockOnly, selectedForm, search, sortBy]);
+  }, [products, selectedCat, selectedPriceRange, inStockOnly, selectedForm, minRating, search, sortBy]);
 
   // Filter sidebar contents (reusable for both desktop sidebar and mobile offcanvas drawer)
   const FilterControls = () => (
@@ -306,6 +316,48 @@ export default function ProductsPage() {
                     {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-gn-black" />}
                   </div>
                   <span className="tracking-wide">{pr.label}</span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Customer Rating Filter */}
+      <div className="space-y-2.5 pt-4 border-t border-gn-border/70">
+        <div className="flex items-center justify-between pb-1 border-b border-gn-border/70">
+          <span className="font-heading font-bold text-sm uppercase tracking-wider text-gn-ivory">
+            CUSTOMER RATING
+          </span>
+          {minRating > 0 && (
+            <button
+              onClick={() => setMinRating(0)}
+              className="text-[10px] text-gn-gold hover:underline uppercase"
+            >
+              Reset
+            </button>
+          )}
+        </div>
+        <div className="space-y-1">
+          {[
+            { value: 4, label: '4 & Above' },
+            { value: 3, label: '3 & Above' },
+            { value: 2, label: '2 & Above' },
+          ].map((opt) => {
+            const isSelected = minRating === opt.value;
+            return (
+              <button
+                key={opt.value}
+                onClick={() => setMinRating(isSelected ? 0 : opt.value)}
+                className={`w-full flex items-center justify-between py-1.5 px-2 text-left transition-colors ${
+                  isSelected
+                    ? 'bg-gn-gold/15 text-gn-gold font-bold border-l-2 border-gn-gold'
+                    : 'text-zinc-400 hover:text-white hover:bg-white/5'
+                }`}
+              >
+                <div className="flex items-center gap-1.5">
+                  <StarIcon className="w-3.5 h-3.5 text-emerald-500 fill-emerald-500 shrink-0" />
+                  <span className="tracking-wide">{opt.label}</span>
                 </div>
               </button>
             );
@@ -481,6 +533,15 @@ export default function ProductsPage() {
                 </span>
               )}
 
+              {minRating > 0 && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gn-surface border border-gn-border text-white uppercase">
+                  Rating: <strong className="text-emerald-400">{minRating}★ &amp; Above</strong>
+                  <button onClick={() => setMinRating(0)} className="hover:text-red-400">
+                    <CloseIcon className="w-3 h-3" />
+                  </button>
+                </span>
+              )}
+
               {search.trim() && (
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gn-surface border border-gn-border text-white uppercase">
                   Search: <strong className="text-gn-gold">&quot;{search}&quot;</strong>
@@ -628,6 +689,17 @@ export default function ProductsPage() {
                             <HeartIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5" filled={isInWishlist(prod.id)} />
                           </button>
                         </div>
+                        {(prod.reviewsCount ?? 0) > 0 && (
+                          <div className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3 bg-white/95 backdrop-blur-sm border border-zinc-200 px-1.5 sm:px-2 py-0.5 flex items-center gap-1 shadow-sm">
+                            <span className="font-mono font-bold text-[10px] sm:text-xs text-zinc-900">
+                              {(prod.rating ?? 0).toFixed(1)}
+                            </span>
+                            <StarIcon className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-emerald-600 fill-emerald-600" />
+                            <span className="text-[9px] sm:text-[10px] font-mono text-zinc-500 border-l border-zinc-300 pl-1">
+                              {prod.reviewsCount}
+                            </span>
+                          </div>
+                        )}
                       </div>
 
                       {/* Product Details */}

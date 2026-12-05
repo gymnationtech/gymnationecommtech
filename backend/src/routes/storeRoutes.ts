@@ -18,12 +18,16 @@ import {
   exportProductsCSV,
 } from '../controllers/store/productController.js';
 import {
+  getProductReviews,
+  createProductReview,
+} from '../controllers/store/reviewController.js';
+import {
   getLowStockAlerts,
   bulkUpdateInventory,
   updateSingleVariantStock,
 } from '../controllers/store/inventoryController.js';
 
-import { requireAdminAuth, requireRole } from '../middlewares/authMiddleware.js';
+import { requireAdminAuth, requireRole, optionalCustomerAuth } from '../middlewares/authMiddleware.js';
 import { validateBody } from '../middlewares/validate.js';
 import {
   categorySchema,
@@ -39,6 +43,8 @@ const storeRouter = Router();
 storeRouter.get('/categories', getPublicCategories);
 storeRouter.get('/products', getPublicProducts);
 storeRouter.get('/products/:slug', getPublicProductBySlug);
+storeRouter.get('/products/:slug/reviews', getProductReviews);
+storeRouter.post('/products/:slug/reviews', optionalCustomerAuth, createProductReview);
 
 // ================= ADMIN STORE ROUTES (SUPER_ADMIN, MANAGER) =================
 const adminGuard = [requireAdminAuth, requireRole(AdminRole.SUPER_ADMIN, AdminRole.MANAGER)];

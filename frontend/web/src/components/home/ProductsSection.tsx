@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
-import { CartIcon, HeartIcon } from '../common/Icons';
+import { CartIcon, HeartIcon, StarIcon } from '../common/Icons';
 import { apiClient } from '../../lib/api';
 import { ScrollReveal } from '../common/ScrollReveal';
 
@@ -19,6 +19,8 @@ interface ProductItem {
   image: string;
   defaultVariantId: string;
   defaultSku: string;
+  rating?: number;
+  reviewsCount?: number;
 }
 
 const FEATURED_PRODUCTS: ProductItem[] = [
@@ -95,6 +97,8 @@ export const ProductsSection: React.FC = () => {
               'https://res.cloudinary.com/m33yhv80/image/upload/v1796280175/gymnation/products/protein_2350gm.jpg',
             defaultVariantId: p.variants?.[0]?.id || `var_${p.id}`,
             defaultSku: p.variants?.[0]?.sku || p.sku || 'GN-SKU',
+            rating: Number(p.rating ?? 0),
+            reviewsCount: Number(p.reviewsCount ?? 0),
           }));
           setProducts(liveList);
         } else {
@@ -206,6 +210,17 @@ export const ProductsSection: React.FC = () => {
                         <HeartIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5" filled={isInWishlist(prod.id)} />
                       </button>
                     </div>
+                    {(prod.reviewsCount ?? 0) > 0 && (
+                      <div className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3 bg-white/95 backdrop-blur-sm border border-zinc-200 px-1.5 sm:px-2 py-0.5 flex items-center gap-1 shadow-sm">
+                        <span className="font-mono font-bold text-[10px] sm:text-xs text-zinc-900">
+                          {(prod.rating ?? 0).toFixed(1)}
+                        </span>
+                        <StarIcon className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-emerald-600 fill-emerald-600" />
+                        <span className="text-[9px] sm:text-[10px] font-mono text-zinc-500 border-l border-zinc-300 pl-1">
+                          {prod.reviewsCount}
+                        </span>
+                      </div>
+                    )}
                   </div>
 
                   {/* Details */}
