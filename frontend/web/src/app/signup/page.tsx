@@ -17,14 +17,6 @@ export default function CustomerSignupPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleDemoFill = () => {
-    setName('Harshil Patel');
-    setPhone('+91 85110 31349');
-    setEmail('harshil.patel@gymnation.in');
-    setPassword('Member@2026!');
-    setError(null);
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -129,13 +121,6 @@ export default function CustomerSignupPage() {
                 CREATE ACCOUNT
               </h2>
             </div>
-            <button
-              type="button"
-              onClick={handleDemoFill}
-              className="text-[10px] font-mono uppercase px-2 py-1 bg-white/5 border border-[#F2B91D]/40 text-[#F2B91D] hover:bg-[#F2B91D] hover:text-black transition-colors font-medium"
-            >
-              AUTO-FILL DEMO
-            </button>
           </div>
 
           {error && (

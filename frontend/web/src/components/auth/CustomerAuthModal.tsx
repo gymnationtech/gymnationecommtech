@@ -28,19 +28,6 @@ export const CustomerAuthModal: React.FC = () => {
 
   if (!isAuthModalOpen) return null;
 
-  const handleDemoFill = () => {
-    if (mode === 'register') {
-      setName('Harshil Patel');
-      setEmail('harshil.patel@gymnation.in');
-      setPhone('8511031349');
-      setPassword('Member@2026!');
-    } else {
-      setEmail('harshil.patel@gymnation.in');
-      setPassword('Member@2026!');
-    }
-    setError(null);
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -85,15 +72,15 @@ export const CustomerAuthModal: React.FC = () => {
         <div className="p-6 pb-4 border-b border-white/10 flex items-start justify-between">
           <div>
             <div className="inline-block bg-[#F2B91D]/15 text-[#F2B91D] border border-[#F2B91D]/30 px-2.5 py-0.5 text-[10px] font-mono uppercase tracking-widest font-semibold mb-1">
-              GYMNATION MEMBER PASS
+              GYMNATION USER ACCOUNT
             </div>
             <h2 className="font-heading text-2xl font-bold uppercase text-white tracking-wide">
-              {mode === 'register' ? 'CREATE YOUR ACCOUNT' : 'WELCOME BACK, ATHLETE'}
+              {mode === 'register' ? 'FIRST LOGIN OR REGISTER' : 'USER LOGIN'}
             </h2>
             <p className="text-xs text-zinc-300 font-sans mt-0.5">
               {mode === 'register'
-                ? 'Register first to activate membership plans or track supplement orders.'
-                : 'Sign in to access your membership credentials & saved stacks.'}
+                ? 'First login or register to proceed with checkout & track your orders.'
+                : 'First login or register to proceed with checkout & view your orders.'}
             </p>
           </div>
           <button
@@ -133,7 +120,7 @@ export const CustomerAuthModal: React.FC = () => {
                 : 'bg-[#0B0A0A] text-zinc-400 hover:text-white'
             }`}
           >
-            2. MEMBER LOG IN
+            2. USER LOGIN
           </button>
         </div>
 
@@ -215,15 +202,6 @@ export const CustomerAuthModal: React.FC = () => {
               : mode === 'register'
               ? 'CONFIRM & REGISTER ACCOUNT'
               : 'SIGN IN TO GYMNATION'}
-          </button>
-
-          {/* Quick Demo Fill Button */}
-          <button
-            type="button"
-            onClick={handleDemoFill}
-            className="w-full py-2 bg-white/5 hover:bg-white/10 border border-white/15 text-zinc-300 font-mono text-[11px] font-bold uppercase tracking-wider transition-colors"
-          >
-            ⚡ QUICK AUTO-FILL DEMO ACCOUNT
           </button>
         </form>
 

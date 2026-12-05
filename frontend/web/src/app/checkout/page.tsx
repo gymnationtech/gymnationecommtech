@@ -58,7 +58,7 @@ interface ServerPricing {
 
 export default function CheckoutPage() {
   const { items, subtotalPaise, clearCart } = useCart();
-  const { customer } = useCustomerAuth();
+  const { customer, isAuthenticated, openAuthModal } = useCustomerAuth();
 
   // Shipping & Contact Fields
   const [name, setName] = useState('');
@@ -345,7 +345,32 @@ export default function CheckoutPage() {
       />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 -mt-4 relative z-10">
-        {confirmedOrder ? (
+        {!isAuthenticated && !confirmedOrder ? (
+          <div className="max-w-lg mx-auto bg-[#161313] border border-[#F2B91D]/40 p-8 sm:p-10 text-center space-y-5 shadow-2xl">
+            <h2 className="font-heading text-2xl sm:text-3xl font-extrabold uppercase text-white tracking-wider">
+              FIRST LOGIN OR REGISTER
+            </h2>
+            <p className="text-xs font-mono text-zinc-400">
+              Please login or register your account first to proceed to checkout and track your order.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => openAuthModal('login')}
+                className="flex-1 py-3 bg-[#F2B91D] hover:bg-yellow-400 text-black font-heading font-bold text-xs uppercase tracking-wider transition-colors"
+              >
+                USER LOGIN &rarr;
+              </button>
+              <button
+                type="button"
+                onClick={() => openAuthModal('register')}
+                className="flex-1 py-3 bg-[#7A1F25] hover:bg-[#92262D] text-white font-heading font-bold text-xs uppercase tracking-wider transition-colors"
+              >
+                REGISTER ACCOUNT &rarr;
+              </button>
+            </div>
+          </div>
+        ) : confirmedOrder ? (
           <div className="max-w-xl mx-auto bg-[#161313] border border-emerald-700/60 p-8 sm:p-10 text-center space-y-5 shadow-2xl">
             <div className="w-16 h-16 bg-emerald-950 border border-emerald-600 text-emerald-400 mx-auto flex items-center justify-center">
               <CheckIcon className="w-8 h-8" />

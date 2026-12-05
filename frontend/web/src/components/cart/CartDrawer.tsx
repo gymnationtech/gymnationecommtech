@@ -3,10 +3,12 @@
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import { useCart } from '../../context/CartContext';
+import { useCustomerAuth } from '../../context/CustomerAuthContext';
 import { CloseIcon, CartIcon } from '../common/Icons';
 
 export const CartDrawer: React.FC = () => {
   const router = useRouter();
+  const { isAuthenticated, openAuthModal } = useCustomerAuth();
   const {
     items,
     removeItem,
@@ -120,17 +122,19 @@ export const CartDrawer: React.FC = () => {
                 <span>₹{(subtotalPaise / 100).toLocaleString('en-IN')}</span>
               </div>
               <div className="flex justify-between text-zinc-400 uppercase">
-                <span>ESTIMATED SHIPPING:</span>
-                <span className="text-gn-gold">
-                  {subtotalPaise >= 99900 ? 'FREE DELIVERY' : '₹99 (FREE ABOVE ₹999)'}
-                </span>
+                <span>SHIPPING:</span>
+                <span className="text-gn-gold">CALCULATED AT CHECKOUT</span>
               </div>
             </div>
 
             <button
               onClick={() => {
                 setIsDrawerOpen(false);
-                router.push('/checkout');
+                if (isAuthenticated) {
+                  router.push('/checkout');
+                } else {
+                  openAuthModal('login', () => router.push('/checkout'));
+                }
               }}
               className="w-full py-4 bg-gn-gold hover:bg-yellow-400 text-gn-black font-heading font-extrabold text-base uppercase tracking-wider transition-colors shadow-lg"
             >

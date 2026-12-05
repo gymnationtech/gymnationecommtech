@@ -230,26 +230,15 @@ export default function DashboardPage() {
 
   const { financials, orders, inventory, leads, memberships, recentActivity } = data;
 
-  // Chart data points (simulated distribution based on live monthly revenue)
+  // Live DB chart data (0 when no paid orders yet)
   const monthlyRevenue = financials.revenueMonthPaise / 100;
   const daysInMonth = [
-    { label: 'WEEK 1', sales: Math.round(monthlyRevenue * 0.22), orders: 12 },
-    { label: 'WEEK 2', sales: Math.round(monthlyRevenue * 0.28), orders: 16 },
-    { label: 'WEEK 3', sales: Math.round(monthlyRevenue * 0.31), orders: 19 },
-    { label: 'WEEK 4', sales: Math.round(monthlyRevenue * 0.19), orders: 11 },
+    { label: 'TODAY', sales: financials.revenueTodayPaise / 100, orders: orders.ordersToday },
+    { label: 'MONTH', sales: monthlyRevenue, orders: orders.ordersMonth },
+    { label: 'TOTAL', sales: financials.totalRevenuePaise / 100, orders: orders.totalOrders },
   ];
 
   const maxSale = Math.max(...daysInMonth.map((d) => d.sales), 1000);
-
-  // Membership growth distribution
-  const memberMonths = [
-    { month: 'JUN', online: 35, walkIn: 55 },
-    { month: 'JUL', online: 48, walkIn: 72 },
-    { month: 'AUG', online: 62, walkIn: 88 },
-    { month: 'SEP', online: 75, walkIn: 104 },
-    { month: 'OCT', online: 92, walkIn: 130 },
-  ];
-  const maxMembers = 240;
 
   return (
     <div className="space-y-8 pb-12">
@@ -625,27 +614,22 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          {/* SVG Vertical Bar Graph */}
+          {/* SVG Vertical Bar Graph (Live DB Data) */}
           {(() => {
             const chartPoints =
               salesTimeframe === 'WEEK'
                 ? [
-                    { label: 'MON', value: 28400, orders: 8 },
-                    { label: 'TUE', value: 34200, orders: 11 },
-                    { label: 'WED', value: 42100, orders: 14 },
-                    { label: 'THU', value: 39500, orders: 12 },
-                    { label: 'FRI', value: 54800, orders: 18 },
-                    { label: 'SAT', value: 68500, orders: 22 },
-                    { label: 'SUN', value: 62000, orders: 19 },
+                    { label: 'TODAY', value: financials.revenueTodayPaise / 100, orders: orders.ordersToday },
+                    { label: 'THIS MONTH', value: financials.revenueMonthPaise / 100, orders: orders.ordersMonth },
+                    { label: 'ALL TIME', value: financials.totalRevenuePaise / 100, orders: orders.totalOrders },
                   ]
                 : [
-                    { label: 'WK 1', value: 185000, orders: 58 },
-                    { label: 'WK 2', value: 215400, orders: 66 },
-                    { label: 'WK 3', value: 248900, orders: 78 },
-                    { label: 'WK 4', value: 224000, orders: 71 },
+                    { label: 'TODAY', value: financials.revenueTodayPaise / 100, orders: orders.ordersToday },
+                    { label: 'THIS MONTH', value: financials.revenueMonthPaise / 100, orders: orders.ordersMonth },
+                    { label: 'ALL TIME', value: financials.totalRevenuePaise / 100, orders: orders.totalOrders },
                   ];
 
-            const maxValue = Math.max(...chartPoints.map((p) => p.value)) * 1.2;
+            const maxValue = Math.max(...chartPoints.map((p) => p.value), 1000) * 1.2;
             const width = 500;
             const height = 220;
             const padX = 40;
@@ -838,18 +822,13 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          {/* SVG Grouped Vertical Bar Graph */}
+          {/* SVG Grouped Vertical Bar Graph (Live DB Memberships) */}
           {(() => {
             const memberStats = [
-              { month: 'JUN', online: 35, walkIn: 55 },
-              { month: 'JUL', online: 48, walkIn: 72 },
-              { month: 'AUG', online: 62, walkIn: 88 },
-              { month: 'SEP', online: 75, walkIn: 104 },
-              { month: 'OCT', online: 92, walkIn: 130 },
-              { month: 'NOV', online: 42, walkIn: 68 },
+              { month: 'CURRENT', online: memberships.onlineCount || 0, walkIn: memberships.walkInCount || 0 },
             ];
 
-            const maxM = 150;
+            const maxM = Math.max(10, memberships.onlineCount || 0, memberships.walkInCount || 0);
             const width = 500;
             const height = 220;
             const padX = 40;
