@@ -997,7 +997,7 @@ export default function ProductDetailPage() {
                         <div className="flex justify-between items-center mb-1 gap-2">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="font-heading uppercase tracking-wider text-sm font-bold text-white">
-                              {rev.reviewerName}
+                              {rev.customer?.name || 'Customer'}
                             </span>
                             {rev.isVerified && (
                               <span className="text-[10px] font-mono uppercase bg-emerald-950/60 border border-emerald-700 text-emerald-400 px-1.5 py-0.5">
@@ -1022,9 +1022,6 @@ export default function ProductDetailPage() {
                               }`}
                             />
                           ))}
-                          {rev.title && (
-                            <span className="text-xs font-bold text-white ml-2">{rev.title}</span>
-                          )}
                         </div>
                         <p className="text-xs text-white/70 font-sans leading-relaxed">{rev.comment}</p>
                       </div>

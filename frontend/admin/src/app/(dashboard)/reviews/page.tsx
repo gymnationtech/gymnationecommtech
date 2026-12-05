@@ -7,9 +7,7 @@ import { StarIcon, TrashIcon } from '../../../components/common/Icons';
 interface AdminReviewItem {
   id: string;
   productId: string;
-  reviewerName: string;
   rating: number;
-  title?: string | null;
   comment: string;
   isVerified: boolean;
   createdAt: string;
@@ -311,7 +309,7 @@ export default function AdminReviewsPage() {
                     {/* Customer */}
                     <td className="px-2.5 py-3">
                       <div className="font-bold text-gn-ivory uppercase truncate text-xs">
-                        {rev.customer?.name || rev.reviewerName}
+                        {rev.customer?.name || 'Customer'}
                       </div>
                       {rev.customer?.email && (
                         <div className="text-[10px] font-mono text-zinc-400 truncate mt-0.5">
@@ -331,11 +329,6 @@ export default function AdminReviewsPage() {
 
                     {/* Comment */}
                     <td className="px-2.5 py-3">
-                      {rev.title && (
-                        <div className="font-bold text-gn-gold text-xs mb-0.5 truncate" title={rev.title}>
-                          {rev.title}
-                        </div>
-                      )}
                       <p className="text-zinc-300 text-xs leading-relaxed line-clamp-3" title={rev.comment}>
                         {rev.comment}
                       </p>

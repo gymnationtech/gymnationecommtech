@@ -176,6 +176,9 @@ export const getPublicProductBySlug = async (req: Request, res: Response, next: 
       }),
       prisma.productReview.findMany({
         where: { productId: product.id },
+        include: {
+          customer: { select: { id: true, name: true } },
+        },
         orderBy: { createdAt: 'desc' },
         take: 25,
       }),

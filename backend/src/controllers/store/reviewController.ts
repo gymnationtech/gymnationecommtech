@@ -27,6 +27,9 @@ export const getProductReviews = async (
     const [reviews, agg] = await Promise.all([
       prisma.productReview.findMany({
         where: { productId: product.id },
+        include: {
+          customer: { select: { id: true, name: true } },
+        },
         orderBy: { createdAt: 'desc' },
         take: 50,
       }),
@@ -78,8 +81,6 @@ export const createProductReview = async (
       throw new AppError('Review comment must be between 3 and 1000 characters', 400);
     }
 
-    const cleanName = req.customer.name;
-
     const product = await prisma.product.findFirst({
       where: {
         deletedAt: null,
@@ -112,11 +113,12 @@ export const createProductReview = async (
       data: {
         productId: product.id,
         customerId: req.customer.id,
-        reviewerName: cleanName,
-        title: null,
         comment: cleanComment,
         rating: parsedRating,
         isVerified,
+      },
+      include: {
+        customer: { select: { id: true, name: true } },
       },
     });
 
@@ -159,9 +161,8 @@ export const listAdminReviews = async (
     if (ratingParam >= 1 && ratingParam <= 5) where.rating = ratingParam;
     if (search) {
       where.OR = [
-        { reviewerName: { contains: search, mode: 'insensitive' } },
-        { title: { contains: search, mode: 'insensitive' } },
         { comment: { contains: search, mode: 'insensitive' } },
+        { customer: { name: { contains: search, mode: 'insensitive' } } },
         { product: { name: { contains: search, mode: 'insensitive' } } },
       ];
     }
