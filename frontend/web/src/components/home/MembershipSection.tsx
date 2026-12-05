@@ -59,12 +59,39 @@ interface MembershipSectionProps {
 
 export const MembershipSection: React.FC<MembershipSectionProps> = ({ showHeader = true }) => {
   const { customer, isAuthenticated, openAuthModal } = useCustomerAuth();
+  const [plans, setPlans] = useState<Plan[]>([]);
   const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [processing, setProcessing] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchPlans = async () => {
+      try {
+        const res = await apiClient.get('/home');
+        const apiPlans = res.data?.data?.plans;
+        if (Array.isArray(apiPlans) && apiPlans.length > 0) {
+          setPlans(
+            apiPlans.map((p: any) => ({
+              id: p.id,
+              name: p.name,
+              priceRs: Math.round((p.pricePaise || p.price || 0) / 100),
+              durationLabel: p.durationLabel || `${p.durationDays || 30} days`,
+              isPopular: Boolean(p.isPopular),
+              features: Array.isArray(p.features) ? p.features : [],
+            }))
+          );
+        } else {
+          setPlans([]);
+        }
+      } catch {
+        setPlans([]);
+      }
+    };
+    fetchPlans();
+  }, []);
 
   // Auto-fill customer details when available
   useEffect(() => {
@@ -160,6 +187,17 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ showHeader
     }
   };
 
+  if (plans.length === 0) {
+    if (showHeader) return null;
+    return (
+      <section className="px-6 lg:px-16 py-16 bg-gn-black border-b border-gn-border text-center">
+        <p className="text-xs font-mono uppercase tracking-widest text-zinc-400">
+          NO MEMBERSHIP PLANS PUBLISHED YET.
+        </p>
+      </section>
+    );
+  }
+
   return (
     <section id="membership" className={`px-6 lg:px-16 bg-gn-black border-b border-gn-border ${showHeader ? 'py-20' : 'pt-4 pb-20'}`}>
       <div className="max-w-7xl mx-auto space-y-12">
@@ -182,7 +220,7 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ showHeader
 
         {/* Pricing Cards Grid with Staggered Scroll Reveal */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {PLANS.map((plan, idx) => (
+          {plans.map((plan, idx) => (
             <ScrollReveal effect="fade-up" delay={idx * 120} key={plan.name}>
               <div
                 className={`p-6 bg-gn-surface border flex flex-col justify-between relative transition-all duration-300 h-full ${

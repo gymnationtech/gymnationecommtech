@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ChevronDownIcon } from '../common/Icons';
 import { ScrollReveal } from '../common/ScrollReveal';
+import { apiClient } from '../../lib/api';
 
 const FAQS = [
   {
@@ -36,7 +37,30 @@ interface FaqSectionProps {
 }
 
 export const FaqSection: React.FC<FaqSectionProps> = ({ showHeader = true }) => {
+  const [faqs, setFaqs] = useState<Array<{ q: string; a: string }>>([]);
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+
+  useEffect(() => {
+    const fetchFaqs = async () => {
+      try {
+        const res = await apiClient.get('/home');
+        const list = res.data?.data?.faqItems;
+        setFaqs(
+          Array.isArray(list)
+            ? list.map((f: any) => ({
+                q: f.question || f.q || '',
+                a: f.answer || f.a || '',
+              }))
+            : []
+        );
+      } catch {
+        setFaqs([]);
+      }
+    };
+    fetchFaqs();
+  }, []);
+
+  if (faqs.length === 0) return null;
 
   const toggle = (idx: number) => {
     setOpenIndex(openIndex === idx ? null : idx);
@@ -66,7 +90,7 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ showHeader = true }) => 
 
         {/* Accordion Container with Scroll Reveal */}
         <div className="divide-y divide-gn-border border-y border-gn-border">
-          {FAQS.map((item, idx) => {
+          {faqs.map((item, idx) => {
             const isOpen = openIndex === idx;
 
             return (

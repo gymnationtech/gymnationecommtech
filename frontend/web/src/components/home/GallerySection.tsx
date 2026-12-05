@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { CloseIcon } from '../common/Icons';
 import { ScrollReveal } from '../common/ScrollReveal';
+import { apiClient } from '../../lib/api';
 
 interface GalleryItem {
   id: string;
@@ -53,12 +54,39 @@ const GALLERY_ITEMS: GalleryItem[] = [
 const CATEGORIES = ['ALL', 'EQUIPMENT', 'WORKOUTS', 'MEMBERS', 'EVENTS'] as const;
 
 export const GallerySection: React.FC = () => {
+  const [items, setItems] = useState<GalleryItem[]>([]);
   const [activeTab, setActiveTab] = useState<(typeof CATEGORIES)[number]>('ALL');
   const [lightboxItem, setLightboxItem] = useState<GalleryItem | null>(null);
 
+  useEffect(() => {
+    const fetchGallery = async () => {
+      try {
+        const res = await apiClient.get('/home');
+        const apiGallery = res.data?.data?.galleryItems;
+        if (Array.isArray(apiGallery) && apiGallery.length > 0) {
+          setItems(
+            apiGallery.map((g: any) => ({
+              id: g.id,
+              category: (g.category || 'EQUIPMENT').toUpperCase(),
+              title: g.title || 'GymNation Facility',
+              image: g.imageUrl || g.url || '',
+            }))
+          );
+        } else {
+          setItems([]);
+        }
+      } catch {
+        setItems([]);
+      }
+    };
+    fetchGallery();
+  }, []);
+
+  if (items.length === 0) return null;
+
   const filtered = activeTab === 'ALL'
-    ? GALLERY_ITEMS
-    : GALLERY_ITEMS.filter((item) => item.category === activeTab);
+    ? items
+    : items.filter((item) => item.category === activeTab);
 
   return (
     <section id="gallery" className="py-20 px-6 lg:px-16 bg-gn-surface border-b border-gn-border overflow-hidden">

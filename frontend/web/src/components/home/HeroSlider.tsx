@@ -94,40 +94,37 @@ const DEFAULT_SLIDES: SlideItem[] = [
 ];
 
 export const HeroSlider: React.FC = () => {
-  const [slides, setSlides] = useState<SlideItem[]>(DEFAULT_SLIDES);
+  const [slides, setSlides] = useState<SlideItem[]>([]);
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [isPaused, setIsPaused] = useState<boolean>(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
-    // Attempt to load from live API
     const fetchLiveSlides = async () => {
       try {
         const res = await apiClient.get('/home');
         if (res.data?.data?.heroSlides && res.data.data.heroSlides.length > 0) {
           const apiSlides: SlideItem[] = res.data.data.heroSlides.map((s: any, idx: number) => ({
             id: s.id || `slide-${idx}`,
-            eyebrow: s.eyebrow || DEFAULT_SLIDES[idx % DEFAULT_SLIDES.length].eyebrow,
-            heading: s.heading || DEFAULT_SLIDES[idx % DEFAULT_SLIDES.length].heading,
-            cursiveWord: s.cursiveWord || DEFAULT_SLIDES[idx % DEFAULT_SLIDES.length].cursiveWord,
-            subText: s.subText || DEFAULT_SLIDES[idx % DEFAULT_SLIDES.length].subText,
-            ctaPrimaryLabel: s.ctaPrimaryLabel || DEFAULT_SLIDES[idx % DEFAULT_SLIDES.length].ctaPrimaryLabel,
-            ctaPrimaryHref: s.ctaPrimaryHref || DEFAULT_SLIDES[idx % DEFAULT_SLIDES.length].ctaPrimaryHref,
-            ctaSecondaryLabel: s.ctaSecondaryLabel || DEFAULT_SLIDES[idx % DEFAULT_SLIDES.length].ctaSecondaryLabel,
-            ctaSecondaryHref: s.ctaSecondaryHref || DEFAULT_SLIDES[idx % DEFAULT_SLIDES.length].ctaSecondaryHref,
-            bgImage: s.bgMedia?.url || DEFAULT_SLIDES[idx % DEFAULT_SLIDES.length].bgImage,
-            rightImage: s.rightImage?.url || DEFAULT_SLIDES[idx % DEFAULT_SLIDES.length].rightImage,
-            isPackshotWhiteBg: s.rightImage?.url?.includes('protein') || s.rightImage?.url?.includes('creatine'),
-            offerBadgeText: s.offerBadgeText || DEFAULT_SLIDES[idx % DEFAULT_SLIDES.length].offerBadgeText,
-            offerBadgeSubtext: s.offerBadgeSubtext || DEFAULT_SLIDES[idx % DEFAULT_SLIDES.length].offerBadgeSubtext,
-            couponCode: 'GYMNATION30',
+            eyebrow: s.eyebrow || 'GYMNATION • THE FITNESS HUB',
+            heading: s.heading || 'GYMNATION',
+            cursiveWord: s.cursiveWord || '',
+            subText: s.subText || '',
+            ctaPrimaryLabel: s.ctaPrimaryLabel || 'EXPLORE PRODUCTS',
+            ctaPrimaryHref: s.ctaPrimaryHref || '/products',
+            ctaSecondaryLabel: s.ctaSecondaryLabel || 'MEMBERSHIPS',
+            ctaSecondaryHref: s.ctaSecondaryHref || '/membership',
+            bgImage: s.bgMedia?.url || '/gym_floor_bg.jpg',
+            rightImage: s.rightImage?.url || '',
+            isPackshotWhiteBg: Boolean(s.rightImage?.url),
+            offerBadgeText: s.offerBadgeText || '',
+            offerBadgeSubtext: s.offerBadgeSubtext || '',
+            couponCode: '',
           }));
-          if (apiSlides.length > 0) {
-            setSlides(apiSlides);
-          }
+          setSlides(apiSlides);
         }
       } catch {
-        // fallback
+        setSlides([]);
       }
     };
     fetchLiveSlides();
@@ -153,7 +150,36 @@ export const HeroSlider: React.FC = () => {
     setCurrentIndex((prev) => (prev + 1) % slides.length);
   };
 
-  const current = slides[currentIndex] || DEFAULT_SLIDES[0];
+  if (slides.length === 0) {
+    return (
+      <section className="relative w-full min-h-[380px] flex items-center justify-center overflow-hidden bg-gn-black border-b border-gn-border px-6 py-16 text-center">
+        <div className="max-w-3xl mx-auto space-y-5">
+          <div className="text-xs font-mono uppercase tracking-[0.25em] text-gn-gold">
+            GYMNATION • THE FITNESS HUB • BHATAR, SURAT
+          </div>
+          <h1 className="font-heading text-4xl sm:text-6xl font-extrabold uppercase tracking-wide text-white">
+            DISCIPLINE BUILDS FREEDOM
+          </h1>
+          <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
+            <Link
+              href="/products"
+              className="px-6 py-3 bg-[#F2B91D] hover:bg-white text-black font-heading font-bold text-xs uppercase tracking-widest transition-colors"
+            >
+              SHOP SUPPLEMENTS &rarr;
+            </Link>
+            <Link
+              href="/membership"
+              className="px-6 py-3 border border-white/25 hover:border-[#F2B91D] text-white font-heading font-bold text-xs uppercase tracking-widest transition-colors"
+            >
+              MEMBERSHIP PLANS
+            </Link>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const current = slides[currentIndex] || slides[0];
 
   return (
     <section

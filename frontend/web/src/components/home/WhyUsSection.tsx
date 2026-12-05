@@ -1,8 +1,9 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ScrollReveal } from '../common/ScrollReveal';
+import { apiClient } from '../../lib/api';
 
 const ROWS = [
   {
@@ -37,6 +38,31 @@ interface WhyUsSectionProps {
 }
 
 export const WhyUsSection: React.FC<WhyUsSectionProps> = ({ showHeader = true }) => {
+  const [rows, setRows] = useState<any[]>([]);
+
+  useEffect(() => {
+    const fetchWhyUs = async () => {
+      try {
+        const res = await apiClient.get('/home');
+        const list = res.data?.data?.whyUsItems;
+        setRows(
+          Array.isArray(list)
+            ? list.map((r: any, i: number) => ({
+                num: String(i + 1).padStart(2, '0'),
+                title: r.title,
+                desc: r.description || r.desc || '',
+              }))
+            : []
+        );
+      } catch {
+        setRows([]);
+      }
+    };
+    fetchWhyUs();
+  }, []);
+
+  if (rows.length === 0) return null;
+
   return (
     <section id="why-us" className={`px-6 lg:px-16 bg-gn-black border-b border-gn-border overflow-hidden ${showHeader ? 'py-20' : 'pt-4 pb-20'}`}>
       <div className="max-w-7xl mx-auto space-y-12">
@@ -68,7 +94,7 @@ export const WhyUsSection: React.FC<WhyUsSectionProps> = ({ showHeader = true })
 
         {/* Numbered Editorial Rows with Scroll Animation */}
         <div className="divide-y divide-gn-border border-y border-gn-border">
-          {ROWS.map((row, idx) => (
+          {rows.map((row, idx) => (
             <ScrollReveal effect="fade-up" delay={idx * 100} key={row.num}>
               <div className="py-6 sm:py-8 grid grid-cols-1 md:grid-cols-12 gap-4 items-center group hover:bg-gn-surface/50 px-4 transition-colors">
                 <div className="md:col-span-2 font-heading text-4xl sm:text-5xl font-bold text-gn-maroon group-hover:text-gn-gold transition-colors">

@@ -1,8 +1,9 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { StarIcon } from '../common/Icons';
 import { ScrollReveal } from '../common/ScrollReveal';
+import { apiClient } from '../../lib/api';
 
 const TESTIMONIALS = [
   {
@@ -30,6 +31,23 @@ interface TestimonialSectionProps {
 }
 
 export const TestimonialSection: React.FC<TestimonialSectionProps> = ({ showHeader = true }) => {
+  const [testimonials, setTestimonials] = useState<any[]>([]);
+
+  useEffect(() => {
+    const fetchTestimonials = async () => {
+      try {
+        const res = await apiClient.get('/home');
+        const list = res.data?.data?.testimonials;
+        setTestimonials(Array.isArray(list) ? list : []);
+      } catch {
+        setTestimonials([]);
+      }
+    };
+    fetchTestimonials();
+  }, []);
+
+  if (testimonials.length === 0) return null;
+
   return (
     <section id="testimonials" className={`px-6 lg:px-16 bg-gn-surface border-b border-gn-border overflow-hidden ${showHeader ? 'py-20' : 'pt-4 pb-20'}`}>
       <div className="max-w-7xl mx-auto space-y-12">
@@ -49,7 +67,7 @@ export const TestimonialSection: React.FC<TestimonialSectionProps> = ({ showHead
 
         {/* Testimonials Grid with Staggered Scroll Reveal */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {TESTIMONIALS.map((t, idx) => (
+          {testimonials.map((t, idx) => (
             <ScrollReveal effect="fade-up" delay={idx * 150} key={idx}>
               <div
                 className="p-8 bg-gn-black border border-gn-border flex flex-col justify-between space-y-6 group hover:border-gn-maroon transition-colors h-full"

@@ -14,6 +14,7 @@ export const getHomeAggregated = async (req: Request, res: Response, next: NextF
       faqItems,
       galleryItems,
       pageSections,
+      whyUsItems,
     ] = await Promise.all([
       // 1. Hero slides
       prisma.heroSlide.findMany({
@@ -70,6 +71,11 @@ export const getHomeAggregated = async (req: Request, res: Response, next: NextF
         where: { pageSlug: 'home', isActive: true },
         orderBy: { sortOrder: 'asc' },
       }),
+      // 10. Why Us items
+      prisma.whyUsItem.findMany({
+        where: { isActive: true },
+        orderBy: { sortOrder: 'asc' },
+      }),
     ]);
 
     // Cache-Control headers for high-performance home landing
@@ -85,6 +91,7 @@ export const getHomeAggregated = async (req: Request, res: Response, next: NextF
       faqItems,
       galleryItems,
       pageSections,
+      whyUsItems,
     }, 'Home aggregated data retrieved');
   } catch (error) {
     next(error);
