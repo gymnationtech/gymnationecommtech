@@ -19,6 +19,11 @@ interface AdminReviewItem {
     slug: string;
     images?: any[];
   };
+  customer?: {
+    id: string;
+    name: string;
+    email: string;
+  } | null;
 }
 
 interface ProductOption {
@@ -306,15 +311,20 @@ export default function AdminReviewsPage() {
                     {/* Customer */}
                     <td className="px-2.5 py-3">
                       <div className="font-bold text-gn-ivory uppercase truncate text-xs">
-                        {rev.reviewerName}
+                        {rev.customer?.name || rev.reviewerName}
                       </div>
+                      {rev.customer?.email && (
+                        <div className="text-[10px] font-mono text-zinc-400 truncate mt-0.5">
+                          {rev.customer.email}
+                        </div>
+                      )}
                       {rev.isVerified ? (
                         <span className="inline-block mt-1 px-1.5 py-0.5 text-[9px] font-mono uppercase bg-emerald-950/60 border border-emerald-700 text-emerald-400">
                           ✓ VERIFIED BUYER
                         </span>
                       ) : (
                         <span className="inline-block mt-1 text-[9px] font-mono uppercase text-zinc-500">
-                          CUSTOMER
+                          REGISTERED USER
                         </span>
                       )}
                     </td>

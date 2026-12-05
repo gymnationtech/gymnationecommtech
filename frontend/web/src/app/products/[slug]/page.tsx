@@ -256,18 +256,10 @@ export default function ProductDetailPage() {
 
   // Live DB Reviews state
   const [reviewsList, setReviewsList] = useState<any[]>([]);
-  const [reviewName, setReviewName] = useState<string>('');
   const [reviewRating, setReviewRating] = useState<number>(5);
-  const [reviewTitle, setReviewTitle] = useState<string>('');
   const [reviewComment, setReviewComment] = useState<string>('');
   const [submittingReview, setSubmittingReview] = useState<boolean>(false);
   const [reviewFeedback, setReviewFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
-
-  useEffect(() => {
-    if (customer?.name && !reviewName) {
-      setReviewName(customer.name);
-    }
-  }, [customer, reviewName]);
 
   useEffect(() => {
     let active = true;
@@ -884,117 +876,114 @@ export default function ProductDetailPage() {
                   </div>
                 </div>
 
-                {/* Write a Review Form (Saves directly to Supabase ProductReview table) */}
-                <form
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    setReviewFeedback(null);
-                    try {
-                      setSubmittingReview(true);
-                      const res = await apiClient.post(`/products/${slug}/reviews`, {
-                        reviewerName: reviewName.trim(),
-                        rating: reviewRating,
-                        title: reviewTitle.trim() || undefined,
-                        comment: reviewComment.trim(),
-                      });
-                      if (res.data?.success && res.data.data) {
-                        const { review, avgRating, reviewsCount } = res.data.data;
-                        setReviewsList((prev) => [review, ...prev]);
-                        setProduct((prev) => ({
-                          ...prev,
-                          rating: avgRating,
-                          reviewsCount,
-                        }));
-                        setReviewTitle('');
-                        setReviewComment('');
-                        setReviewRating(5);
-                        setReviewFeedback({ type: 'success', message: 'Thank you! Your review has been published.' });
+                {/* Write a Review Form (Single comment box using logged-in customer DB name) */}
+                {customer ? (
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      setReviewFeedback(null);
+                      try {
+                        setSubmittingReview(true);
+                        const res = await apiClient.post(`/products/${slug}/reviews`, {
+                          rating: reviewRating,
+                          comment: reviewComment.trim(),
+                        });
+                        if (res.data?.success && res.data.data) {
+                          const { review, avgRating, reviewsCount } = res.data.data;
+                          setReviewsList((prev) => [review, ...prev]);
+                          setProduct((prev) => ({
+                            ...prev,
+                            rating: avgRating,
+                            reviewsCount,
+                          }));
+                          setReviewComment('');
+                          setReviewRating(5);
+                          setReviewFeedback({ type: 'success', message: 'Thank you! Your review has been published.' });
+                        }
+                      } catch (err: any) {
+                        setReviewFeedback({
+                          type: 'error',
+                          message: err.response?.data?.message || 'Failed to submit review.',
+                        });
+                      } finally {
+                        setSubmittingReview(false);
                       }
-                    } catch (err: any) {
-                      setReviewFeedback({
-                        type: 'error',
-                        message: err.response?.data?.message || 'Failed to submit review. Please check all fields.',
-                      });
-                    } finally {
-                      setSubmittingReview(false);
-                    }
-                  }}
-                  className="p-5 bg-[#0B0A0A] border border-white/15 space-y-4"
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <h4 className="font-heading text-lg uppercase text-[#F2B91D] font-bold tracking-wider">
-                      Write a Review
-                    </h4>
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[11px] font-mono text-white/50 uppercase mr-1">Your Rating:</span>
-                      {[1, 2, 3, 4, 5].map((star) => (
-                        <button
-                          key={star}
-                          type="button"
-                          onClick={() => setReviewRating(star)}
-                          className="p-0.5 hover:scale-110 transition-transform"
-                          aria-label={`Rate ${star} stars`}
-                        >
-                          <StarIcon
-                            className={`w-5 h-5 ${
-                              star <= reviewRating ? 'text-emerald-500 fill-emerald-500' : 'text-white/25'
-                            }`}
-                          />
-                        </button>
-                      ))}
-                      <span className="text-xs font-mono font-bold text-emerald-400 ml-1">{reviewRating}/5</span>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <input
-                      type="text"
-                      required
-                      minLength={2}
-                      value={reviewName}
-                      onChange={(e) => setReviewName(e.target.value)}
-                      placeholder="YOUR NAME *"
-                      className="w-full bg-[#141212] border border-white/15 px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-[#F2B91D]"
-                    />
-                    <input
-                      type="text"
-                      value={reviewTitle}
-                      onChange={(e) => setReviewTitle(e.target.value)}
-                      placeholder="HEADLINE (OPTIONAL, E.G. GREAT MIXABILITY)"
-                      className="w-full bg-[#141212] border border-white/15 px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-[#F2B91D]"
-                    />
-                  </div>
-
-                  <textarea
-                    required
-                    minLength={3}
-                    rows={3}
-                    value={reviewComment}
-                    onChange={(e) => setReviewComment(e.target.value)}
-                    placeholder="SHARE YOUR EXPERIENCE WITH THIS SUPPLEMENT..."
-                    className="w-full bg-[#141212] border border-white/15 px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-[#F2B91D]"
-                  />
-
-                  {reviewFeedback && (
-                    <div
-                      className={`p-2.5 text-xs font-mono border ${
-                        reviewFeedback.type === 'success'
-                          ? 'bg-emerald-950/50 border-emerald-700 text-emerald-300'
-                          : 'bg-red-950/50 border-red-700 text-red-300'
-                      }`}
-                    >
-                      {reviewFeedback.message}
-                    </div>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={submittingReview}
-                    className="px-5 py-2.5 bg-[#7A1F25] hover:bg-[#92262D] text-white font-heading font-bold text-xs uppercase tracking-wider transition-colors disabled:opacity-50"
+                    }}
+                    className="p-5 bg-[#0B0A0A] border border-white/15 space-y-4"
                   >
-                    {submittingReview ? 'SUBMITTING...' : 'SUBMIT REVIEW →'}
-                  </button>
-                </form>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <h4 className="font-heading text-lg uppercase text-[#F2B91D] font-bold tracking-wider">
+                          Write a Review
+                        </h4>
+                        <p className="text-[11px] font-mono text-white/50">
+                          Posting as <strong className="text-white">{customer.name}</strong>
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[11px] font-mono text-white/50 uppercase mr-1">Your Rating:</span>
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <button
+                            key={star}
+                            type="button"
+                            onClick={() => setReviewRating(star)}
+                            className="p-0.5 hover:scale-110 transition-transform"
+                            aria-label={`Rate ${star} stars`}
+                          >
+                            <StarIcon
+                              className={`w-5 h-5 ${
+                                star <= reviewRating ? 'text-emerald-500 fill-emerald-500' : 'text-white/25'
+                              }`}
+                            />
+                          </button>
+                        ))}
+                        <span className="text-xs font-mono font-bold text-emerald-400 ml-1">{reviewRating}/5</span>
+                      </div>
+                    </div>
+
+                    <textarea
+                      required
+                      minLength={3}
+                      rows={3}
+                      value={reviewComment}
+                      onChange={(e) => setReviewComment(e.target.value)}
+                      placeholder="WRITE YOUR REVIEW..."
+                      className="w-full bg-[#141212] border border-white/15 px-3 py-2.5 text-xs font-mono text-white focus:outline-none focus:border-[#F2B91D]"
+                    />
+
+                    {reviewFeedback && (
+                      <div
+                        className={`p-2.5 text-xs font-mono border ${
+                          reviewFeedback.type === 'success'
+                            ? 'bg-emerald-950/50 border-emerald-700 text-emerald-300'
+                            : 'bg-red-950/50 border-red-700 text-red-300'
+                        }`}
+                      >
+                        {reviewFeedback.message}
+                      </div>
+                    )}
+
+                    <button
+                      type="submit"
+                      disabled={submittingReview}
+                      className="px-5 py-2.5 bg-[#7A1F25] hover:bg-[#92262D] text-white font-heading font-bold text-xs uppercase tracking-wider transition-colors disabled:opacity-50"
+                    >
+                      {submittingReview ? 'SUBMITTING...' : 'SUBMIT REVIEW →'}
+                    </button>
+                  </form>
+                ) : (
+                  <div className="p-5 bg-[#0B0A0A] border border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="text-xs font-mono text-white/70">
+                      LOGIN WITH YOUR ACCOUNT TO POST A REVIEW ON THIS PRODUCT.
+                    </div>
+                    <Link
+                      href="/login"
+                      className="px-5 py-2.5 bg-[#F2B91D] text-black font-heading font-bold text-xs uppercase tracking-wider hover:bg-white transition-colors shrink-0 text-center"
+                    >
+                      LOGIN TO REVIEW →
+                    </Link>
+                  </div>
+                )}
 
                 {/* Live Reviews List */}
                 <div className="space-y-4">

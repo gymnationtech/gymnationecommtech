@@ -62,7 +62,11 @@ export const createProductReview = async (
 ) => {
   try {
     const slugOrId = req.params.slug as string;
-    const { reviewerName, rating, title, comment } = req.body || {};
+    const { rating, comment } = req.body || {};
+
+    if (!req.customer?.id) {
+      throw new AppError('Please login to submit a review', 401);
+    }
 
     const parsedRating = Number(rating);
     if (!Number.isInteger(parsedRating) || parsedRating < 1 || parsedRating > 5) {
@@ -74,12 +78,7 @@ export const createProductReview = async (
       throw new AppError('Review comment must be between 3 and 1000 characters', 400);
     }
 
-    const cleanName = String(req.customer?.name || reviewerName || '').trim();
-    if (cleanName.length < 2 || cleanName.length > 80) {
-      throw new AppError('Reviewer name is required (min 2 characters)', 400);
-    }
-
-    const cleanTitle = title ? String(title).trim().slice(0, 120) : null;
+    const cleanName = req.customer.name;
 
     const product = await prisma.product.findFirst({
       where: {
@@ -112,11 +111,11 @@ export const createProductReview = async (
     const review = await prisma.productReview.create({
       data: {
         productId: product.id,
-        customerId: req.customer?.id || null,
+        customerId: req.customer.id,
         reviewerName: cleanName,
-        rating: parsedRating,
-        title: cleanTitle,
+        title: null,
         comment: cleanComment,
+        rating: parsedRating,
         isVerified,
       },
     });
@@ -173,6 +172,9 @@ export const listAdminReviews = async (
         include: {
           product: {
             select: { id: true, name: true, slug: true, images: true },
+          },
+          customer: {
+            select: { id: true, name: true, email: true },
           },
         },
         orderBy: { createdAt: 'desc' },

@@ -29,7 +29,7 @@ import {
   updateSingleVariantStock,
 } from '../controllers/store/inventoryController.js';
 
-import { requireAdminAuth, requireRole, optionalCustomerAuth } from '../middlewares/authMiddleware.js';
+import { requireAdminAuth, requireRole, requireCustomerAuth } from '../middlewares/authMiddleware.js';
 import { validateBody } from '../middlewares/validate.js';
 import {
   categorySchema,
@@ -46,7 +46,7 @@ storeRouter.get('/categories', getPublicCategories);
 storeRouter.get('/products', getPublicProducts);
 storeRouter.get('/products/:slug', getPublicProductBySlug);
 storeRouter.get('/products/:slug/reviews', getProductReviews);
-storeRouter.post('/products/:slug/reviews', optionalCustomerAuth, createProductReview);
+storeRouter.post('/products/:slug/reviews', requireCustomerAuth, createProductReview);
 
 // ================= ADMIN STORE ROUTES (SUPER_ADMIN, MANAGER) =================
 const adminGuard = [requireAdminAuth, requireRole(AdminRole.SUPER_ADMIN, AdminRole.MANAGER)];
