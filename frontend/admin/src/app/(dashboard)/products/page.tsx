@@ -171,8 +171,8 @@ export default function ProductsPage() {
   const [newProductDesc, setNewProductDesc] = useState('');
   const [newProductImages, setNewProductImages] = useState<Array<{ url: string; publicId: string }>>([]);
   const [newWeightVariants, setNewWeightVariants] = useState<
-    Array<{ id?: string; flavour: string; size: string; weightGrams: string; price: string; mrp: string; stock: string }>
-  >([{ flavour: 'Chocolate', size: '1 kg', weightGrams: '1000', price: '', mrp: '', stock: '50' }]);
+    Array<{ id?: string; flavour: string; weightGrams: string; price: string; mrp: string; stock: string }>
+  >([{ flavour: 'Chocolate', weightGrams: '1000', price: '', mrp: '', stock: '50' }]);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -185,7 +185,7 @@ export default function ProductsPage() {
     setNewProductBadge('');
     setNewProductDesc('');
     setNewProductImages([]);
-    setNewWeightVariants([{ flavour: 'Chocolate', size: '1 kg', weightGrams: '1000', price: '', mrp: '', stock: '50' }]);
+    setNewWeightVariants([{ flavour: 'Chocolate', weightGrams: '1000', price: '', mrp: '', stock: '50' }]);
     setIsAddModalOpen(true);
   };
 
@@ -212,7 +212,6 @@ export default function ProductsPage() {
         ? p.variants.map((v) => ({
             id: v.id,
             flavour: v.flavour || 'Standard',
-            size: v.size || v.label || '1 kg',
             weightGrams: String(v.weightGrams || p.weightGrams || 1000),
             price: String(Math.round((v.price || p.price || 0) / 100)),
             mrp: String(Math.round((v.mrp || p.mrp || v.price || 0) / 100)),
@@ -221,7 +220,6 @@ export default function ProductsPage() {
         : [
             {
               flavour: 'Standard',
-              size: '1 kg',
               weightGrams: String(p.weightGrams || 1000),
               price: String(Math.round((p.price || 0) / 100)),
               mrp: String(Math.round((p.mrp || p.price || 0) / 100)),
@@ -367,7 +365,7 @@ export default function ProductsPage() {
   const handleAddProductSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const validVariants = newWeightVariants.filter(
-      (v) => v.size.trim() && Number(v.price) > 0 && Number(v.mrp) > 0 && Number(v.weightGrams) > 0
+      (v) => Number(v.price) > 0 && Number(v.mrp) > 0 && Number(v.weightGrams) > 0
     );
     if (!newProductName.trim() || validVariants.length === 0) {
       setFeedback({
@@ -417,19 +415,19 @@ export default function ProductsPage() {
         isActive: true,
         variants: validVariants.map((v, idx) => {
           const cleanFlavour = v.flavour.trim() || 'Standard';
-          const cleanSize = v.size.trim();
+          const wtGrams = parseInt(v.weightGrams, 10) || 1000;
+          const autoSize = wtGrams >= 1000 ? `${Number((wtGrams / 1000).toFixed(2))} kg` : `${wtGrams} gm`;
           const flSlug = cleanFlavour.replace(/[^a-zA-Z0-9]/g, '').slice(0, 4).toUpperCase();
-          const szSlug = cleanSize.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
           return {
             ...(v.id ? { id: v.id } : {}),
-            label: `${cleanFlavour} / ${cleanSize}`,
+            label: `${cleanFlavour} / ${autoSize}`,
             flavour: cleanFlavour,
-            size: cleanSize,
-            sku: `${skuVal}-${flSlug || 'STD'}-${szSlug || idx + 1}-${idx + 1}`,
+            size: autoSize,
+            sku: `${skuVal}-${flSlug || 'STD'}-${wtGrams}G-${idx + 1}`,
             price: Math.round(parseFloat(v.price) * 100),
             mrp: Math.round(parseFloat(v.mrp) * 100),
             stock: parseInt(v.stock, 10) || 0,
-            weightGrams: parseInt(v.weightGrams, 10) || 1000,
+            weightGrams: wtGrams,
             isActive: true,
           };
         }),
@@ -460,7 +458,7 @@ export default function ProductsPage() {
       setNewProductBadge('');
       setNewProductDesc('');
       setNewProductImages([]);
-      setNewWeightVariants([{ flavour: 'Chocolate', size: '1 kg', weightGrams: '1000', price: '', mrp: '', stock: '50' }]);
+      setNewWeightVariants([{ flavour: 'Chocolate', weightGrams: '1000', price: '', mrp: '', stock: '50' }]);
       setIsAddModalOpen(false);
 
       // Prominent success message
@@ -841,7 +839,7 @@ export default function ProductsPage() {
                     onClick={() =>
                       setNewWeightVariants((prev) => [
                         ...prev,
-                        { flavour: 'Chocolate', size: '2 kg', weightGrams: '2000', price: '', mrp: '', stock: '50' },
+                        { flavour: 'Chocolate', weightGrams: '2000', price: '', mrp: '', stock: '50' },
                       ])
                     }
                     className="px-2.5 py-1 bg-gn-surface border border-gn-gold text-gn-gold text-[10px] font-mono uppercase hover:bg-gn-gold hover:text-black transition-colors"
@@ -852,8 +850,8 @@ export default function ProductsPage() {
 
                 <div className="space-y-2">
                   {newWeightVariants.map((wv, idx) => (
-                    <div key={idx} className="grid grid-cols-2 sm:grid-cols-12 gap-2 items-end bg-gn-black border border-gn-border/70 p-2.5">
-                      <div className="col-span-1 sm:col-span-3">
+                    <div key={idx} className="grid grid-cols-2 sm:grid-cols-12 gap-2.5 items-end bg-gn-black border border-gn-border/70 p-2.5">
+                      <div className="col-span-2 sm:col-span-4">
                         <label className="block text-[10px] text-zinc-400 uppercase mb-1">FLAVOUR *</label>
                         <input
                           type="text"
@@ -865,21 +863,6 @@ export default function ProductsPage() {
                             setNewWeightVariants(next);
                           }}
                           placeholder="e.g. Chocolate / Mango"
-                          className="w-full bg-gn-surface border border-gn-border px-2.5 py-1.5 text-xs text-gn-ivory focus:outline-none focus:border-gn-gold"
-                        />
-                      </div>
-                      <div className="col-span-1 sm:col-span-2">
-                        <label className="block text-[10px] text-zinc-400 uppercase mb-1">SIZE / KG *</label>
-                        <input
-                          type="text"
-                          required
-                          value={wv.size}
-                          onChange={(e) => {
-                            const next = [...newWeightVariants];
-                            next[idx] = { ...next[idx], size: e.target.value };
-                            setNewWeightVariants(next);
-                          }}
-                          placeholder="1 kg / 500g"
                           className="w-full bg-gn-surface border border-gn-border px-2.5 py-1.5 text-xs text-gn-ivory focus:outline-none focus:border-gn-gold"
                         />
                       </div>
@@ -896,7 +879,7 @@ export default function ProductsPage() {
                             setNewWeightVariants(next);
                           }}
                           placeholder="1000"
-                          className="w-full bg-gn-surface border border-gn-border px-2 py-1.5 text-xs text-gn-ivory focus:outline-none focus:border-gn-gold"
+                          className="w-full bg-gn-surface border border-gn-border px-2.5 py-1.5 text-xs text-gn-ivory focus:outline-none focus:border-gn-gold"
                         />
                       </div>
                       <div className="col-span-1 sm:col-span-2">
@@ -912,7 +895,7 @@ export default function ProductsPage() {
                             setNewWeightVariants(next);
                           }}
                           placeholder="2499"
-                          className="w-full bg-gn-surface border border-gn-border px-2 py-1.5 text-xs text-gn-gold font-bold focus:outline-none focus:border-gn-gold"
+                          className="w-full bg-gn-surface border border-gn-border px-2.5 py-1.5 text-xs text-gn-gold font-bold focus:outline-none focus:border-gn-gold"
                         />
                       </div>
                       <div className="col-span-1 sm:col-span-2">
@@ -928,10 +911,10 @@ export default function ProductsPage() {
                             setNewWeightVariants(next);
                           }}
                           placeholder="3299"
-                          className="w-full bg-gn-surface border border-gn-border px-2 py-1.5 text-xs text-gn-ivory focus:outline-none focus:border-gn-gold"
+                          className="w-full bg-gn-surface border border-gn-border px-2.5 py-1.5 text-xs text-gn-ivory focus:outline-none focus:border-gn-gold"
                         />
                       </div>
-                      <div className="col-span-1 sm:col-span-1">
+                      <div className="col-span-1 sm:col-span-2">
                         <label className="block text-[10px] text-zinc-400 uppercase mb-1">STOCK</label>
                         <input
                           type="number"
@@ -943,7 +926,7 @@ export default function ProductsPage() {
                             setNewWeightVariants(next);
                           }}
                           placeholder="50"
-                          className="w-full bg-gn-surface border border-gn-border px-1.5 py-1.5 text-xs text-gn-ivory focus:outline-none focus:border-gn-gold"
+                          className="w-full bg-gn-surface border border-gn-border px-2.5 py-1.5 text-xs text-gn-ivory focus:outline-none focus:border-gn-gold"
                         />
                       </div>
                       {newWeightVariants.length > 1 && (
