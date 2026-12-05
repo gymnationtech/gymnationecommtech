@@ -185,7 +185,7 @@ export const HeroSlider: React.FC = () => {
     <section
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className="relative w-full lg:min-h-[calc(100vh-130px)] lg:max-h-[760px] flex flex-col justify-between overflow-hidden bg-gn-black border-b border-gn-border px-4 sm:px-8 lg:px-16 py-6 sm:py-8 group"
+      className="relative w-full lg:min-h-[calc(100vh-140px)] lg:max-h-[620px] flex flex-col justify-between overflow-hidden bg-gn-black border-b border-gn-border px-4 sm:px-8 lg:px-16 py-4 sm:py-6 group"
     >
       {/* Background Banner Image - Vibrantly visible (60-70% opacity) */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -216,10 +216,10 @@ export const HeroSlider: React.FC = () => {
           </div>
 
           <div className="space-y-0.5">
-            <h1 className="font-heading text-4xl sm:text-6xl lg:text-7xl font-bold uppercase tracking-wide text-white leading-none drop-shadow-[0_4px_16px_rgba(0,0,0,0.9)]">
+            <h1 className="font-heading text-3xl sm:text-5xl lg:text-6xl font-bold uppercase tracking-wide text-white leading-[1.05] drop-shadow-[0_4px_16px_rgba(0,0,0,0.9)]">
               {current.heading}
             </h1>
-            <div className="font-accent text-5xl sm:text-7xl lg:text-8xl text-gn-gold -mt-2 sm:-mt-3 lowercase select-none drop-shadow-[0_4px_20px_rgba(242,185,29,0.35)]">
+            <div className="font-accent text-4xl sm:text-5xl lg:text-6xl text-gn-gold -mt-1 lowercase select-none drop-shadow-[0_4px_20px_rgba(242,185,29,0.35)]">
               {current.cursiveWord}
             </div>
           </div>
@@ -245,25 +245,20 @@ export const HeroSlider: React.FC = () => {
           </div>
         </div>
 
-        {/* Right Column: Hero Visual / Product Packshot + Floating Offer Badge (5 cols) */}
+        {/* Right Column: Fixed 1:1 Square Box with Thick Yellow Border (5 cols) */}
         <div className="lg:col-span-5 relative flex items-center justify-center lg:justify-end">
           <div
-            className={`relative w-full max-w-md aspect-[4/3] rounded-none overflow-hidden border border-gn-border shadow-2xl transition-all duration-500 ${
-              current.isPackshotWhiteBg ? 'bg-white p-6 flex items-center justify-center' : 'bg-gn-surface'
-            }`}
+            className="relative w-[240px] sm:w-[290px] lg:w-[340px] aspect-square rounded-none overflow-hidden border-4 border-[#F2B91D] bg-white p-4 flex items-center justify-center shadow-2xl transition-all duration-500"
           >
             {/* Visual Image */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              key={current.id + '-right'}
-              src={current.rightImage}
-              alt={current.heading}
-              className={`w-full h-full transition-transform duration-700 select-none ${
-                current.isPackshotWhiteBg ? 'object-contain' : 'object-cover'
-              }`}
-            />
-            {!current.isPackshotWhiteBg && (
-              <div className="absolute inset-0 bg-gradient-to-t from-gn-black via-transparent to-transparent opacity-80" />
+            {current.rightImage && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={current.id + '-right'}
+                src={current.rightImage}
+                alt={current.heading}
+                className="w-full h-full object-contain transition-transform duration-700 select-none"
+              />
             )}
 
             {/* Overlaid Floating Offer Badge */}
