@@ -18,6 +18,7 @@ import {
   MailIcon,
   TrainerIcon,
   ShieldIcon,
+  StarIcon,
 } from '../common/Icons';
 
 interface NavItem {
@@ -47,6 +48,7 @@ const NAV_SECTIONS: NavSection[] = [
       { label: 'Stock', href: '/inventory', icon: StockIcon, allowedRoles: ['SUPER_ADMIN', 'MANAGER'] },
       { label: 'Offers & Coupons', href: '/coupons', icon: TagIcon, allowedRoles: ['SUPER_ADMIN', 'MANAGER'] },
       { label: 'Orders', href: '/orders', icon: OrderIcon },
+      { label: 'Reviews', href: '/reviews', icon: StarIcon, allowedRoles: ['SUPER_ADMIN', 'MANAGER'] },
     ],
   },
   {

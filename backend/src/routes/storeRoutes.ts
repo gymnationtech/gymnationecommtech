@@ -20,6 +20,8 @@ import {
 import {
   getProductReviews,
   createProductReview,
+  listAdminReviews,
+  deleteAdminReview,
 } from '../controllers/store/reviewController.js';
 import {
   getLowStockAlerts,
@@ -63,6 +65,10 @@ storeRouter.get('/admin/products/:id', ...adminGuard, getAdminProductById);
 storeRouter.post('/admin/products', ...adminGuard, validateBody(productSchema), createProduct);
 storeRouter.put('/admin/products/:id', ...adminGuard, validateBody(productSchema), updateProduct);
 storeRouter.delete('/admin/products/:id', ...adminGuard, deleteProduct);
+
+// Product Reviews
+storeRouter.get('/admin/reviews', ...adminGuard, listAdminReviews);
+storeRouter.delete('/admin/reviews/:id', ...adminGuard, deleteAdminReview);
 
 // Inventory
 storeRouter.get('/admin/inventory/low-stock', ...adminGuard, getLowStockAlerts);

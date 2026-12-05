@@ -144,3 +144,89 @@ export const createProductReview = async (
     next(error);
   }
 };
+
+export const listAdminReviews = async (
+  req: AuthenticatedCustomerRequest,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const productId = (req.query.productId as string) || '';
+    const ratingParam = req.query.rating ? Number(req.query.rating) : 0;
+    const search = ((req.query.search as string) || '').trim();
+
+    const where: any = {};
+    if (productId) where.productId = productId;
+    if (ratingParam >= 1 && ratingParam <= 5) where.rating = ratingParam;
+    if (search) {
+      where.OR = [
+        { reviewerName: { contains: search, mode: 'insensitive' } },
+        { title: { contains: search, mode: 'insensitive' } },
+        { comment: { contains: search, mode: 'insensitive' } },
+        { product: { name: { contains: search, mode: 'insensitive' } } },
+      ];
+    }
+
+    const [reviews, products, agg, fiveStarCount, verifiedCount] = await Promise.all([
+      prisma.productReview.findMany({
+        where,
+        include: {
+          product: {
+            select: { id: true, name: true, slug: true, images: true },
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 200,
+      }),
+      prisma.product.findMany({
+        where: { deletedAt: null },
+        select: { id: true, name: true },
+        orderBy: { name: 'asc' },
+      }),
+      prisma.productReview.aggregate({
+        _avg: { rating: true },
+        _count: { id: true },
+      }),
+      prisma.productReview.count({ where: { rating: 5 } }),
+      prisma.productReview.count({ where: { isVerified: true } }),
+    ]);
+
+    return sendSuccess(
+      res,
+      {
+        reviews,
+        products,
+        stats: {
+          totalReviews: agg._count.id || 0,
+          avgRating: agg._avg.rating ? Number(agg._avg.rating.toFixed(1)) : 0,
+          fiveStarCount,
+          verifiedCount,
+        },
+      },
+      'Admin reviews retrieved'
+    );
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const deleteAdminReview = async (
+  req: AuthenticatedCustomerRequest,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const id = req.params.id as string;
+    const existing = await prisma.productReview.findUnique({ where: { id } });
+    if (!existing) {
+      throw new AppError('Review not found', 404);
+    }
+
+    await prisma.productReview.delete({ where: { id } });
+    clearApiCache();
+
+    return sendSuccess(res, { id }, 'Review deleted');
+  } catch (error) {
+    next(error);
+  }
+};
