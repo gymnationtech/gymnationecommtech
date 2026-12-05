@@ -24,11 +24,27 @@ interface HeroSlide {
   sortOrder: number;
 }
 
+const CTA_LINK_OPTIONS = [
+  { label: 'Supplements Store (/products)', value: '/products' },
+  { label: 'Membership Plans (/membership)', value: '/membership' },
+  { label: 'About Us (/about)', value: '/about' },
+  { label: 'Why GymNation (/why-us)', value: '/why-us' },
+  { label: 'Facility Gallery (/gallery)', value: '/gallery' },
+  { label: 'Testimonials (/testimonials)', value: '/testimonials' },
+  { label: 'FAQ (/faq)', value: '/faq' },
+  { label: 'Contact Desk (/contact)', value: '/contact' },
+  { label: 'User Login (/login)', value: '/login' },
+  { label: 'Create Account (/signup)', value: '/signup' },
+  { label: 'Home Page (/)', value: '/' },
+];
+
 export default function HeroSlidesPage() {
   const [slides, setSlides] = useState<HeroSlide[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingSlide, setEditingSlide] = useState<HeroSlide | null>(null);
   const [isCreating, setIsCreating] = useState(false);
+  const [uploadingRight, setUploadingRight] = useState(false);
+  const [uploadingBg, setUploadingBg] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<HeroSlide | null>(null);
 
@@ -42,16 +58,64 @@ export default function HeroSlidesPage() {
       ctaPrimaryHref: '/products',
       ctaSecondaryLabel: 'JOIN MEMBERSHIP',
       ctaSecondaryHref: '/membership',
-      rightImageUrl: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?q=80&w=1000',
-      bgType: 'VIDEO',
-      bgMediaUrl: '/video.mp4',
+      rightImageUrl: '',
+      bgType: 'IMAGE',
+      bgMediaUrl: '',
       overlayOpacity: 0.55,
-      offerBadgeText: 'FLAT 30% OFF',
-      offerBadgeSubtext: 'ON ALL SUPPLEMENTS',
+      offerBadgeText: '',
+      offerBadgeSubtext: '',
       isActive: true,
       sortOrder: 1,
     },
   });
+
+  const handleCloudinaryUpload = async (
+    file: File,
+    targetField: 'rightImageUrl' | 'bgMediaUrl',
+    isVideo = false
+  ) => {
+    const setBusy = targetField === 'rightImageUrl' ? setUploadingRight : setUploadingBg;
+    try {
+      setBusy(true);
+      const signRes = await apiClient.get('/admin/media/sign?folder=gymnation/hero');
+      const { signature, timestamp, apiKey, cloudName, folder } = signRes.data.data;
+
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('api_key', apiKey);
+      formData.append('timestamp', String(timestamp));
+      formData.append('signature', signature);
+      formData.append('folder', folder);
+
+      const resourceType = isVideo ? 'video' : 'image';
+      const uploadRes = await fetch(
+        `https://api.cloudinary.com/v1_1/${cloudName}/${resourceType}/upload`,
+        { method: 'POST', body: formData }
+      );
+      const uploadJson = await uploadRes.json();
+      if (!uploadRes.ok || !uploadJson.secure_url) {
+        throw new Error(uploadJson.error?.message || 'Cloudinary upload failed');
+      }
+
+      await apiClient
+        .post('/admin/media/record', {
+          url: uploadJson.secure_url,
+          publicId: uploadJson.public_id,
+          format: uploadJson.format,
+          width: uploadJson.width,
+          height: uploadJson.height,
+          bytes: uploadJson.bytes,
+          folder,
+        })
+        .catch(() => {});
+
+      setValue(targetField, uploadJson.secure_url);
+    } catch (err: any) {
+      setFeedback({ type: 'error', message: err.message || 'Upload failed' });
+    } finally {
+      setBusy(false);
+    }
+  };
 
   // Watch values for LIVE PREVIEW
   const liveEyebrow = watch('eyebrow');
@@ -111,19 +175,19 @@ export default function HeroSlidesPage() {
     setIsCreating(true);
     reset({
       eyebrow: "SURAT'S FITNESS HUB",
-      heading: 'FORGE YOUR',
-      cursiveWord: 'Legacy',
-      subText: 'Train with international-standard barbells, racks and certified coaches.',
-      ctaPrimaryLabel: 'EXPLORE PLANS',
-      ctaPrimaryHref: '/membership',
-      ctaSecondaryLabel: 'VISIT GYM',
-      ctaSecondaryHref: '/contact',
-      rightImageUrl: 'https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?q=80&w=1000',
+      heading: 'DISCIPLINE BUILDS',
+      cursiveWord: 'Freedom',
+      subText: 'Stronger people. A stronger tomorrow.',
+      ctaPrimaryLabel: 'SHOP NOW',
+      ctaPrimaryHref: '/products',
+      ctaSecondaryLabel: 'MEMBERSHIP PLANS',
+      ctaSecondaryHref: '/membership',
+      rightImageUrl: '',
       bgType: 'IMAGE',
-      bgMediaUrl: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1600',
+      bgMediaUrl: '',
       overlayOpacity: 0.55,
-      offerBadgeText: 'NEW MEMBER PASS',
-      offerBadgeSubtext: 'EXPERIENCE THE FLOOR',
+      offerBadgeText: '',
+      offerBadgeSubtext: '',
       isActive: true,
       sortOrder: slides.length + 1,
     });
@@ -234,24 +298,26 @@ export default function HeroSlidesPage() {
         </div>
       )}
 
-      {/* Editor & Live Preview Panel */}
+      {/* Editor & Live Preview Popup Modal */}
       {(editingSlide || isCreating) && (
-        <div className="space-y-6 bg-gn-surface border border-gn-border p-6">
-          <div className="flex items-center justify-between border-b border-gn-border pb-3">
-            <span className="font-heading text-xl font-bold text-gn-ivory uppercase">
-              {editingSlide ? `EDIT SLIDE: ${editingSlide.heading}` : 'CREATE NEW HERO SLIDE'}
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                setEditingSlide(null);
-                setIsCreating(false);
-              }}
-              className="px-4 py-2 border border-gn-border hover:border-gn-ivory text-xs font-mono uppercase tracking-wider text-gn-muted hover:text-gn-ivory transition-colors"
-            >
-              Cancel
-            </button>
-          </div>
+        <div className="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-gn-surface border border-gn-border max-w-4xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-6 shadow-2xl relative my-auto">
+            <div className="flex items-center justify-between border-b border-gn-border pb-3">
+              <span className="font-heading text-xl font-bold text-gn-ivory uppercase">
+                {editingSlide ? `EDIT BANNER: ${editingSlide.heading}` : 'ADD NEW HERO BANNER'}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingSlide(null);
+                  setIsCreating(false);
+                }}
+                className="text-zinc-400 hover:text-white text-lg font-mono p-1"
+                aria-label="Close"
+              >
+                ✕
+              </button>
+            </div>
 
           {/* LIVE PREVIEW COMPONENT */}
           <div>
@@ -398,24 +464,47 @@ export default function HeroSlidesPage() {
 
               <div>
                 <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1">
-                  PRIMARY CTA LINK HREF
+                  PRIMARY CTA LINK
                 </label>
-                <input
-                  type="text"
+                <select
                   {...register('ctaPrimaryHref')}
-                  className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-ivory focus:border-gn-maroon focus:outline-none"
-                />
+                  className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-ivory focus:border-gn-maroon focus:outline-none font-mono"
+                >
+                  {CTA_LINK_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>
                 <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1">
-                  RIGHT ATHLETE IMAGE URL
+                  RIGHT BOX IMAGE (UPLOAD)
                 </label>
-                <input
-                  type="text"
-                  {...register('rightImageUrl')}
-                  className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-ivory focus:border-gn-maroon focus:outline-none"
-                />
+                <div className="flex items-center gap-2 bg-gn-black border border-gn-border px-2.5 py-1.5">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    disabled={uploadingRight}
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) handleCloudinaryUpload(f, 'rightImageUrl', false);
+                      e.target.value = '';
+                    }}
+                    className="text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2.5 file:border-0 file:text-[10px] file:font-mono file:bg-gn-maroon file:text-white file:cursor-pointer cursor-pointer w-full"
+                  />
+                  {uploadingRight && <span className="text-[10px] font-mono text-gn-gold animate-pulse shrink-0">⏳</span>}
+                  {!uploadingRight && liveRightImage && (
+                    <button
+                      type="button"
+                      onClick={() => setValue('rightImageUrl', '')}
+                      className="text-[10px] text-red-400 hover:text-red-300 font-mono shrink-0"
+                    >
+                      CLEAR
+                    </button>
+                  )}
+                </div>
               </div>
 
               <div>
@@ -431,13 +520,18 @@ export default function HeroSlidesPage() {
 
               <div>
                 <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1">
-                  SECONDARY CTA LINK HREF
+                  SECONDARY CTA LINK
                 </label>
-                <input
-                  type="text"
+                <select
                   {...register('ctaSecondaryHref')}
-                  className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-ivory focus:border-gn-maroon focus:outline-none"
-                />
+                  className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-ivory focus:border-gn-maroon focus:outline-none font-mono"
+                >
+                  {CTA_LINK_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>
@@ -448,20 +542,32 @@ export default function HeroSlidesPage() {
                   {...register('bgType')}
                   className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-ivory focus:border-gn-maroon focus:outline-none uppercase font-mono"
                 >
-                  <option value="VIDEO">VIDEO (MP4)</option>
                   <option value="IMAGE">IMAGE (HIGH RES)</option>
+                  <option value="VIDEO">VIDEO (MP4)</option>
                 </select>
               </div>
 
               <div className="md:col-span-2">
                 <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1">
-                  BACKGROUND MEDIA URL
+                  BACKGROUND BANNER {liveBgType === 'VIDEO' ? 'VIDEO' : 'IMAGE'} (UPLOAD)
                 </label>
-                <input
-                  type="text"
-                  {...register('bgMediaUrl')}
-                  className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-ivory focus:border-gn-maroon focus:outline-none"
-                />
+                <div className="flex items-center gap-2 bg-gn-black border border-gn-border px-2.5 py-1.5">
+                  <input
+                    type="file"
+                    accept={liveBgType === 'VIDEO' ? 'video/*' : 'image/*'}
+                    disabled={uploadingBg}
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) handleCloudinaryUpload(f, 'bgMediaUrl', liveBgType === 'VIDEO');
+                      e.target.value = '';
+                    }}
+                    className="text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2.5 file:border-0 file:text-[10px] file:font-mono file:bg-gn-maroon file:text-white file:cursor-pointer cursor-pointer w-full"
+                  />
+                  {uploadingBg && <span className="text-[10px] font-mono text-gn-gold animate-pulse shrink-0">⏳ Uploading...</span>}
+                  {!uploadingBg && liveBgMedia && (
+                    <span className="text-[10px] font-mono text-emerald-400 shrink-0">✓ Uploaded</span>
+                  )}
+                </div>
               </div>
 
               <div>
@@ -527,12 +633,14 @@ export default function HeroSlidesPage() {
               </button>
               <button
                 type="submit"
-                className="px-8 py-2.5 bg-gn-maroon hover:bg-gn-maroon-dark text-white font-heading font-bold text-sm tracking-wider uppercase border border-gn-maroon transition-colors"
+                disabled={uploadingRight || uploadingBg}
+                className="px-8 py-2.5 bg-gn-maroon hover:bg-gn-maroon-dark text-white font-heading font-bold text-sm tracking-wider uppercase border border-gn-maroon transition-colors disabled:opacity-50"
               >
-                SAVE HERO SLIDE
+                {uploadingRight || uploadingBg ? 'UPLOADING...' : 'SAVE HERO SLIDE'}
               </button>
             </div>
           </form>
+          </div>
         </div>
       )}
 
