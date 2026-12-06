@@ -403,14 +403,22 @@ export const getMyMembershipCard = async (
       return;
     }
 
-    const whereOr: any[] = [];
-    if (email) whereOr.push({ email });
-    if (phone) whereOr.push({ phone });
+    const whereClause = email
+      ? { email: { equals: email, mode: 'insensitive' as const } }
+      : phone
+        ? { phone }
+        : null;
+
+    if (!whereClause) {
+      res.status(404).json({
+        success: false,
+        message: 'No active membership pass found for this athlete profile.',
+      });
+      return;
+    }
 
     const purchase = await prisma.membershipPurchase.findFirst({
-      where: {
-        OR: whereOr,
-      },
+      where: whereClause,
       include: { plan: true },
       orderBy: { createdAt: 'desc' },
     });
