@@ -1,7 +1,19 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollReveal } from '../common/ScrollReveal';
+
+interface Trainer {
+  id: string;
+  name: string;
+  role: string;
+  experience?: string;
+  specialization?: string;
+  certifications?: string | null;
+  photoUrl?: string;
+  bio?: string | null;
+  instagram?: string | null;
+}
 
 interface AboutSectionProps {
   showMilestones?: boolean;
@@ -15,11 +27,19 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ showMilestones = fal
     { year: '2026', title: 'DIGITAL HUB', desc: 'Integrated e-commerce & high performance athlete suite.' },
   ];
 
-  const trainers = [
-    { name: 'Harshil Patil', role: 'Head Strength Coach & IFBB Pro', cert: 'CSCS & ACE' },
-    { name: 'Ananya Sharma', role: 'Functional & HIIT Specialist', cert: 'Kettlebell & Nutrition' },
-    { name: 'Farhan Shaikh', role: 'Bodybuilding & Nutrition Coach', cert: 'ISSA Certified' },
-  ];
+  const [trainers, setTrainers] = useState<Trainer[]>([]);
+
+  useEffect(() => {
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+    fetch(`${apiBase}/trainers`)
+      .then((res) => res.json())
+      .then((json) => {
+        if (json?.success && Array.isArray(json.data)) {
+          setTrainers(json.data);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   return (
     <section id="about" className="py-20 px-6 lg:px-16 bg-gn-surface border-b border-gn-border overflow-hidden">
@@ -110,13 +130,34 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ showMilestones = fal
             </div>
           </ScrollReveal>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {trainers.map((t, idx) => (
-              <ScrollReveal effect="zoom-in" delay={idx * 150} key={t.name}>
-                <div className="p-6 bg-gn-black border border-gn-border hover:border-gn-gold transition-colors space-y-1.5 h-full">
-                  <div className="font-heading text-xl sm:text-2xl font-bold uppercase tracking-wide text-white">{t.name}</div>
-                  <div className="text-xs font-mono font-medium text-gn-gold uppercase">{t.role}</div>
-                  <div className="text-xs font-mono font-medium text-zinc-300 uppercase pt-1">CREDENTIALS: {t.cert}</div>
+              <ScrollReveal effect="zoom-in" delay={idx * 150} key={t.id}>
+                <div className="bg-gn-black border border-gn-border hover:border-gn-gold transition-colors h-full flex flex-col overflow-hidden">
+                  {t.photoUrl && (
+                    <div className="aspect-[4/3] w-full overflow-hidden bg-zinc-900 border-b border-gn-border">
+                      <img
+                        src={t.photoUrl}
+                        alt={t.name}
+                        className="w-full h-full object-cover object-top"
+                      />
+                    </div>
+                  )}
+                  <div className="p-6 space-y-2 flex-1">
+                    <div className="font-heading text-xl sm:text-2xl font-bold uppercase tracking-wide text-white">{t.name}</div>
+                    <div className="text-xs font-mono font-medium text-gn-gold uppercase">{t.role}</div>
+                    {t.experience && (
+                      <div className="text-xs font-mono text-zinc-400 uppercase">EXP: {t.experience}</div>
+                    )}
+                    {(t.certifications || t.specialization) && (
+                      <div className="text-xs font-mono font-medium text-zinc-300 uppercase pt-1">
+                        {t.certifications ? `CREDENTIALS: ${t.certifications}` : t.specialization}
+                      </div>
+                    )}
+                    {t.bio && (
+                      <p className="text-xs text-zinc-400 leading-relaxed pt-1 line-clamp-3">{t.bio}</p>
+                    )}
+                  </div>
                 </div>
               </ScrollReveal>
             ))}

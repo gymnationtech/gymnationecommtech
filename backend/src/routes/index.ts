@@ -8,6 +8,8 @@ import storeRoutes from './storeRoutes.js';
 import checkoutRoutes from './checkoutRoutes.js';
 import orderRoutes from './orderRoutes.js';
 import crmRoutes from './crmRoutes.js';
+import trainerRoutes from './trainerRoutes.js';
+import personalTrainingRoutes from './personalTrainingRoutes.js';
 
 const router = Router();
 
@@ -44,5 +46,11 @@ router.use('/', orderRoutes);
 
 // CRM (Leads, Newsletter, Memberships, Walk-in, Dashboard Analytics, Audit Logs)
 router.use('/', crmRoutes);
+
+// Trainers
+router.use('/', trainerRoutes);
+
+// Personal Training Packages
+router.use('/', personalTrainingRoutes);
 
 export default router;

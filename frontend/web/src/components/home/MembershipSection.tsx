@@ -16,6 +16,7 @@ interface Plan {
   id: string;
   name: string;
   priceRs: number;
+  savePercent?: number;
   durationLabel: string;
   isPopular?: boolean;
   features: string[];
@@ -78,6 +79,11 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ showHeader
               id: p.id,
               name: p.name,
               priceRs: Math.round((p.pricePaise || p.price || 0) / 100),
+              savePercent: (() => {
+                const pr = Math.round((p.pricePaise || p.price || 0) / 100);
+                const mrp = Math.round((p.mrpPaise || p.mrp || 0) / 100);
+                return mrp > pr ? Math.round(((mrp - pr) / mrp) * 100) : 0;
+              })(),
               durationLabel: p.durationLabel || `${p.durationDays || 30} days`,
               isPopular: Boolean(p.isPopular),
               features: Array.isArray(p.features) ? p.features : [],
@@ -240,13 +246,26 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ showHeader
                     <div className="font-heading font-bold text-2xl uppercase tracking-wider text-gn-ivory">
                       {plan.name}
                     </div>
-                    <div className="flex items-baseline gap-1 mt-2">
+                    <div className="flex items-baseline gap-2 mt-3 flex-wrap">
                       <span className="font-heading font-bold text-4xl sm:text-5xl text-gn-gold tracking-normal">
                         ₹{plan.priceRs.toLocaleString('en-IN')}
                       </span>
-                      <span className="text-[11px] font-mono text-zinc-400 lowercase">
-                        /{plan.durationLabel}
+                      <span className="text-xs font-mono text-zinc-400 lowercase whitespace-nowrap">
+                        / {plan.durationLabel}
                       </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 mt-2">
+                      <span className="text-xs font-mono text-zinc-400">
+                        {(() => {
+                          const m = parseInt(plan.durationLabel.match(/\d+/)?.[0] || '1', 10) || 1;
+                          return `₹${Math.round(plan.priceRs / m).toLocaleString('en-IN')} / month`;
+                        })()}
+                      </span>
+                      {plan.savePercent && plan.savePercent > 0 ? (
+                        <span className="px-2.5 py-0.5 bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-[11px] font-mono font-bold uppercase tracking-wider whitespace-nowrap">
+                          SAVE {plan.savePercent}%
+                        </span>
+                      ) : null}
                     </div>
                   </div>
 

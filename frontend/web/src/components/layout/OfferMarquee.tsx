@@ -37,16 +37,21 @@ export const OfferMarquee: React.FC = () => {
 
   if (offers.length === 0) return null;
 
+  const repeatedOffers = Array.from(
+    { length: Math.max(2, Math.ceil(10 / offers.length)) },
+    () => offers
+  ).flat();
+
   return (
-    <div className="w-full bg-[#7A1F25] overflow-hidden border-b border-[#F2B91D]/30 py-2.5 sm:py-3 text-white select-none shadow-inner">
+    <div className="w-full bg-[#F2B91D] overflow-hidden border-b border-black/20 py-2.5 sm:py-3 text-black select-none shadow-inner">
       <div className="animate-marquee flex items-center gap-10 whitespace-nowrap">
-        {offers.concat(offers).map((offer, idx) => (
+        {repeatedOffers.map((offer, idx) => (
           <div key={idx} className="flex items-center gap-10">
-            <span className="font-heading text-xs sm:text-sm md:text-base font-bold uppercase tracking-wider flex items-center gap-2.5 text-[#F4EFE8]">
-              <span className="w-2 h-2 bg-[#F2B91D] rounded-none inline-block shadow-sm" />
+            <span className="font-heading text-xs sm:text-sm md:text-base font-bold uppercase tracking-wider flex items-center gap-2.5 text-black">
+              <span className="w-2 h-2 bg-black rounded-none inline-block shadow-sm" />
               <span>{offer}</span>
             </span>
-            <span className="text-[#F2B91D] font-bold text-sm">&bull;</span>
+            <span className="text-black font-bold text-sm">&bull;</span>
           </div>
         ))}
       </div>

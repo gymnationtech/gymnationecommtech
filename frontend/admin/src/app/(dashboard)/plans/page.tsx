@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { apiClient } from '../../../lib/api';
+import { PersonalTrainingManager } from '../../../components/plans/PersonalTrainingManager';
 
 interface MembershipPlan {
   id: string;
@@ -82,7 +83,10 @@ export default function PlansPage() {
   const [featureInput, setFeatureInput] = useState('');
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
-  const { register, handleSubmit, reset } = useForm<any>();
+  const { register, handleSubmit, reset, watch } = useForm<any>();
+  const watchedPrice = Number(watch('price') || 0);
+  const watchedMonths = Number(watch('durationMonths') || 1);
+  const autoPricePerMonth = watchedMonths > 0 && watchedPrice > 0 ? Math.round(watchedPrice / watchedMonths) : 0;
 
   const fetchPlans = async () => {
     try {
@@ -150,14 +154,19 @@ export default function PlansPage() {
 
   const onSubmit = async (data: any) => {
     try {
+      const months = Math.max(1, Number(data.durationMonths) || 1);
+      const sellingPrice = Number(data.price) || 0;
+      const savePct = Math.min(90, Math.max(0, Number(data.savePercent) || 0));
+      const computedMrp = savePct > 0 ? Math.round(sellingPrice / (1 - savePct / 100)) : sellingPrice;
+
       const newPlan: MembershipPlan = {
         id: editingPlan ? editingPlan.id : `p-${Date.now()}`,
         name: data.name,
-        slug: data.slug || data.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-        price: Math.round(Number(data.price) * 100),
-        mrp: Math.round(Number(data.mrp) * 100),
-        durationDays: Number(data.durationDays),
-        durationLabel: data.durationLabel,
+        slug: data.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+        price: Math.round(sellingPrice * 100),
+        mrp: Math.round(computedMrp * 100),
+        durationDays: months * 30,
+        durationLabel: months === 1 ? 'for 1 month' : `for ${months} months`,
         features: featuresList,
         isPopular: Boolean(data.isPopular),
         isActive: Boolean(data.isActive),
@@ -267,8 +276,8 @@ export default function PlansPage() {
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
+              <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+                <div className="md:col-span-2">
                   <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1 font-bold">
                     PLAN NAME *
                   </label>
@@ -283,19 +292,21 @@ export default function PlansPage() {
 
                 <div>
                   <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1 font-bold">
-                    SLUG
+                    TOTAL DURATION (MONTHS) *
                   </label>
                   <input
-                    type="text"
-                    {...register('slug')}
-                    placeholder="quarterly-pro"
-                    className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-ivory font-mono focus:border-gn-maroon focus:outline-none"
+                    type="number"
+                    required
+                    min="1"
+                    {...register('durationMonths')}
+                    placeholder="3"
+                    className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-ivory focus:border-gn-maroon focus:outline-none font-mono"
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs uppercase font-mono tracking-wider text-gn-gold mb-1 font-bold">
-                    SELLING PRICE (₹) *
+                    PRICE (₹) *
                   </label>
                   <input
                     type="number"
@@ -309,40 +320,28 @@ export default function PlansPage() {
 
                 <div>
                   <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1">
-                    MRP DISPLAY PRICE (₹)
+                    PRICE / MONTH (₹)
                   </label>
                   <input
                     type="number"
-                    step="1"
-                    {...register('mrp')}
-                    placeholder="8499"
-                    className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-muted line-through focus:border-gn-maroon focus:outline-none font-mono"
+                    readOnly
+                    value={autoPricePerMonth || ''}
+                    placeholder="Auto"
+                    className="w-full bg-gn-black/60 border border-gn-border px-3 py-2 text-sm text-emerald-400 font-bold focus:outline-none font-mono cursor-not-allowed"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1 font-bold">
-                    DURATION IN DAYS *
+                  <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1">
+                    SAVE (%)
                   </label>
                   <input
                     type="number"
-                    required
-                    {...register('durationDays')}
-                    placeholder="90"
-                    className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-ivory focus:border-gn-maroon focus:outline-none font-mono"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1 font-bold">
-                    DURATION LABEL *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    {...register('durationLabel')}
-                    placeholder="for 3 months"
-                    className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-ivory focus:border-gn-maroon focus:outline-none"
+                    min="0"
+                    max="90"
+                    {...register('savePercent')}
+                    placeholder="20"
+                    className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-gold focus:border-gn-maroon focus:outline-none font-mono"
                   />
                 </div>
 
@@ -499,6 +498,8 @@ export default function PlansPage() {
           ))
         )}
       </div>
+
+      <PersonalTrainingManager />
     </div>
   );
 }

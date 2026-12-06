@@ -95,3 +95,15 @@
 1. **Launch / Testing Phase (0–15 orders/mo):** **Lite (FREE)** par start karo (abhi yahi Active hai).
 2. **Early Growth (15–100 orders/mo):** **Business Plan (`₹199/mo`)** par shift ho jao — sirf **15–20 orders** me `₹199` shipping savings se recover ho jata hai!
 3. **Scale Phase (100+ orders/mo):** **Advanced (`₹499/mo`)** sabse best ROI deta hai (average cost ₹51, aur 2kg Zone D par ₹25–₹32/order bachta hai).
+
+
+---
+
+## India Zone-Wise Shipping Grouping (Origin: Surat, Gujarat)
+
+| Zone | Region / States & Cities | Pincode Prefix | Rate (Fallback / Lite) | Primary Courier |
+| :--- | :--- | :--- | :--- | :--- |
+| **Zone A — Local** | Surat City & District (Bhatar, Vesu, Adajan, Varachha, Katargam, etc.) | `394xxx`, `395xxx` | **₹49** | Delhivery / Store Pickup |
+| **Zone B — State (Gujarat)** | Ahmedabad, Vadodara, Rajkot, Bhavnagar, Jamnagar, Gandhinagar, Vapi, Valsad, Navsari, Anand, Bharuch | `36xxxx` – `39xxxx` (excluding `394`/`395`) | **₹79** | Delhivery (Backup: Xpressbees) |
+| **Zone C — Metro & Rest of India** | Maharashtra (Mumbai, Pune, Nagpur), Delhi NCR, Karnataka (Bengaluru), Telangana (Hyderabad), Tamil Nadu (Chennai), West Bengal (Kolkata), Rajasthan, MP, UP, Punjab, Haryana & All Other Indian States | `11xxxx` – `85xxxx` (all other valid 6-digit Indian pincodes) | **₹99** | Delhivery (Backup: Xpressbees) |
+| **Free Shipping / Pickup** | Store Pickup (Bhatar, Surat) or Orders above Free Shipping Threshold | Any | **₹0 (FREE)** | Store Pickup / Delhivery |

@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 
-const PUBLIC_CACHE_TTL_MS = 20_000;
+const PUBLIC_CACHE_TTL_MS = 5 * 60_000; // 5 minutes (auto-cleared on any admin/store mutation)
 const responseCache = new Map<string, { body: unknown; expiresAt: number }>();
 
 const SKIP_PREFIXES = [
@@ -35,6 +35,7 @@ export const apiResponseCache = (req: Request, res: Response, next: NextFunction
   const cached = responseCache.get(key);
   if (cached && cached.expiresAt > Date.now()) {
     res.setHeader('X-Cache', 'HIT');
+    res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
     return res.json(cached.body);
   }
 

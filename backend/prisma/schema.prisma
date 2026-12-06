@@ -630,3 +630,38 @@ model MediaItem {
 
   @@index([publicId])
 }
+
+model Trainer {
+  id             String   @id @default(cuid())
+  name           String
+  role           String
+  experience     String   @default("")
+  specialization String   @default("")
+  certifications String?
+  photoUrl       String   @default("")
+  bio            String?
+  instagram      String?
+  sortOrder      Int      @default(0)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+}
+
+model PersonalTrainingPackage {
+  id          String   @id @default(cuid())
+  tier        String   // Diamond, Platinum, Gold, Silver, Basic
+  trainerName String
+  price1m     Float    @default(0)
+  price3m     Float    @default(0)
+  price6m     Float    @default(0)
+  price12m    Float    @default(0)
+  isPopular   Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+}

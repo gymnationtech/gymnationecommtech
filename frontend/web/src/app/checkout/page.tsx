@@ -557,48 +557,6 @@ export default function CheckoutPage() {
                   ))}
                 </div>
               </div>
-
-              {/* Live Shiprocket Courier Selection (Weight + Zone Based) */}
-              {paymentMethod !== 'STORE_PICKUP' &&
-                !serverPricing?.shippingRule?.isFreeShipping &&
-                (serverPricing?.shippingRule?.availableCouriers?.length ?? 0) > 0 && (
-                  <div className="space-y-3 pt-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
-                      <h2 className="font-heading text-xl font-bold uppercase text-[#F2B91D] tracking-wider">
-                        3. COURIER PARTNER (SHIPROCKET)
-                      </h2>
-                      <span className="text-[10px] font-mono text-zinc-400 uppercase">
-                        WEIGHT: {serverPricing?.shippingRule?.totalWeightKg?.toFixed(2)} KG &bull; PIN: {pincode}
-                      </span>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs font-mono">
-                      {serverPricing!.shippingRule!.availableCouriers!.slice(0, 6).map((c) => {
-                        const isSelected =
-                          (serverPricing?.shippingRule?.selectedCourier?.courierId ?? selectedCourierId) === c.courierId;
-                        return (
-                          <button
-                            key={c.courierId}
-                            type="button"
-                            onClick={() => setSelectedCourierId(c.courierId)}
-                            className={`p-3 border text-left transition-colors flex items-center justify-between gap-2 ${
-                              isSelected
-                                ? 'bg-[#7A1F25]/30 border-[#F2B91D] text-white'
-                                : 'bg-[#0B0A0A] border-white/15 text-zinc-400 hover:border-white/40'
-                            }`}
-                          >
-                            <div className="min-w-0">
-                              <div className="font-bold text-white truncate">{c.courierName}</div>
-                              <div className="text-[10px] text-zinc-400 mt-0.5">
-                                Est: {c.etd}{c.zone ? ` • Zone ${c.zone.replace('z_', '').toUpperCase()}` : ''}
-                              </div>
-                            </div>
-                            <div className="font-bold text-[#F2B91D] shrink-0">₹{c.rate}</div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
             </div>
 
             {/* Right: Server-Verified Order Summary & Coupon */}
@@ -676,22 +634,12 @@ export default function CheckoutPage() {
                   )}
                   <div className="flex justify-between text-zinc-400 gap-2">
                     <span className="truncate">
-                      SHIPPING
-                      {serverPricing?.shippingRule?.selectedCourier
-                        ? ` (${serverPricing.shippingRule.selectedCourier.courierName} • ${serverPricing.shippingRule.totalWeightKg}kg)`
-                        : ''}
-                      :
+                      SHIPPING (INCL. TAX):
                     </span>
                     <span className="text-white shrink-0">
                       {displayShipping === 0 ? 'FREE' : `₹${(displayShipping / 100).toLocaleString('en-IN')}`}
                     </span>
                   </div>
-                  {displayTax > 0 && (
-                    <div className="flex justify-between text-[10px] text-zinc-500">
-                      <span>INCLUDED GST BREAKUP:</span>
-                      <span>₹{(displayTax / 100).toLocaleString('en-IN')}</span>
-                    </div>
-                  )}
                   <div className="flex justify-between text-base font-bold text-[#F2B91D] border-t border-white/15 pt-3">
                     <span>TOTAL PAYABLE:</span>
                     <span>

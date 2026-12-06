@@ -226,6 +226,13 @@ export const calculateCartTotals = async (params: {
   const cleanPin = pincode ? pincode.trim() : '';
   const hasValidPin = /^[1-9][0-9]{5}$/.test(cleanPin);
 
+  const getZoneShippingFeePaise = (pin: string): number => {
+    if (/^39[45]/.test(pin)) return 4900; // Local: Surat (₹49)
+    if (/^3[6-9]/.test(pin)) return 7900;  // State: Gujarat (₹79)
+    if (/^[1-9][0-9]{5}$/.test(pin)) return 9900; // Rest of India (₹99)
+    return flatShippingFee;
+  };
+
   if (!isFreeShipping) {
     if (hasValidPin) {
       const serviceability = await checkPincodeServiceability({
@@ -239,13 +246,23 @@ export const calculateCartTotals = async (params: {
       }
 
       availableCouriers = serviceability.couriers;
+      // Prefer cost-efficient Delhivery / Xpressbees Surface (on-road) couriers first
+      const surfaceCouriers = availableCouriers
+        .filter((c) => !c.courierName.toLowerCase().includes('air'))
+        .sort((a, b) => a.rate - b.rate);
+      const preferredSurface = surfaceCouriers.find((c) => {
+        const name = c.courierName.toLowerCase();
+        return name.includes('delhivery') || name.includes('xpressbees');
+      });
       selectedCourier =
         (courierId ? availableCouriers.find((c) => c.courierId === courierId) : null) ||
+        preferredSurface ||
+        surfaceCouriers[0] ||
         availableCouriers[0];
       shippingFee = Math.round(selectedCourier.rate * 100);
       shippingSource = 'SHIPROCKET';
     } else {
-      shippingFee = flatShippingFee;
+      shippingFee = getZoneShippingFeePaise(cleanPin);
     }
   }
 

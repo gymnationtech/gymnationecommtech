@@ -86,6 +86,7 @@ export default function TrainersPage() {
   const [editingTrainer, setEditingTrainer] = useState<TrainerItem | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [photoPreview, setPhotoPreview] = useState<string>('');
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<TrainerItem | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
@@ -109,16 +110,36 @@ export default function TrainersPage() {
     fetchTrainers();
   }, []);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const base64 = reader.result as string;
-        setPhotoPreview(base64);
-        setValue('photoUrl', base64);
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+    setUploadingPhoto(true);
+    try {
+      const signRes = await apiClient.get('/admin/media/sign?folder=gymnation/trainers');
+      const { signature, timestamp, cloudName, apiKey, folder } = signRes.data?.data || signRes.data;
+
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('api_key', apiKey);
+      fd.append('timestamp', String(timestamp));
+      fd.append('signature', signature);
+      if (folder) fd.append('folder', folder);
+
+      const cloudRes = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+        method: 'POST',
+        body: fd,
+      });
+      const cloudData = await cloudRes.json();
+      if (!cloudRes.ok || !cloudData.secure_url) {
+        throw new Error(cloudData?.error?.message || 'Cloudinary upload failed');
+      }
+
+      setPhotoPreview(cloudData.secure_url);
+      setValue('photoUrl', cloudData.secure_url);
+    } catch {
+      setFeedback({ type: 'error', message: 'Image upload failed. Please try again.' });
+    } finally {
+      setUploadingPhoto(false);
     }
   };
 
@@ -163,12 +184,12 @@ export default function TrainersPage() {
     try {
       const item: TrainerItem = {
         id: editingTrainer ? editingTrainer.id : `tr-${Date.now()}`,
-        name: formData.name.trim(),
-        role: formData.role.trim(),
-        experience: formData.experience.trim(),
-        specialization: formData.specialization.trim(),
+        name: formData.name?.trim() || '',
+        role: formData.role?.trim() || '',
+        experience: formData.experience?.trim() || '',
+        specialization: formData.specialization?.trim() || '',
         certifications: formData.certifications?.trim() || '',
-        photoUrl: formData.photoUrl.trim(),
+        photoUrl: formData.photoUrl?.trim() || '',
         bio: formData.bio?.trim() || '',
         instagram: formData.instagram?.trim() || '',
         sortOrder: Number(formData.sortOrder) || trainers.length + 1,
@@ -176,21 +197,17 @@ export default function TrainersPage() {
         createdAt: editingTrainer ? editingTrainer.createdAt : new Date().toISOString(),
       };
 
-      try {
-        if (editingTrainer) {
-          await apiClient.put(`/admin/trainers/${editingTrainer.id}`, item);
-        } else {
-          await apiClient.post('/admin/trainers', item);
-        }
-      } catch {
-        // Fallback local persistence
-      }
+      const res = editingTrainer
+        ? await apiClient.put(`/admin/trainers/${editingTrainer.id}`, item)
+        : await apiClient.post('/admin/trainers', item);
+
+      const savedItem: TrainerItem = res.data?.data || item;
 
       setTrainers((prev) => {
         if (editingTrainer) {
-          return prev.map((t) => (t.id === editingTrainer.id ? item : t));
+          return prev.map((t) => (t.id === editingTrainer.id ? savedItem : t));
         }
-        return [...prev, item];
+        return [...prev, savedItem];
       });
 
       setFeedback({
@@ -345,20 +362,6 @@ export default function TrainersPage() {
                   />
                 </div>
 
-                {/* Specialization */}
-                <div>
-                  <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1 font-bold">
-                    PRIMARY SPECIALIZATION *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    {...register('specialization')}
-                    placeholder="Olympic Weightlifting & Powerlifting"
-                    className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-ivory focus:border-gn-maroon focus:outline-none"
-                  />
-                </div>
-
                 {/* Certifications */}
                 <div>
                   <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1">
@@ -372,25 +375,12 @@ export default function TrainersPage() {
                   />
                 </div>
 
-                {/* Instagram */}
-                <div>
-                  <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1">
-                    INSTAGRAM / SOCIAL HANDLE
-                  </label>
-                  <input
-                    type="text"
-                    {...register('instagram')}
-                    placeholder="@coach_handle"
-                    className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-gold font-mono focus:border-gn-maroon focus:outline-none"
-                  />
-                </div>
-
                 {/* File Upload for Photo (replaces URL link) */}
                 <div className="md:col-span-2 space-y-2">
                   <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1 font-bold">
                     COACH PORTRAIT PHOTO (UPLOAD FILE) *
                   </label>
-                  <input type="hidden" {...register('photoUrl', { required: true })} />
+                  <input type="hidden" {...register('photoUrl')} />
                   <div className="flex items-center gap-4 p-3 bg-gn-black border border-gn-border">
                     {photoPreview ? (
                       <div className="relative w-16 h-20 border border-gn-border overflow-hidden bg-gn-surface flex-shrink-0">
@@ -404,6 +394,16 @@ export default function TrainersPage() {
                       <div className="w-16 h-20 border border-dashed border-gn-border flex items-center justify-center text-gn-muted text-[10px] uppercase font-mono text-center flex-shrink-0">
                         No Photo
                       </div>
+                    )}
+                    {uploadingPhoto && (
+                      <span className="text-xs font-mono text-gn-gold animate-pulse">
+                        Uploading to Cloudinary...
+                      </span>
+                    )}
+                    {!uploadingPhoto && photoPreview && photoPreview.includes('cloudinary') && (
+                      <span className="text-xs font-mono text-emerald-400">
+                        ✓ Uploaded to Cloudinary
+                      </span>
                     )}
                     <div className="flex-1 space-y-1">
                       <label className="inline-flex items-center gap-2 px-3 py-2 bg-gn-surface border border-gn-border hover:border-gn-gold text-xs font-mono uppercase text-gn-gold cursor-pointer transition-colors">

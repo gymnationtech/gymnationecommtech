@@ -1,6 +1,7 @@
 import React from 'react';
 import { PageHeaderBanner } from '../../components/common/PageHeaderBanner';
 import { MembershipSection } from '../../components/home/MembershipSection';
+import { PersonalTrainingSection } from '../../components/membership/PersonalTrainingSection';
 
 export const metadata = {
   title: 'Membership Plans & Passes | GymNation Bhatar, Surat',
@@ -21,6 +22,7 @@ export default function MembershipPage() {
 
       <div>
         <MembershipSection showHeader={false} />
+        <PersonalTrainingSection />
       </div>
     </div>
   );
