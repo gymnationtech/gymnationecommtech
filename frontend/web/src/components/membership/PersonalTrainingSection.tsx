@@ -74,8 +74,8 @@ export const PersonalTrainingSection: React.FC = () => {
   })).filter((g) => g.items.length > 0);
 
   return (
-    <section className="py-20 px-6 lg:px-16 bg-gn-surface border-t border-gn-border">
-      <div className="max-w-7xl mx-auto space-y-12">
+    <section className="py-10 px-6 lg:px-16 bg-gn-surface border-t border-gn-border">
+      <div className="max-w-7xl mx-auto space-y-6">
         <ScrollReveal effect="fade-up">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="space-y-2 max-w-2xl">
@@ -109,10 +109,10 @@ export const PersonalTrainingSection: React.FC = () => {
           </div>
         </ScrollReveal>
 
-        <div className="space-y-10">
+        <div className="space-y-5">
           {grouped.map((group, gIdx) => (
-            <ScrollReveal effect="fade-up" delay={gIdx * 80} key={group.tier}>
-              <div className="bg-gn-black border border-gn-border p-6 sm:p-8 space-y-6">
+            <ScrollReveal effect="fade-up" delay={gIdx * 60} key={group.tier}>
+              <div className="bg-gn-black border border-gn-border p-5 space-y-4">
                 <div className="flex items-center justify-between border-b border-gn-border pb-4">
                   <div className="flex items-center gap-3">
                     <span className="font-heading text-2xl sm:text-3xl font-bold uppercase tracking-wider text-gn-gold">
