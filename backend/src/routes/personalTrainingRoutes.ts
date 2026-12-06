@@ -71,7 +71,7 @@ router.post('/admin/personal-training', requireAdminAuth, async (req, res, next)
 // Admin: update personal training package
 router.put('/admin/personal-training/:id', requireAdminAuth, async (req, res, next) => {
   try {
-    const { id } = req.params;
+    const id = String(req.params.id);
     const {
       tier,
       trainerName,
@@ -108,7 +108,7 @@ router.put('/admin/personal-training/:id', requireAdminAuth, async (req, res, ne
 // Admin: delete personal training package
 router.delete('/admin/personal-training/:id', requireAdminAuth, async (req, res, next) => {
   try {
-    await prisma.personalTrainingPackage.delete({ where: { id: req.params.id } });
+    await prisma.personalTrainingPackage.delete({ where: { id: String(req.params.id) } });
     res.json({ success: true, message: 'Personal training package deleted.' });
   } catch (err) {
     next(err);

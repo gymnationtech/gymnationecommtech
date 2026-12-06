@@ -73,7 +73,7 @@ router.post('/admin/trainers', requireAdminAuth, async (req, res, next) => {
 // Admin: update trainer
 router.put('/admin/trainers/:id', requireAdminAuth, async (req, res, next) => {
   try {
-    const { id } = req.params;
+    const id = String(req.params.id);
     const {
       name,
       role,
@@ -116,7 +116,7 @@ router.put('/admin/trainers/:id', requireAdminAuth, async (req, res, next) => {
 // Admin: delete trainer
 router.delete('/admin/trainers/:id', requireAdminAuth, async (req, res, next) => {
   try {
-    await prisma.trainer.delete({ where: { id: req.params.id } });
+    await prisma.trainer.delete({ where: { id: String(req.params.id) } });
     res.json({ success: true, message: 'Trainer deleted.' });
   } catch (err) {
     next(err);
