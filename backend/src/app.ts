@@ -29,9 +29,16 @@ export const createApp = (): Express => {
   );
 
   // 2. CORS Allowlist
+  const extraCorsOrigins = (process.env.CORS_ORIGIN || '')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+
   const allowedOrigins = [
     env.FRONTEND_URL,
     env.ADMIN_URL,
+    ...extraCorsOrigins,
+    'https://gymnationecommtech.vercel.app',
     'http://localhost:3000',
     'http://localhost:3001',
     'http://localhost:3002',
@@ -79,7 +86,7 @@ export const createApp = (): Express => {
   // Keep raw body for webhook signature verification; limit JSON payload to 2mb to block memory DoS
   app.use(
     express.json({
-      limit: '2mb',
+      limit: '15mb',
       verify: (req: any, res, buf) => {
         if (req.originalUrl?.includes('/webhooks')) {
           req.rawBody = buf;
@@ -87,7 +94,7 @@ export const createApp = (): Express => {
       },
     })
   );
-  app.use(express.urlencoded({ extended: true, limit: '2mb' }));
+  app.use(express.urlencoded({ extended: true, limit: '15mb' }));
   app.use(cookieParser());
 
   // Deep recursive sanitization against XSS, script injection, and Prototype Pollution
