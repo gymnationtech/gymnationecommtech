@@ -54,7 +54,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${barlowCondensed.variable} ${allura.variable} ${manrope.variable} dark`}
+      className={`${barlowCondensed.variable} ${allura.variable} ${manrope.variable}`}
     >
       <head>
         <script src="https://checkout.razorpay.com/v1/checkout.js" async />

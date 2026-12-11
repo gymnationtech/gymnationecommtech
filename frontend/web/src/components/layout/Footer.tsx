@@ -34,80 +34,80 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="bg-gn-black border-t border-gn-border text-xs font-mono text-zinc-400">
+    <footer className="bg-[#8B1E24] border-t-4 border-[#F2B91D] text-xs font-mono text-red-100">
       <div className="max-w-7xl mx-auto px-6 lg:px-16 py-14 grid grid-cols-1 md:grid-cols-12 gap-10">
         {/* Col 1: Brand Info (4 cols) */}
         <div className="md:col-span-4 space-y-4">
           <div className="flex items-center gap-3.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/gymnationlogo.png" alt="GymNation Logo" className="w-14 h-14 sm:w-16 sm:h-16 object-contain drop-shadow-[0_0_8px_rgba(212,175,55,0.2)]" />
+            <img src="/gymnationlogo.png" alt="GymNation Logo" className="w-14 h-14 sm:w-16 sm:h-16 object-contain bg-white/95 p-1 rounded-sm shadow-md" />
             <div>
-              <div className="font-heading text-2xl sm:text-3xl font-extrabold tracking-widest text-gn-ivory uppercase">
+              <div className="font-heading text-2xl sm:text-3xl font-extrabold tracking-widest text-white uppercase">
                 GYMNATION
               </div>
-              <div className="text-[11px] text-gn-gold tracking-widest uppercase">THE FITNESS HUB</div>
+              <div className="text-[11px] text-[#FDE047] tracking-widest uppercase">THE FITNESS HUB</div>
             </div>
           </div>
 
-          <p className="text-zinc-400 font-normal leading-relaxed text-[11px]">
-            Surat's flagship fitness training floor and authorized nutrition store located at Bhatar.
+          <p className="text-red-100/90 font-normal leading-relaxed text-[11px]">
+            Surat&apos;s flagship fitness training floor and authorized nutrition store located at Bhatar.
             Discipline builds freedom &bull; stronger people, stronger tomorrow.
           </p>
 
-          <div className="text-[10px] text-zinc-500 uppercase">
+          <div className="text-[10px] text-red-200 uppercase">
             GSTIN: 24AAAAA0000A1Z5 &bull; BHATAR, SURAT, GUJARAT, INDIA
           </div>
         </div>
 
         {/* Col 2: Navigation Multi-Pages (3 cols) */}
         <div className="md:col-span-3 space-y-4">
-          <div className="text-xs uppercase font-heading font-bold text-[#F2B91D] tracking-widest border-b border-gn-border pb-2">
+          <div className="text-xs uppercase font-heading font-bold text-[#FDE047] tracking-widest border-b border-red-300/30 pb-2">
             EXPLORE GYMNATION
           </div>
           <div className="space-y-2 uppercase">
-            <div><Link href="/" className="font-sans font-medium text-xs tracking-wider text-zinc-300 hover:text-[#F2B91D] transition-colors">HOME</Link></div>
-            <div><Link href="/products" className="font-sans font-medium text-xs tracking-wider text-zinc-300 hover:text-[#F2B91D] transition-colors">SUPPLEMENTS STORE</Link></div>
-            <div><Link href="/membership" className="font-sans font-medium text-xs tracking-wider text-zinc-300 hover:text-[#F2B91D] transition-colors">MEMBERSHIP PLANS</Link></div>
-            <div><Link href="/about" className="font-sans font-medium text-xs tracking-wider text-zinc-300 hover:text-[#F2B91D] transition-colors">ABOUT US</Link></div>
-            <div><Link href="/faq" className="font-sans font-medium text-xs tracking-wider text-zinc-300 hover:text-[#F2B91D] transition-colors">FAQ</Link></div>
-            <div><Link href="/contact" className="font-sans font-medium text-xs tracking-wider text-zinc-300 hover:text-[#F2B91D] transition-colors">CONTACT DESK</Link></div>
+            <div><Link href="/" className="font-sans font-medium text-xs tracking-wider text-red-100 hover:text-white transition-colors">HOME</Link></div>
+            <div><Link href="/products" className="font-sans font-medium text-xs tracking-wider text-red-100 hover:text-white transition-colors">SUPPLEMENTS STORE</Link></div>
+            <div><Link href="/membership" className="font-sans font-medium text-xs tracking-wider text-red-100 hover:text-white transition-colors">MEMBERSHIP PLANS</Link></div>
+            <div><Link href="/about" className="font-sans font-medium text-xs tracking-wider text-red-100 hover:text-white transition-colors">ABOUT US</Link></div>
+            <div><Link href="/faq" className="font-sans font-medium text-xs tracking-wider text-red-100 hover:text-white transition-colors">FAQ</Link></div>
+            <div><Link href="/contact" className="font-sans font-medium text-xs tracking-wider text-red-100 hover:text-white transition-colors">CONTACT DESK</Link></div>
           </div>
         </div>
 
         {/* Col 3: Contact & Timings (3 cols) */}
         <div className="md:col-span-3 space-y-4">
-          <div className="text-xs uppercase font-heading font-bold text-[#F2B91D] tracking-widest border-b border-gn-border pb-2">
+          <div className="text-xs uppercase font-heading font-bold text-[#FDE047] tracking-widest border-b border-red-300/30 pb-2">
             CONTACT DESK
           </div>
           <div className="space-y-3.5">
             <div className="flex items-start gap-2.5">
-              <MapPinIcon className="w-4 h-4 text-[#F2B91D] shrink-0 mt-0.5" />
-              <span className="font-medium text-sm text-zinc-200">Bhatar, Surat, Gujarat 395017</span>
+              <MapPinIcon className="w-4 h-4 text-[#FDE047] shrink-0 mt-0.5" />
+              <span className="font-medium text-sm text-white">Bhatar, Surat, Gujarat 395017</span>
             </div>
             <div className="flex items-center gap-2.5">
-              <PhoneIcon className="w-4 h-4 text-[#F2B91D] shrink-0" />
-              <a href="tel:+918511031349" className="hover:underline font-semibold text-sm sm:text-base text-[#F2B91D]">
+              <PhoneIcon className="w-4 h-4 text-[#FDE047] shrink-0" />
+              <a href="tel:+918511031349" className="hover:underline font-semibold text-sm sm:text-base text-[#FDE047]">
                 +91 85110 31349
               </a>
             </div>
             <div className="flex items-center gap-2.5">
-              <WhatsAppIcon className="w-4 h-4 text-[#25D366] shrink-0" />
+              <WhatsAppIcon className="w-4 h-4 text-[#86EFAC] shrink-0" />
               <a
                 href="https://wa.me/918511031349"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:underline text-[#25D366] font-semibold text-sm sm:text-base"
+                className="hover:underline text-[#86EFAC] font-semibold text-sm sm:text-base"
               >
                 +91 85110 31349
               </a>
             </div>
             <div className="flex items-center gap-2.5">
-              <MailIcon className="w-4 h-4 text-[#F2B91D] shrink-0" />
-              <a href="mailto:info@gymnation.in" className="hover:text-[#F2B91D] font-medium text-sm text-zinc-200">
+              <MailIcon className="w-4 h-4 text-[#FDE047] shrink-0" />
+              <a href="mailto:info@gymnation.in" className="hover:text-[#FDE047] font-medium text-sm text-white">
                 info@gymnation.in
               </a>
             </div>
-            <div className="pt-2 font-heading font-bold text-sm sm:text-base text-[#F2B91D] uppercase tracking-wider">
+            <div className="pt-2 font-heading font-bold text-sm sm:text-base text-[#FDE047] uppercase tracking-wider">
               OPEN DAILY: 6:00 AM – 10:00 PM
             </div>
           </div>
@@ -115,10 +115,10 @@ export const Footer: React.FC = () => {
 
         {/* Col 4: VIP Newsletter (3 cols) */}
         <div className="md:col-span-3 space-y-3">
-          <div className="text-xs uppercase font-bold text-gn-ivory tracking-wider border-b border-gn-border pb-2">
+          <div className="text-xs uppercase font-bold text-[#FDE047] tracking-wider border-b border-red-300/30 pb-2">
             VIP NEWSLETTER
           </div>
-          <p className="text-[11px] text-zinc-400">
+          <p className="text-[11px] text-red-100">
             Subscribe for exclusive supplement discount coupons and workout programming drops.
           </p>
 
@@ -129,31 +129,31 @@ export const Footer: React.FC = () => {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="YOUR EMAIL ADDRESS"
               required
-              className="w-full bg-gn-surface border border-gn-border px-3 py-2 text-xs text-gn-ivory placeholder-zinc-600 focus:outline-none focus:border-gn-gold uppercase"
+              className="w-full bg-white border border-red-200 px-3 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#F2B91D] uppercase"
             />
             <button
               type="submit"
-              className="w-full py-2 bg-gn-maroon hover:bg-gn-maroon/80 text-white font-heading font-bold text-xs uppercase tracking-wider transition-colors"
+              className="w-full py-2 bg-[#F2B91D] hover:bg-yellow-400 text-zinc-900 font-heading font-bold text-xs uppercase tracking-wider transition-colors"
             >
               SUBSCRIBE
             </button>
             {status && (
-              <p className="text-[10px] text-gn-gold font-mono pt-1">{status}</p>
+              <p className="text-[10px] text-[#FDE047] font-mono pt-1">{status}</p>
             )}
           </form>
         </div>
       </div>
 
       {/* Bottom Legal Copyright Strip */}
-      <div className="border-t border-gn-border/60 bg-gn-black/80 px-6 py-5">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-300 uppercase font-mono font-bold">
+      <div className="border-t border-red-300/20 bg-[#6B141A] px-6 py-5">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-red-100 uppercase font-mono font-bold">
           <div>&copy; 2026 GYMNATION &bull; THE FITNESS HUB. ALL RIGHTS RESERVED.</div>
           <div className="flex items-center gap-4">
-            <Link href="/privacy" className="hover:text-[#F2B91D] transition-colors">PRIVACY POLICY</Link>
+            <Link href="/privacy" className="hover:text-[#FDE047] transition-colors">PRIVACY POLICY</Link>
             <span>&bull;</span>
-            <Link href="/terms" className="hover:text-[#F2B91D] transition-colors">TERMS OF SERVICE</Link>
+            <Link href="/terms" className="hover:text-[#FDE047] transition-colors">TERMS OF SERVICE</Link>
             <span>&bull;</span>
-            <Link href="/contact" className="hover:text-[#F2B91D] transition-colors">LOCATION & CONTACT</Link>
+            <Link href="/contact" className="hover:text-[#FDE047] transition-colors">LOCATION & CONTACT</Link>
           </div>
         </div>
       </div>

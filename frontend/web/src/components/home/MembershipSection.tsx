@@ -217,7 +217,7 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ showHeader
               <h2 className="font-heading text-4xl sm:text-6xl font-bold uppercase tracking-wide text-gn-ivory">
                 MEMBERSHIP <span className="font-accent text-5xl sm:text-7xl text-gn-gold lowercase select-none">plans</span>
               </h2>
-              <p className="text-xs sm:text-sm font-mono uppercase tracking-wider text-zinc-400">
+              <p className="text-xs sm:text-sm font-mono uppercase tracking-wider text-zinc-600">
                 CHOOSE A PLAN THAT FITS YOUR GOAL &bull; ZERO JOINING FEES
               </p>
             </div>
@@ -229,40 +229,40 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ showHeader
           {plans.map((plan, idx) => (
             <ScrollReveal effect="fade-up" delay={idx * 120} key={plan.name}>
               <div
-                className={`p-6 bg-gn-surface border flex flex-col justify-between relative transition-all duration-300 h-full ${
+                className={`p-6 bg-white border flex flex-col justify-between relative transition-all duration-300 h-full shadow-sm ${
                   plan.isPopular
-                    ? 'border-2 border-gn-maroon shadow-2xl scale-[1.02]'
-                    : 'border-gn-border hover:border-gn-gold/50'
+                    ? 'border-2 border-gn-maroon shadow-xl scale-[1.02]'
+                    : 'border-gn-border hover:border-gn-maroon/50'
                 }`}
               >
                 {plan.isPopular && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gn-maroon text-white font-mono text-[9px] font-semibold px-3 py-0.5 uppercase tracking-widest border border-gn-gold">
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gn-maroon text-white font-mono text-[9px] font-semibold px-3 py-0.5 uppercase tracking-widest border border-[#F2B91D]">
                     MOST POPULAR
                   </div>
                 )}
 
                 <div className="space-y-6">
                   <div>
-                    <div className="font-heading font-bold text-2xl uppercase tracking-wider text-gn-ivory">
+                    <div className="font-heading font-bold text-2xl uppercase tracking-wider text-zinc-900">
                       {plan.name}
                     </div>
                     <div className="flex items-baseline gap-2 mt-3 flex-wrap">
-                      <span className="font-heading font-bold text-4xl sm:text-5xl text-gn-gold tracking-normal">
+                      <span className="font-heading font-bold text-4xl sm:text-5xl text-gn-maroon tracking-normal">
                         ₹{plan.priceRs.toLocaleString('en-IN')}
                       </span>
-                      <span className="text-xs font-mono text-zinc-400 lowercase whitespace-nowrap">
+                      <span className="text-xs font-mono text-zinc-500 lowercase whitespace-nowrap">
                         / {plan.durationLabel}
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-2 mt-2">
-                      <span className="text-xs font-mono text-zinc-400">
+                      <span className="text-xs font-mono text-zinc-500">
                         {(() => {
                           const m = parseInt(plan.durationLabel.match(/\d+/)?.[0] || '1', 10) || 1;
                           return `₹${Math.round(plan.priceRs / m).toLocaleString('en-IN')} / month`;
                         })()}
                       </span>
                       {plan.savePercent && plan.savePercent > 0 ? (
-                        <span className="px-2.5 py-0.5 bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-[11px] font-mono font-bold uppercase tracking-wider whitespace-nowrap">
+                        <span className="px-2.5 py-0.5 bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-mono font-bold uppercase tracking-wider whitespace-nowrap">
                           SAVE {plan.savePercent}%
                         </span>
                       ) : null}
@@ -272,8 +272,8 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ showHeader
                   {/* Features List */}
                   <div className="space-y-2.5 pt-2 border-t border-gn-border">
                     {plan.features.map((feat, fidx) => (
-                      <div key={fidx} className="flex items-center gap-2.5 text-xs text-zinc-300">
-                        <CheckIcon className="w-4 h-4 text-gn-gold shrink-0" />
+                      <div key={fidx} className="flex items-center gap-2.5 text-xs text-zinc-700">
+                        <CheckIcon className="w-4 h-4 text-gn-maroon shrink-0" />
                         <span>{feat}</span>
                       </div>
                     ))}
@@ -283,10 +283,10 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ showHeader
                 <div className="pt-8">
                   <button
                     onClick={() => handleOpenModal(plan)}
-                    className={`w-full py-3.5 font-sans font-bold text-xs uppercase tracking-wider transition-colors shadow-md ${
+                    className={`w-full py-3.5 font-sans font-bold text-xs uppercase tracking-wider transition-colors shadow-sm ${
                       plan.isPopular
-                        ? 'bg-gn-maroon hover:bg-gn-maroon/80 text-white'
-                        : 'bg-gn-black border border-gn-border hover:border-gn-gold text-gn-gold hover:text-white'
+                        ? 'bg-gn-maroon hover:bg-gn-maroon-dark text-white'
+                        : 'bg-zinc-900 hover:bg-gn-maroon text-white'
                     }`}
                   >
                     JOIN NOW
@@ -366,7 +366,7 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ showHeader
                     <button
                       type="button"
                       onClick={() => openAuthModal('register', () => setSelectedPlan(selectedPlan))}
-                      className="px-4 py-2 bg-[#F2B91D] text-black font-sans font-bold text-xs uppercase tracking-wider hover:bg-white transition-colors"
+                      className="px-4 py-2 bg-[#F2B91D] text-black font-sans font-bold text-xs uppercase tracking-wider hover:bg-yellow-400 transition-colors"
                     >
                       REGISTER ACCOUNT NOW →
                     </button>

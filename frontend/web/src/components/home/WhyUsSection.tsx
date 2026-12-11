@@ -77,14 +77,14 @@ export const WhyUsSection: React.FC<WhyUsSectionProps> = ({ showHeader = true })
                 <h2 className="font-heading text-4xl sm:text-6xl font-bold uppercase tracking-wide text-gn-ivory mt-1">
                   WHY <span className="font-accent text-5xl sm:text-7xl text-gn-gold lowercase select-none">Gymnation</span>
                 </h2>
-                <div className="text-xs sm:text-sm font-mono font-medium uppercase tracking-wider text-zinc-300 mt-1">
-                  IT'S MORE THAN JUST A GYM &bull; IT'S A HIGH PERFORMANCE SANCTUARY
+                <div className="text-xs sm:text-sm font-mono font-medium uppercase tracking-wider text-zinc-600 mt-1">
+                  IT&apos;S MORE THAN JUST A GYM &bull; IT&apos;S A HIGH PERFORMANCE SANCTUARY
                 </div>
               </div>
 
               <Link
                 href="/membership"
-                className="px-6 py-3 bg-gn-gold hover:bg-yellow-400 text-gn-black font-sans font-bold text-xs uppercase tracking-wider transition-colors inline-block text-center shadow-lg"
+                className="px-6 py-3 bg-gn-maroon hover:bg-gn-maroon-dark text-white font-sans font-bold text-xs uppercase tracking-wider transition-colors inline-block text-center shadow-md"
               >
                 JOIN NOW
               </Link>
@@ -96,16 +96,16 @@ export const WhyUsSection: React.FC<WhyUsSectionProps> = ({ showHeader = true })
         <div className="divide-y divide-gn-border border-y border-gn-border">
           {rows.map((row, idx) => (
             <ScrollReveal effect="fade-up" delay={idx * 100} key={row.num}>
-              <div className="py-6 sm:py-8 grid grid-cols-1 md:grid-cols-12 gap-4 items-center group hover:bg-gn-surface/50 px-4 transition-colors">
+              <div className="py-6 sm:py-8 grid grid-cols-1 md:grid-cols-12 gap-4 items-center group hover:bg-gn-surface px-4 transition-colors">
                 <div className="md:col-span-2 font-heading text-4xl sm:text-5xl font-bold text-gn-maroon group-hover:text-gn-gold transition-colors">
                   {row.num}
                 </div>
 
-                <div className="md:col-span-5 font-heading text-xl sm:text-2xl font-bold uppercase tracking-wide text-white group-hover:text-[#F2B91D] transition-colors">
+                <div className="md:col-span-5 font-heading text-xl sm:text-2xl font-bold uppercase tracking-wide text-zinc-900 group-hover:text-gn-maroon transition-colors">
                   {row.title}
                 </div>
 
-                <div className="md:col-span-5 text-xs sm:text-sm text-zinc-300 font-normal leading-relaxed">
+                <div className="md:col-span-5 text-xs sm:text-sm text-zinc-600 font-normal leading-relaxed">
                   {row.desc}
                 </div>
               </div>

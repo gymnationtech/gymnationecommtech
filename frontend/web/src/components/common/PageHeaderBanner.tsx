@@ -31,10 +31,10 @@ export const PageHeaderBanner: React.FC<PageHeaderBannerProps> = ({
       />
 
       {/* Balanced Overlay Tint: Dark enough for text legibility, light enough for the background gym image to shine through */}
-      <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-black/65" />
+      <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/55 to-black/70" />
 
       {/* Soft Vignette Gradients */}
-      <div className="absolute inset-0 bg-gradient-to-t from-gn-black via-transparent to-black/30 opacity-80" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/30 opacity-90" />
 
       {/* Center Content with Enhanced Drop Shadows */}
       <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-16 py-12 text-center space-y-3">

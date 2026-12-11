@@ -334,7 +334,7 @@ export default function CheckoutPage() {
   const displayTotal = serverPricing?.total ?? Math.max(0, displaySubtotal - displayDiscount + displayShipping);
 
   return (
-    <div className="min-h-screen bg-[#0B0A0A] text-[#F4EFE8] pb-24">
+    <div className="min-h-screen bg-[#F8FAFC] text-zinc-900 pb-24">
       <PageHeaderBanner
         title="SECURE"
         accentWord="Checkout"
@@ -346,11 +346,11 @@ export default function CheckoutPage() {
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 -mt-4 relative z-10">
         {!isAuthenticated && !confirmedOrder ? (
-          <div className="max-w-lg mx-auto bg-[#161313] border border-[#F2B91D]/40 p-8 sm:p-10 text-center space-y-5 shadow-2xl">
-            <h2 className="font-heading text-2xl sm:text-3xl font-extrabold uppercase text-white tracking-wider">
+          <div className="max-w-lg mx-auto bg-white border border-[#B91C1C] p-8 sm:p-10 text-center space-y-5 shadow-2xl">
+            <h2 className="font-heading text-2xl sm:text-3xl font-extrabold uppercase text-zinc-900 tracking-wider">
               FIRST LOGIN OR REGISTER
             </h2>
-            <p className="text-xs font-mono text-zinc-400">
+            <p className="text-xs font-mono text-zinc-500">
               Please login or register your account first to proceed to checkout and track your order.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 pt-2">
@@ -364,49 +364,49 @@ export default function CheckoutPage() {
               <button
                 type="button"
                 onClick={() => openAuthModal('register')}
-                className="flex-1 py-3 bg-[#7A1F25] hover:bg-[#92262D] text-white font-heading font-bold text-xs uppercase tracking-wider transition-colors"
+                className="flex-1 py-3 bg-[#B91C1C] hover:bg-[#991B1B] text-white font-heading font-bold text-xs uppercase tracking-wider transition-colors"
               >
                 REGISTER ACCOUNT &rarr;
               </button>
             </div>
           </div>
         ) : confirmedOrder ? (
-          <div className="max-w-xl mx-auto bg-[#161313] border border-emerald-700/60 p-8 sm:p-10 text-center space-y-5 shadow-2xl">
+          <div className="max-w-xl mx-auto bg-white border border-emerald-700/60 p-8 sm:p-10 text-center space-y-5 shadow-2xl">
             <div className="w-16 h-16 bg-emerald-950 border border-emerald-600 text-emerald-400 mx-auto flex items-center justify-center">
               <CheckIcon className="w-8 h-8" />
             </div>
-            <h2 className="font-heading text-3xl font-extrabold uppercase text-white tracking-wider">
+            <h2 className="font-heading text-3xl font-extrabold uppercase text-zinc-900 tracking-wider">
               ORDER CONFIRMED
             </h2>
-            <p className="text-xs font-mono text-zinc-300 leading-relaxed">
+            <p className="text-xs font-mono text-zinc-700 leading-relaxed">
               Thank you for ordering from GymNation. Your order{' '}
-              <strong className="text-[#F2B91D]">{confirmedOrder.orderNumber}</strong> has been placed
-              for <strong className="text-white">₹{(confirmedOrder.total / 100).toLocaleString('en-IN')}</strong>.
+              <strong className="text-[#B91C1C]">{confirmedOrder.orderNumber}</strong> has been placed
+              for <strong className="text-zinc-900">₹{(confirmedOrder.total / 100).toLocaleString('en-IN')}</strong>.
             </p>
             <div className="pt-3 flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/products"
-                className="px-6 py-3 bg-[#F2B91D] hover:bg-white text-black font-mono font-bold text-xs uppercase tracking-wider transition-colors"
+                className="px-6 py-3 bg-[#F2B91D] hover:bg-yellow-400 text-black font-mono font-bold text-xs uppercase tracking-wider transition-colors"
               >
                 CONTINUE SHOPPING
               </Link>
               <Link
                 href="/profile"
-                className="px-6 py-3 bg-white/10 hover:bg-white/20 text-white font-mono font-bold text-xs uppercase tracking-wider border border-white/20 transition-colors"
+                className="px-6 py-3 bg-zinc-100 hover:bg-zinc-200 text-zinc-900 font-mono font-bold text-xs uppercase tracking-wider border border-zinc-200 transition-colors"
               >
                 VIEW PROFILE
               </Link>
             </div>
           </div>
         ) : items.length === 0 ? (
-          <div className="max-w-lg mx-auto bg-[#161313] border border-white/15 p-10 text-center space-y-5">
-            <h2 className="font-heading text-2xl font-bold uppercase text-white">YOUR CART IS EMPTY</h2>
-            <p className="text-xs font-mono text-zinc-400">
+          <div className="max-w-lg mx-auto bg-white border border-zinc-200 p-10 text-center space-y-5">
+            <h2 className="font-heading text-2xl font-bold uppercase text-zinc-900">YOUR CART IS EMPTY</h2>
+            <p className="text-xs font-mono text-zinc-500">
               Add supplements or Men&apos;s Health products to your cart before proceeding to checkout.
             </p>
             <Link
               href="/products"
-              className="inline-block px-6 py-3 bg-[#F2B91D] text-black font-mono font-bold text-xs uppercase tracking-wider hover:bg-white transition-colors"
+              className="inline-block px-6 py-3 bg-[#F2B91D] text-black font-mono font-bold text-xs uppercase tracking-wider hover:bg-yellow-400 transition-colors"
             >
               BROWSE PRODUCTS →
             </Link>
@@ -414,7 +414,7 @@ export default function CheckoutPage() {
         ) : (
           <form onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             {/* Left: Shipping, Contact & Payment Method */}
-            <div className="lg:col-span-7 bg-[#161313] border border-white/15 p-6 sm:p-8 space-y-6">
+            <div className="lg:col-span-7 bg-white border border-zinc-200 p-6 sm:p-8 space-y-6">
               {error && (
                 <div className="p-3.5 bg-red-950/70 border border-red-600 text-red-200 text-xs font-mono">
                   {error}
@@ -422,118 +422,118 @@ export default function CheckoutPage() {
               )}
 
               <div className="space-y-4">
-                <h2 className="font-heading text-xl font-bold uppercase text-[#F2B91D] tracking-wider border-b border-white/10 pb-2">
+                <h2 className="font-heading text-xl font-bold uppercase text-[#B91C1C] tracking-wider border-b border-zinc-200 pb-2">
                   1. CONTACT & SHIPPING DETAILS
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
                   <div>
-                    <label className="block text-zinc-400 uppercase mb-1">FULL NAME *</label>
+                    <label className="block text-zinc-500 uppercase mb-1">FULL NAME *</label>
                     <input
                       type="text"
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Rahul Patel"
-                      className="w-full bg-[#0B0A0A] border border-white/15 px-3.5 py-2.5 text-white focus:outline-none focus:border-[#F2B91D]"
+                      className="w-full bg-[#F8FAFC] border border-zinc-200 px-3.5 py-2.5 text-zinc-900 focus:outline-none focus:border-[#B91C1C]"
                     />
                   </div>
                   <div>
-                    <label className="block text-zinc-400 uppercase mb-1">MOBILE NUMBER (10 DIGITS) *</label>
+                    <label className="block text-zinc-500 uppercase mb-1">MOBILE NUMBER (10 DIGITS) *</label>
                     <input
                       type="tel"
                       required
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="9876543210"
-                      className="w-full bg-[#0B0A0A] border border-white/15 px-3.5 py-2.5 text-white focus:outline-none focus:border-[#F2B91D]"
+                      className="w-full bg-[#F8FAFC] border border-zinc-200 px-3.5 py-2.5 text-zinc-900 focus:outline-none focus:border-[#B91C1C]"
                     />
                   </div>
                 </div>
 
                 <div className="text-xs font-mono">
-                  <label className="block text-zinc-400 uppercase mb-1">EMAIL ADDRESS *</label>
+                  <label className="block text-zinc-500 uppercase mb-1">EMAIL ADDRESS *</label>
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="athlete@gymnation.in"
-                    className="w-full bg-[#0B0A0A] border border-white/15 px-3.5 py-2.5 text-white focus:outline-none focus:border-[#F2B91D]"
+                    className="w-full bg-[#F8FAFC] border border-zinc-200 px-3.5 py-2.5 text-zinc-900 focus:outline-none focus:border-[#B91C1C]"
                   />
                 </div>
 
                 <div className="text-xs font-mono">
-                  <label className="block text-zinc-400 uppercase mb-1">ADDRESS LINE 1 (HOUSE / STREET / AREA) *</label>
+                  <label className="block text-zinc-500 uppercase mb-1">ADDRESS LINE 1 (HOUSE / STREET / AREA) *</label>
                   <input
                     type="text"
                     required
                     value={line1}
                     onChange={(e) => setLine1(e.target.value)}
                     placeholder="Flat 402, Skyview Residency, Bhatar"
-                    className="w-full bg-[#0B0A0A] border border-white/15 px-3.5 py-2.5 text-white focus:outline-none focus:border-[#F2B91D]"
+                    className="w-full bg-[#F8FAFC] border border-zinc-200 px-3.5 py-2.5 text-zinc-900 focus:outline-none focus:border-[#B91C1C]"
                   />
                 </div>
 
                 <div className="text-xs font-mono">
-                  <label className="block text-zinc-400 uppercase mb-1">LANDMARK / APARTMENT (OPTIONAL)</label>
+                  <label className="block text-zinc-500 uppercase mb-1">LANDMARK / APARTMENT (OPTIONAL)</label>
                   <input
                     type="text"
                     value={line2}
                     onChange={(e) => setLine2(e.target.value)}
                     placeholder="Near Bhatar Char Rasta"
-                    className="w-full bg-[#0B0A0A] border border-white/15 px-3.5 py-2.5 text-white focus:outline-none focus:border-[#F2B91D]"
+                    className="w-full bg-[#F8FAFC] border border-zinc-200 px-3.5 py-2.5 text-zinc-900 focus:outline-none focus:border-[#B91C1C]"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-mono">
                   <div>
-                    <label className="block text-zinc-400 uppercase mb-1">CITY *</label>
+                    <label className="block text-zinc-500 uppercase mb-1">CITY *</label>
                     <input
                       type="text"
                       required
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
-                      className="w-full bg-[#0B0A0A] border border-white/15 px-3.5 py-2.5 text-white focus:outline-none focus:border-[#F2B91D]"
+                      className="w-full bg-[#F8FAFC] border border-zinc-200 px-3.5 py-2.5 text-zinc-900 focus:outline-none focus:border-[#B91C1C]"
                     />
                   </div>
                   <div>
-                    <label className="block text-zinc-400 uppercase mb-1">STATE *</label>
+                    <label className="block text-zinc-500 uppercase mb-1">STATE *</label>
                     <input
                       type="text"
                       required
                       value={state}
                       onChange={(e) => setState(e.target.value)}
-                      className="w-full bg-[#0B0A0A] border border-white/15 px-3.5 py-2.5 text-white focus:outline-none focus:border-[#F2B91D]"
+                      className="w-full bg-[#F8FAFC] border border-zinc-200 px-3.5 py-2.5 text-zinc-900 focus:outline-none focus:border-[#B91C1C]"
                     />
                   </div>
                   <div>
-                    <label className="block text-zinc-400 uppercase mb-1">PIN CODE (6 DIGITS) *</label>
+                    <label className="block text-zinc-500 uppercase mb-1">PIN CODE (6 DIGITS) *</label>
                     <input
                       type="text"
                       required
                       maxLength={6}
                       value={pincode}
                       onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
-                      className="w-full bg-[#0B0A0A] border border-white/15 px-3.5 py-2.5 text-white focus:outline-none focus:border-[#F2B91D]"
+                      className="w-full bg-[#F8FAFC] border border-zinc-200 px-3.5 py-2.5 text-zinc-900 focus:outline-none focus:border-[#B91C1C]"
                     />
                   </div>
                 </div>
 
                 <div className="text-xs font-mono">
-                  <label className="block text-zinc-400 uppercase mb-1">DELIVERY NOTES (OPTIONAL)</label>
+                  <label className="block text-zinc-500 uppercase mb-1">DELIVERY NOTES (OPTIONAL)</label>
                   <input
                     type="text"
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Call before delivery, etc."
-                    className="w-full bg-[#0B0A0A] border border-white/15 px-3.5 py-2.5 text-white focus:outline-none focus:border-[#F2B91D]"
+                    className="w-full bg-[#F8FAFC] border border-zinc-200 px-3.5 py-2.5 text-zinc-900 focus:outline-none focus:border-[#B91C1C]"
                   />
                 </div>
               </div>
 
               {/* Payment Method */}
               <div className="space-y-3 pt-2">
-                <h2 className="font-heading text-xl font-bold uppercase text-[#F2B91D] tracking-wider border-b border-white/10 pb-2">
+                <h2 className="font-heading text-xl font-bold uppercase text-[#B91C1C] tracking-wider border-b border-zinc-200 pb-2">
                   2. PAYMENT METHOD
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
@@ -547,12 +547,12 @@ export default function CheckoutPage() {
                       onClick={() => setPaymentMethod(m.id as any)}
                       className={`p-3.5 border text-left transition-colors ${
                         paymentMethod === m.id
-                          ? 'bg-[#7A1F25]/30 border-[#F2B91D] text-white'
-                          : 'bg-[#0B0A0A] border-white/15 text-zinc-400 hover:border-white/40'
+                          ? 'bg-[#B91C1C] border-[#B91C1C] text-white'
+                          : 'bg-[#F8FAFC] border-zinc-200 text-zinc-500 hover:border-white/40'
                       }`}
                     >
-                      <div className="font-bold uppercase text-white">{m.title}</div>
-                      <div className="text-[10px] text-zinc-400 mt-0.5">{m.sub}</div>
+                      <div className="font-bold uppercase text-zinc-900">{m.title}</div>
+                      <div className="text-[10px] text-zinc-500 mt-0.5">{m.sub}</div>
                     </button>
                   ))}
                 </div>
@@ -561,21 +561,21 @@ export default function CheckoutPage() {
 
             {/* Right: Server-Verified Order Summary & Coupon */}
             <div className="lg:col-span-5 space-y-6">
-              <div className="bg-[#161313] border border-white/15 p-6 space-y-5 sticky top-24">
-                <h2 className="font-heading text-xl font-bold uppercase text-[#F2B91D] tracking-wider border-b border-white/10 pb-2">
+              <div className="bg-white border border-zinc-200 p-6 space-y-5 sticky top-24">
+                <h2 className="font-heading text-xl font-bold uppercase text-[#B91C1C] tracking-wider border-b border-zinc-200 pb-2">
                   ORDER SUMMARY ({items.length})
                 </h2>
 
                 <div className="space-y-3 max-h-60 overflow-y-auto pr-1">
                   {items.map((item) => (
-                    <div key={item.id} className="flex items-center justify-between gap-3 text-xs font-mono border-b border-white/10 pb-2.5">
+                    <div key={item.id} className="flex items-center justify-between gap-3 text-xs font-mono border-b border-zinc-200 pb-2.5">
                       <div className="min-w-0">
-                        <div className="font-bold text-white truncate">{item.name}</div>
-                        <div className="text-[10px] text-zinc-400">
+                        <div className="font-bold text-zinc-900 truncate">{item.name}</div>
+                        <div className="text-[10px] text-zinc-500">
                           {item.variantLabel} &times; {item.qty}
                         </div>
                       </div>
-                      <div className="text-[#F2B91D] font-bold shrink-0">
+                      <div className="text-[#B91C1C] font-bold shrink-0">
                         ₹{((item.pricePaise * item.qty) / 100).toLocaleString('en-IN')}
                       </div>
                     </div>
@@ -584,14 +584,14 @@ export default function CheckoutPage() {
 
                 {/* Promo Coupon */}
                 <div className="space-y-2 pt-1">
-                  <label className="block text-[10px] font-mono text-zinc-400 uppercase">PROMO COUPON CODE</label>
+                  <label className="block text-[10px] font-mono text-zinc-500 uppercase">PROMO COUPON CODE</label>
                   <div className="flex gap-2">
                     <input
                       type="text"
                       value={couponCode}
                       onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
                       placeholder="E.G. WELCOME10"
-                      className="flex-1 bg-[#0B0A0A] border border-white/15 px-3 py-2 text-xs font-mono text-white uppercase focus:outline-none focus:border-[#F2B91D]"
+                      className="flex-1 bg-[#F8FAFC] border border-zinc-200 px-3 py-2 text-xs font-mono text-zinc-900 uppercase focus:outline-none focus:border-[#B91C1C]"
                     />
                     {appliedCouponCode ? (
                       <button
@@ -606,7 +606,7 @@ export default function CheckoutPage() {
                         type="button"
                         disabled={applyingCoupon}
                         onClick={handleApplyCoupon}
-                        className="px-4 py-2 bg-[#7A1F25] hover:bg-[#92262D] text-white text-xs font-mono font-bold uppercase disabled:opacity-50"
+                        className="px-4 py-2 bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-mono font-bold uppercase disabled:opacity-50"
                       >
                         {applyingCoupon ? '...' : 'APPLY'}
                       </button>
@@ -621,10 +621,10 @@ export default function CheckoutPage() {
                 </div>
 
                 {/* Server-Verified Totals */}
-                <div className="space-y-2 text-xs font-mono border-t border-white/10 pt-4">
-                  <div className="flex justify-between text-zinc-400">
+                <div className="space-y-2 text-xs font-mono border-t border-zinc-200 pt-4">
+                  <div className="flex justify-between text-zinc-500">
                     <span>SUBTOTAL (GST INCL.):</span>
-                    <span className="text-white">₹{(displaySubtotal / 100).toLocaleString('en-IN')}</span>
+                    <span className="text-zinc-900">₹{(displaySubtotal / 100).toLocaleString('en-IN')}</span>
                   </div>
                   {displayDiscount > 0 && (
                     <div className="flex justify-between text-emerald-400">
@@ -632,15 +632,15 @@ export default function CheckoutPage() {
                       <span>-₹{(displayDiscount / 100).toLocaleString('en-IN')}</span>
                     </div>
                   )}
-                  <div className="flex justify-between text-zinc-400 gap-2">
+                  <div className="flex justify-between text-zinc-500 gap-2">
                     <span className="truncate">
                       SHIPPING (INCL. TAX):
                     </span>
-                    <span className="text-white shrink-0">
+                    <span className="text-zinc-900 shrink-0">
                       {displayShipping === 0 ? 'FREE' : `₹${(displayShipping / 100).toLocaleString('en-IN')}`}
                     </span>
                   </div>
-                  <div className="flex justify-between text-base font-bold text-[#F2B91D] border-t border-white/15 pt-3">
+                  <div className="flex justify-between text-base font-bold text-[#B91C1C] border-t border-zinc-200 pt-3">
                     <span>TOTAL PAYABLE:</span>
                     <span>
                       {pricingLoading
@@ -653,7 +653,7 @@ export default function CheckoutPage() {
                 <button
                   type="submit"
                   disabled={submitting || pricingLoading}
-                  className="w-full py-4 bg-[#F2B91D] hover:bg-white text-black font-heading font-extrabold text-base uppercase tracking-wider transition-colors shadow-lg disabled:opacity-50"
+                  className="w-full py-4 bg-[#F2B91D] hover:bg-yellow-400 text-black font-heading font-extrabold text-base uppercase tracking-wider transition-colors shadow-lg disabled:opacity-50"
                 >
                   {submitting
                     ? 'PROCESSING ORDER...'

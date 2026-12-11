@@ -111,8 +111,8 @@ export const GallerySection: React.FC = () => {
                   onClick={() => setActiveTab(cat)}
                   className={`px-3.5 py-1.5 text-xs font-sans font-semibold uppercase tracking-wider transition-colors ${
                     activeTab === cat
-                      ? 'bg-gn-maroon text-white border border-gn-gold shadow-md'
-                      : 'bg-gn-black border border-gn-border text-zinc-300 hover:text-white'
+                      ? 'bg-gn-maroon text-white border border-gn-maroon shadow-sm'
+                      : 'bg-white border border-gn-border text-zinc-700 hover:text-gn-maroon'
                   }`}
                 >
                   {cat}

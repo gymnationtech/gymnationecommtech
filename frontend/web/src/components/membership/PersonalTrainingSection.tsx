@@ -85,12 +85,12 @@ export const PersonalTrainingSection: React.FC = () => {
               <h2 className="font-heading text-4xl sm:text-5xl font-bold uppercase tracking-wide text-gn-ivory leading-none">
                 PERSONAL TRAINING <span className="font-accent text-5xl sm:text-6xl text-gn-gold lowercase">packages</span>
               </h2>
-              <p className="text-sm text-zinc-300">
+              <p className="text-sm text-zinc-600">
                 Choose your coaching tier and duration. Each tier pairs you with a dedicated certified coach.
               </p>
             </div>
 
-            <div className="inline-flex bg-gn-black border border-gn-border p-1">
+            <div className="inline-flex bg-white border border-gn-border p-1 shadow-sm">
               {DURATIONS.map((d) => (
                 <button
                   key={d.key}
@@ -99,7 +99,7 @@ export const PersonalTrainingSection: React.FC = () => {
                   className={`px-3 sm:px-4 py-2 text-xs font-mono uppercase tracking-wider transition-colors ${
                     duration === d.key
                       ? 'bg-gn-maroon text-white font-bold'
-                      : 'text-zinc-400 hover:text-white'
+                      : 'text-zinc-600 hover:text-zinc-900'
                   }`}
                 >
                   {d.label}
@@ -112,19 +112,19 @@ export const PersonalTrainingSection: React.FC = () => {
         <div className="space-y-5">
           {grouped.map((group, gIdx) => (
             <ScrollReveal effect="fade-up" delay={gIdx * 60} key={group.tier}>
-              <div className="bg-gn-black border border-gn-border p-5 space-y-4">
+              <div className="bg-white border border-gn-border p-5 space-y-4 shadow-sm">
                 <div className="flex items-center justify-between border-b border-gn-border pb-4">
                   <div className="flex items-center gap-3">
-                    <span className="font-heading text-2xl sm:text-3xl font-bold uppercase tracking-wider text-gn-gold">
+                    <span className="font-heading text-2xl sm:text-3xl font-bold uppercase tracking-wider text-gn-maroon">
                       {group.tier} TIER
                     </span>
                     {group.items.some((i) => i.isPopular) && (
-                      <span className="text-[10px] font-mono uppercase px-2.5 py-0.5 bg-gn-gold text-black font-bold">
+                      <span className="text-[10px] font-mono uppercase px-2.5 py-0.5 bg-[#F2B91D] text-black font-bold">
                         MOST POPULAR
                       </span>
                     )}
                   </div>
-                  <span className="text-xs font-mono text-zinc-400 uppercase">
+                  <span className="text-xs font-mono text-zinc-500 uppercase">
                     {group.items.length} {group.items.length === 1 ? 'Coach' : 'Coaches'}
                   </span>
                 </div>
@@ -137,11 +137,11 @@ export const PersonalTrainingSection: React.FC = () => {
                       <div
                         key={pkg.id}
                         className={`p-5 bg-gn-surface border flex flex-col justify-between gap-5 ${
-                          pkg.isPopular ? 'border-gn-gold/70' : 'border-gn-border'
+                          pkg.isPopular ? 'border-gn-maroon' : 'border-gn-border'
                         }`}
                       >
                         <div className="flex items-center gap-4">
-                          <div className="w-16 h-16 aspect-square flex-shrink-0 overflow-hidden border-2 border-gn-gold/60 bg-zinc-900">
+                          <div className="w-16 h-16 aspect-square flex-shrink-0 overflow-hidden border-2 border-gn-maroon/40 bg-zinc-100">
                             {photo ? (
                               <img
                                 src={photo}
@@ -155,13 +155,13 @@ export const PersonalTrainingSection: React.FC = () => {
                             )}
                           </div>
                           <div className="min-w-0">
-                            <div className="text-[10px] font-mono uppercase text-zinc-400">COACH</div>
-                            <div className="font-heading text-xl font-bold uppercase text-white truncate">
+                            <div className="text-[10px] font-mono uppercase text-zinc-500">COACH</div>
+                            <div className="font-heading text-xl font-bold uppercase text-zinc-900 truncate">
                               {pkg.trainerName}
                             </div>
-                            <div className="font-heading text-2xl font-bold text-gn-gold mt-0.5">
+                            <div className="font-heading text-2xl font-bold text-gn-maroon mt-0.5">
                               ₹{getPrice(pkg).toLocaleString('en-IN')}
-                              <span className="text-[11px] font-mono text-zinc-400 font-normal ml-1.5">
+                              <span className="text-[11px] font-mono text-zinc-500 font-normal ml-1.5">
                                 / {durationLabel}
                               </span>
                             </div>
@@ -170,7 +170,7 @@ export const PersonalTrainingSection: React.FC = () => {
 
                         <Link
                           href={`/contact?plan=${encodeURIComponent(`${pkg.tier} PT (${pkg.trainerName} - ${durationLabel})`)}`}
-                          className="block w-full text-center py-2.5 bg-gn-maroon hover:bg-gn-maroon/90 text-white text-xs font-mono uppercase tracking-widest font-bold transition-colors"
+                          className="block w-full text-center py-2.5 bg-gn-maroon hover:bg-gn-maroon-dark text-white text-xs font-mono uppercase tracking-widest font-bold transition-colors"
                         >
                           ENQUIRE / BOOK PT
                         </Link>

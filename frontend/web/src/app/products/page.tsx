@@ -257,7 +257,7 @@ export default function ProductsPage() {
                 className={`w-full flex items-center justify-between py-1.5 px-2 text-left transition-colors ${
                   isSelected
                     ? 'bg-gn-maroon text-white font-bold'
-                    : 'text-zinc-400 hover:text-white hover:bg-white/5'
+                    : 'text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100'
                 }`}
               >
                 <div className="flex items-center gap-2">
@@ -270,7 +270,7 @@ export default function ProductsPage() {
                   </div>
                   <span className="uppercase tracking-wide">{cat}</span>
                 </div>
-                <span className={`text-[10px] ${isSelected ? 'text-white/80' : 'text-zinc-600'}`}>
+                <span className={`text-[10px] ${isSelected ? 'text-zinc-900/80' : 'text-zinc-600'}`}>
                   {count}
                 </span>
               </button>
@@ -304,7 +304,7 @@ export default function ProductsPage() {
                 className={`w-full flex items-center justify-between py-1.5 px-2 text-left transition-colors ${
                   isSelected
                     ? 'bg-gn-gold/15 text-gn-gold font-bold border-l-2 border-gn-gold'
-                    : 'text-zinc-400 hover:text-white hover:bg-white/5'
+                    : 'text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100'
                 }`}
               >
                 <div className="flex items-center gap-2">
@@ -352,7 +352,7 @@ export default function ProductsPage() {
                 className={`w-full flex items-center justify-between py-1.5 px-2 text-left transition-colors ${
                   isSelected
                     ? 'bg-gn-gold/15 text-gn-gold font-bold border-l-2 border-gn-gold'
-                    : 'text-zinc-400 hover:text-white hover:bg-white/5'
+                    : 'text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100'
                 }`}
               >
                 <div className="flex items-center gap-1.5">
@@ -379,7 +379,7 @@ export default function ProductsPage() {
             onChange={(e) => setInStockOnly(e.target.checked)}
             className="accent-[#F2B91D] w-4 h-4 cursor-pointer"
           />
-          <span className="uppercase text-zinc-300 font-medium">In Stock Only</span>
+          <span className="uppercase text-zinc-700 font-medium">In Stock Only</span>
         </label>
       </div>
 
@@ -407,8 +407,8 @@ export default function ProductsPage() {
                 onClick={() => setSelectedForm(form.id)}
                 className={`w-full flex items-center justify-between py-1.5 px-2 text-left transition-colors ${
                   isSelected
-                    ? 'bg-gn-surface text-white font-bold border border-gn-gold'
-                    : 'text-zinc-400 hover:text-white hover:bg-white/5 border border-transparent'
+                    ? 'bg-gn-surface text-zinc-900 font-bold border border-gn-gold'
+                    : 'text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 border border-transparent'
                 }`}
               >
                 <span className="tracking-wide uppercase">{form.label}</span>
@@ -447,12 +447,12 @@ export default function ProductsPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="SEARCH SUPPLEMENTS, CREATINE, PROTEIN..."
-                className="w-full bg-gn-black border border-gn-border pl-9 pr-8 py-2.5 text-xs text-gn-ivory placeholder-zinc-600 focus:outline-none focus:border-gn-gold uppercase font-mono tracking-wide"
+                className="w-full bg-gn-black border border-gn-border pl-9 pr-8 py-2.5 text-xs text-gn-ivory placeholder-zinc-400 focus:outline-none focus:border-gn-gold uppercase font-mono tracking-wide"
               />
               {search && (
                 <button
                   onClick={() => setSearch('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-900"
                   aria-label="Clear search"
                 >
                   <CloseIcon className="w-3.5 h-3.5" />
@@ -498,7 +498,7 @@ export default function ProductsPage() {
               <span className="text-zinc-500 uppercase tracking-wider text-[10px]">Active Filters:</span>
 
               {selectedCat !== 'ALL' && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gn-surface border border-gn-border text-white uppercase">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gn-surface border border-gn-border text-zinc-900 uppercase">
                   Category: <strong className="text-gn-gold">{selectedCat}</strong>
                   <button onClick={() => setSelectedCat('ALL')} className="hover:text-red-400">
                     <CloseIcon className="w-3 h-3" />
@@ -507,7 +507,7 @@ export default function ProductsPage() {
               )}
 
               {selectedPriceRange !== 'ALL' && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gn-surface border border-gn-border text-white uppercase">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gn-surface border border-gn-border text-zinc-900 uppercase">
                   Price: <strong className="text-gn-gold">{PRICE_RANGES.find((p) => p.id === selectedPriceRange)?.label}</strong>
                   <button onClick={() => setSelectedPriceRange('ALL')} className="hover:text-red-400">
                     <CloseIcon className="w-3 h-3" />
@@ -516,7 +516,7 @@ export default function ProductsPage() {
               )}
 
               {inStockOnly && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gn-surface border border-gn-border text-white uppercase">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gn-surface border border-gn-border text-zinc-900 uppercase">
                   Status: <strong className="text-emerald-400">In Stock Only</strong>
                   <button onClick={() => setInStockOnly(false)} className="hover:text-red-400">
                     <CloseIcon className="w-3 h-3" />
@@ -525,7 +525,7 @@ export default function ProductsPage() {
               )}
 
               {selectedForm !== 'ALL' && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gn-surface border border-gn-border text-white uppercase">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gn-surface border border-gn-border text-zinc-900 uppercase">
                   Form: <strong className="text-gn-gold">{selectedForm}</strong>
                   <button onClick={() => setSelectedForm('ALL')} className="hover:text-red-400">
                     <CloseIcon className="w-3 h-3" />
@@ -534,7 +534,7 @@ export default function ProductsPage() {
               )}
 
               {minRating > 0 && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gn-surface border border-gn-border text-white uppercase">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gn-surface border border-gn-border text-zinc-900 uppercase">
                   Rating: <strong className="text-emerald-400">{minRating}★ &amp; Above</strong>
                   <button onClick={() => setMinRating(0)} className="hover:text-red-400">
                     <CloseIcon className="w-3 h-3" />
@@ -543,7 +543,7 @@ export default function ProductsPage() {
               )}
 
               {search.trim() && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gn-surface border border-gn-border text-white uppercase">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gn-surface border border-gn-border text-zinc-900 uppercase">
                   Search: <strong className="text-gn-gold">&quot;{search}&quot;</strong>
                   <button onClick={() => setSearch('')} className="hover:text-red-400">
                     <CloseIcon className="w-3 h-3" />
@@ -576,7 +576,7 @@ export default function ProductsPage() {
               {activeFiltersCount > 0 && (
                 <button
                   onClick={resetAllFilters}
-                  className="text-[10px] font-mono text-zinc-400 hover:text-gn-gold uppercase underline"
+                  className="text-[10px] font-mono text-zinc-500 hover:text-gn-gold uppercase underline"
                 >
                   Clear All
                 </button>
@@ -589,10 +589,10 @@ export default function ProductsPage() {
           {/* Right Column: Products Catalog */}
           <main className="flex-1 w-full space-y-6">
             {/* Header info bar */}
-            <div className="flex items-center justify-between text-xs font-mono text-zinc-400 pb-2 border-b border-gn-border/50">
+            <div className="flex items-center justify-between text-xs font-mono text-zinc-500 pb-2 border-b border-gn-border/50">
               <div>
-                SHOWING <strong className="text-white">{filtered.length}</strong> OF{' '}
-                <strong className="text-white">{products.length}</strong> SUPPLEMENTS
+                SHOWING <strong className="text-zinc-900">{filtered.length}</strong> OF{' '}
+                <strong className="text-zinc-900">{products.length}</strong> SUPPLEMENTS
               </div>
               <div className="hidden sm:block text-[11px] text-zinc-500 uppercase">
                 100% Genuine Importer Hologram Guaranteed
@@ -601,16 +601,16 @@ export default function ProductsPage() {
 
             {/* Empty State */}
             {!catalogLoaded ? (
-              <div className="p-16 text-center bg-gn-surface border border-gn-border font-mono text-xs text-zinc-400 uppercase">
+              <div className="p-16 text-center bg-gn-surface border border-gn-border font-mono text-xs text-zinc-500 uppercase">
                 LOADING LIVE PRODUCTS...
               </div>
             ) : filtered.length === 0 ? (
               <div className="p-12 text-center bg-gn-surface border border-gn-border space-y-4">
                 <FilterIcon className="w-10 h-10 text-zinc-600 mx-auto" />
-                <h4 className="font-heading text-xl font-bold uppercase text-white">
+                <h4 className="font-heading text-xl font-bold uppercase text-zinc-900">
                   No Supplements Found
                 </h4>
-                <p className="text-xs font-mono text-zinc-400 max-w-md mx-auto">
+                <p className="text-xs font-mono text-zinc-500 max-w-md mx-auto">
                   We couldn&apos;t find any supplements matching your selected category, price, or stock filters.
                 </p>
                 <button
@@ -650,7 +650,7 @@ export default function ProductsPage() {
                             </div>
                           )}
                           {!prod.inStock && (
-                            <div className="bg-zinc-800 text-zinc-300 font-mono text-[8px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 uppercase tracking-wider">
+                            <div className="bg-zinc-800 text-zinc-700 font-mono text-[8px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 uppercase tracking-wider">
                               OUT OF STOCK
                             </div>
                           )}
@@ -681,7 +681,7 @@ export default function ProductsPage() {
                             className={`p-1 sm:p-1.5 border transition-all ${
                               isInWishlist(prod.id)
                                 ? 'bg-red-600 border-red-500 text-white shadow-md'
-                                : 'bg-black/75 hover:bg-black border-white/20 text-white hover:text-red-400'
+                                : 'bg-black/75 hover:bg-black border-zinc-200 text-white hover:text-red-400'
                             }`}
                             title={isInWishlist(prod.id) ? 'Remove from Wishlist' : 'Add to Wishlist'}
                             aria-label="Wishlist"
@@ -705,7 +705,7 @@ export default function ProductsPage() {
                       {/* Product Details */}
                       <div className="p-2.5 sm:p-5 space-y-2 sm:space-y-3 flex-1 flex flex-col justify-between">
                         <div>
-                          <div className="flex items-center justify-between gap-1 text-[9px] sm:text-[10px] font-mono uppercase text-zinc-400 font-medium tracking-wider">
+                          <div className="flex items-center justify-between gap-1 text-[9px] sm:text-[10px] font-mono uppercase text-zinc-500 font-medium tracking-wider">
                             <span className="truncate">{prod.category}</span>
                             <span className="hidden sm:inline">{prod.form}</span>
                           </div>
@@ -722,7 +722,7 @@ export default function ProductsPage() {
                             <span className="font-heading font-bold text-lg sm:text-2xl text-gn-gold">
                               ₹{(prod.pricePaise / 100).toLocaleString('en-IN')}
                             </span>
-                            <span className="text-[10px] sm:text-xs font-mono font-medium text-zinc-400 line-through">
+                            <span className="text-[10px] sm:text-xs font-mono font-medium text-zinc-500 line-through">
                               ₹{(prod.mrpPaise / 100).toLocaleString('en-IN')}
                             </span>
                           </div>
@@ -792,7 +792,7 @@ export default function ProductsPage() {
               </div>
               <button
                 onClick={() => setMobileDrawerOpen(false)}
-                className="p-1.5 text-zinc-400 hover:text-white hover:bg-white/10 transition-colors"
+                className="p-1.5 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 transition-colors"
                 aria-label="Close filters"
               >
                 <CloseIcon className="w-5 h-5" />
@@ -815,7 +815,7 @@ export default function ProductsPage() {
               {activeFiltersCount > 0 && (
                 <button
                   onClick={resetAllFilters}
-                  className="w-full py-2 text-center text-xs font-mono text-zinc-400 hover:text-white uppercase"
+                  className="w-full py-2 text-center text-xs font-mono text-zinc-500 hover:text-zinc-900 uppercase"
                 >
                   Clear All Filters
                 </button>

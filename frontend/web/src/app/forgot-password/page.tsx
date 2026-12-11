@@ -83,7 +83,7 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0A0A] text-[#F4EFE8]">
+    <div className="min-h-screen bg-[#F8FAFC] text-zinc-900">
       <PageHeaderBanner
         title="RESET"
         accentWord="Password"
@@ -94,7 +94,7 @@ export default function ForgotPasswordPage() {
       />
 
       <div className="max-w-md mx-auto px-6 py-16">
-        <div className="bg-[#161313] border-2 border-white/10 p-8 shadow-2xl relative">
+        <div className="bg-white border-2 border-zinc-200 p-8 shadow-2xl relative">
           <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#7A1F25] via-[#F2B91D] to-[#7A1F25]" />
 
           {step === 'DONE' ? (
@@ -102,10 +102,10 @@ export default function ForgotPasswordPage() {
               <div className="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 mx-auto flex items-center justify-center font-bold text-xl">
                 ✓
               </div>
-              <h2 className="font-heading text-2xl font-bold uppercase text-white tracking-wide">
+              <h2 className="font-heading text-2xl font-bold uppercase text-zinc-900 tracking-wide">
                 PASSWORD UPDATED
               </h2>
-              <p className="text-xs font-mono text-zinc-300">
+              <p className="text-xs font-mono text-zinc-700">
                 Your password has been reset successfully. You can now sign in with your new password.
               </p>
               <Link
@@ -118,10 +118,10 @@ export default function ForgotPasswordPage() {
           ) : (
             <>
               <div className="mb-6 text-center">
-                <h2 className="font-heading text-3xl font-bold uppercase text-white tracking-wide">
+                <h2 className="font-heading text-3xl font-bold uppercase text-zinc-900 tracking-wide">
                   {step === 'REQUEST' ? 'FORGOT PASSWORD' : 'VERIFY OTP & RESET'}
                 </h2>
-                <p className="text-xs text-zinc-400 font-sans mt-1">
+                <p className="text-xs text-zinc-500 font-sans mt-1">
                   {step === 'REQUEST'
                     ? 'Enter your registered email to receive a 6-digit OTP.'
                     : `Enter the 6-digit OTP sent to ${email}`}
@@ -138,7 +138,7 @@ export default function ForgotPasswordPage() {
                 <div className="p-3 mb-5 bg-emerald-950/60 border border-emerald-700 text-emerald-300 text-xs font-mono space-y-1">
                   <div>{info}</div>
                   {devOtpHint && (
-                    <div className="text-[#F2B91D] font-bold">
+                    <div className="text-[#B91C1C] font-bold">
                       DEV TEST OTP: {devOtpHint}
                     </div>
                   )}
@@ -148,7 +148,7 @@ export default function ForgotPasswordPage() {
               {step === 'REQUEST' ? (
                 <form onSubmit={handleRequestOtp} className="space-y-4 font-sans text-xs">
                   <div>
-                    <label className="block text-zinc-200 font-heading uppercase tracking-wider font-bold mb-1">
+                    <label className="block text-zinc-700 font-heading uppercase tracking-wider font-bold mb-1">
                       REGISTERED EMAIL *
                     </label>
                     <input
@@ -157,7 +157,7 @@ export default function ForgotPasswordPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="athlete@gymnation.in"
-                      className="w-full bg-[#0B0A0A] border border-white/20 px-3.5 py-2.5 text-white placeholder-zinc-600 focus:outline-none focus:border-[#F2B91D] font-mono text-xs"
+                      className="w-full bg-[#F8FAFC] border border-zinc-200 px-3.5 py-2.5 text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#B91C1C] font-mono text-xs"
                     />
                   </div>
 
@@ -172,7 +172,7 @@ export default function ForgotPasswordPage() {
               ) : (
                 <form onSubmit={handleResetPassword} className="space-y-4 font-sans text-xs">
                   <div>
-                    <label className="block text-zinc-200 font-heading uppercase tracking-wider font-bold mb-1">
+                    <label className="block text-zinc-700 font-heading uppercase tracking-wider font-bold mb-1">
                       6-DIGIT OTP *
                     </label>
                     <input
@@ -182,12 +182,12 @@ export default function ForgotPasswordPage() {
                       value={otp}
                       onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
                       placeholder="123456"
-                      className="w-full bg-[#0B0A0A] border border-white/20 px-3.5 py-2.5 text-white placeholder-zinc-600 focus:outline-none focus:border-[#F2B91D] font-mono text-sm tracking-[0.35em] text-center"
+                      className="w-full bg-[#F8FAFC] border border-zinc-200 px-3.5 py-2.5 text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#B91C1C] font-mono text-sm tracking-[0.35em] text-center"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-zinc-200 font-heading uppercase tracking-wider font-bold mb-1">
+                    <label className="block text-zinc-700 font-heading uppercase tracking-wider font-bold mb-1">
                       NEW PASSWORD *
                     </label>
                     <input
@@ -197,12 +197,12 @@ export default function ForgotPasswordPage() {
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full bg-[#0B0A0A] border border-white/20 px-3.5 py-2.5 text-white placeholder-zinc-600 focus:outline-none focus:border-[#F2B91D] font-mono text-xs"
+                      className="w-full bg-[#F8FAFC] border border-zinc-200 px-3.5 py-2.5 text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#B91C1C] font-mono text-xs"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-zinc-200 font-heading uppercase tracking-wider font-bold mb-1">
+                    <label className="block text-zinc-700 font-heading uppercase tracking-wider font-bold mb-1">
                       CONFIRM PASSWORD *
                     </label>
                     <input
@@ -212,7 +212,7 @@ export default function ForgotPasswordPage() {
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full bg-[#0B0A0A] border border-white/20 px-3.5 py-2.5 text-white placeholder-zinc-600 focus:outline-none focus:border-[#F2B91D] font-mono text-xs"
+                      className="w-full bg-[#F8FAFC] border border-zinc-200 px-3.5 py-2.5 text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#B91C1C] font-mono text-xs"
                     />
                   </div>
 
@@ -232,15 +232,15 @@ export default function ForgotPasswordPage() {
                       setError(null);
                       setStep('REQUEST');
                     }}
-                    className="w-full py-2 border border-white/15 text-zinc-400 hover:text-white font-mono text-[11px] uppercase tracking-wider"
+                    className="w-full py-2 border border-zinc-200 text-zinc-500 hover:text-zinc-900 font-mono text-[11px] uppercase tracking-wider"
                   >
                     &larr; CHANGE EMAIL / RESEND OTP
                   </button>
                 </form>
               )}
 
-              <div className="mt-6 pt-4 border-t border-white/10 text-center text-xs font-sans">
-                <Link href="/login" className="text-[#F2B91D] font-bold uppercase tracking-wider hover:underline">
+              <div className="mt-6 pt-4 border-t border-zinc-200 text-center text-xs font-sans">
+                <Link href="/login" className="text-[#B91C1C] font-bold uppercase tracking-wider hover:underline">
                   &larr; Back to Sign In
                 </Link>
               </div>

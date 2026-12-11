@@ -101,8 +101,8 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ showHeader = tru
               <h2 className="font-heading text-4xl sm:text-6xl font-bold uppercase tracking-wide text-gn-ivory mt-1">
                 GET IN <span className="font-accent text-5xl sm:text-7xl text-gn-gold lowercase select-none">Touch</span>
               </h2>
-              <div className="text-xs font-mono uppercase tracking-wider text-zinc-400 mt-1">
-                WE'RE HERE TO HELP YOU UNLOCK YOUR PEAK DISCIPLINE
+              <div className="text-xs font-mono uppercase tracking-wider text-zinc-600 mt-1">
+                WE&apos;RE HERE TO HELP YOU UNLOCK YOUR PEAK DISCIPLINE
               </div>
             </div>
           </ScrollReveal>
@@ -113,55 +113,55 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ showHeader = tru
           {/* Left Column: Contact Cards & Google Maps (5 cols) */}
           <ScrollReveal effect="fade-left" delay={100} className="lg:col-span-5">
             <div className="space-y-6">
-            <div className="p-6 bg-gn-black border border-gn-border space-y-4 text-xs font-mono">
+            <div className="p-6 bg-gn-black border border-gn-border space-y-4 text-xs font-mono shadow-sm">
               <div className="flex items-start gap-3">
-                <MapPinIcon className="w-4 h-4 text-[#F2B91D] mt-1 shrink-0" />
+                <MapPinIcon className="w-4 h-4 text-gn-maroon mt-1 shrink-0" />
                 <div>
-                  <div className="text-[10px] text-[#F2B91D] uppercase tracking-widest font-semibold">FACILITY ADDRESS</div>
-                  <div className="font-medium text-white uppercase mt-1 leading-relaxed text-xs sm:text-sm">
+                  <div className="text-[10px] text-gn-maroon uppercase tracking-widest font-semibold">FACILITY ADDRESS</div>
+                  <div className="font-medium text-zinc-900 uppercase mt-1 leading-relaxed text-xs sm:text-sm">
                     GymNation Floor, Bhatar Main Road, Near Bhatar Char Rasta, Surat, Gujarat 395017, India
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 pt-3 border-t border-gn-border/50">
-                <PhoneIcon className="w-4 h-4 text-[#F2B91D] mt-1 shrink-0" />
+              <div className="flex items-start gap-3 pt-3 border-t border-gn-border">
+                <PhoneIcon className="w-4 h-4 text-gn-maroon mt-1 shrink-0" />
                 <div>
-                  <div className="text-[10px] text-[#F2B91D] uppercase tracking-widest font-semibold">DIRECT PHONE DESK</div>
-                  <a href="tel:+918511031349" className="font-semibold text-[#F2B91D] hover:underline transition-colors block mt-1 text-sm sm:text-base">
+                  <div className="text-[10px] text-gn-maroon uppercase tracking-widest font-semibold">DIRECT PHONE DESK</div>
+                  <a href="tel:+918511031349" className="font-semibold text-zinc-900 hover:text-gn-maroon transition-colors block mt-1 text-sm sm:text-base">
                     +91 85110 31349
                   </a>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 pt-3 border-t border-gn-border/50">
-                <WhatsAppIcon className="w-4 h-4 text-[#25D366] mt-1 shrink-0" />
+              <div className="flex items-start gap-3 pt-3 border-t border-gn-border">
+                <WhatsAppIcon className="w-4 h-4 text-emerald-600 mt-1 shrink-0" />
                 <div>
-                  <div className="text-[10px] text-[#25D366] uppercase tracking-widest font-semibold">OFFICIAL WHATSAPP SUPPORT</div>
+                  <div className="text-[10px] text-emerald-700 uppercase tracking-widest font-semibold">OFFICIAL WHATSAPP SUPPORT</div>
                   <a
                     href="https://wa.me/918511031349"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-semibold text-[#25D366] hover:underline transition-colors block mt-1 text-sm sm:text-base"
+                    className="font-semibold text-emerald-700 hover:underline transition-colors block mt-1 text-sm sm:text-base"
                   >
                     +91 85110 31349 &bull; Chat with Reception &rarr;
                   </a>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 pt-3 border-t border-gn-border/50">
-                <MailIcon className="w-4 h-4 text-[#F2B91D] mt-1 shrink-0" />
+              <div className="flex items-start gap-3 pt-3 border-t border-gn-border">
+                <MailIcon className="w-4 h-4 text-gn-maroon mt-1 shrink-0" />
                 <div>
-                  <div className="text-[10px] text-zinc-400 uppercase tracking-widest font-semibold">EMAIL SUPPORT</div>
-                  <a href="mailto:info@gymnation.in" className="font-medium text-white hover:text-[#F2B91D] transition-colors block mt-1 text-xs sm:text-sm">
+                  <div className="text-[10px] text-zinc-500 uppercase tracking-widest font-semibold">EMAIL SUPPORT</div>
+                  <a href="mailto:info@gymnation.in" className="font-medium text-zinc-900 hover:text-gn-maroon transition-colors block mt-1 text-xs sm:text-sm">
                     INFO@GYMNATION.IN
                   </a>
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-gn-border/50">
-                <div className="text-[10px] text-[#F2B91D] uppercase tracking-widest font-semibold">OPERATING TIMINGS</div>
-                <div className="text-white font-heading font-bold text-sm uppercase mt-1">
+              <div className="pt-3 border-t border-gn-border">
+                <div className="text-[10px] text-gn-maroon uppercase tracking-widest font-semibold">OPERATING TIMINGS</div>
+                <div className="text-zinc-900 font-heading font-bold text-sm uppercase mt-1">
                   MONDAY – SUNDAY: 6:00 AM – 10:00 PM
                 </div>
               </div>
@@ -172,7 +172,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ showHeader = tru
               <iframe
                 title="GymNation Bhatar Surat Location Map"
                 src="https://maps.google.com/maps?q=Bhatar,Surat,Gujarat&t=&z=14&ie=UTF8&iwloc=&output=embed"
-                className="w-full h-full border-0 grayscale invert contrast-125 opacity-80 hover:opacity-100 transition-opacity"
+                className="w-full h-full border-0 transition-opacity"
                 loading="lazy"
               />
             </div>
@@ -181,11 +181,11 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ showHeader = tru
 
           {/* Right Column: Lead Capture Form (7 cols) */}
           <ScrollReveal effect="fade-right" delay={200} className="lg:col-span-7">
-            <div className="bg-gn-black border border-gn-border p-6 sm:p-8">
-            <h3 className="font-heading text-2xl font-bold uppercase text-white tracking-wide mb-2">
+            <div className="bg-gn-black border border-gn-border p-6 sm:p-8 shadow-sm">
+            <h3 className="font-heading text-2xl font-bold uppercase text-zinc-900 tracking-wide mb-2">
               CLAIM A FREE 1-DAY GYM PASS & COUNSELING
             </h3>
-            <p className="text-xs text-zinc-300 font-mono font-medium uppercase mb-6">
+            <p className="text-xs text-zinc-600 font-mono font-medium uppercase mb-6">
               FILL OUT THE FORM BELOW AND OUR SENIOR TRAINER AT BHATAR WILL CALL YOU WITHIN 2 HOURS.
             </p>
 
@@ -193,8 +193,8 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ showHeader = tru
               <div
                 className={`p-4 mb-6 border text-xs font-mono uppercase ${
                   feedback.type === 'success'
-                    ? 'bg-green-950/60 border-green-800 text-green-300'
-                    : 'bg-red-950/60 border-red-800 text-red-300'
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                    : 'bg-red-50 border-red-200 text-red-700'
                 }`}
               >
                 {feedback.message}
@@ -292,7 +292,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ showHeader = tru
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-3.5 bg-gn-gold hover:bg-yellow-400 text-gn-black font-sans font-bold text-xs uppercase tracking-wider transition-colors shadow-lg disabled:opacity-50"
+                className="w-full py-3.5 bg-gn-maroon hover:bg-gn-maroon-dark text-white font-sans font-bold text-xs uppercase tracking-wider transition-colors shadow-md disabled:opacity-50"
               >
                 {submitting ? 'SENDING INQUIRY...' : 'REQUEST 1-DAY PASS & COACH CONSULTATION'}
               </button>

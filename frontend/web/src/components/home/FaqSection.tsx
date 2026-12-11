@@ -100,18 +100,18 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ showHeader = true }) => 
                     onClick={() => toggle(idx)}
                     className="w-full py-5 px-3 flex items-center justify-between text-left group"
                   >
-                    <span className="font-heading text-base sm:text-lg font-bold uppercase tracking-wide text-white group-hover:text-gn-gold transition-colors">
+                    <span className="font-heading text-base sm:text-lg font-bold uppercase tracking-wide text-zinc-900 group-hover:text-gn-maroon transition-colors">
                       {item.q}
                     </span>
                     <ChevronDownIcon
-                      className={`w-5 h-5 text-gn-gold shrink-0 transition-transform duration-300 ${
+                      className={`w-5 h-5 text-gn-maroon shrink-0 transition-transform duration-300 ${
                         isOpen ? 'rotate-180' : ''
                       }`}
                     />
                   </button>
 
                   {isOpen && (
-                    <div className="px-3 pb-6 text-sm sm:text-base text-zinc-300 font-normal leading-relaxed animate-fadeIn">
+                    <div className="px-3 pb-6 text-sm sm:text-base text-zinc-600 font-normal leading-relaxed animate-fadeIn">
                       {item.a}
                     </div>
                   )}

@@ -3,8 +3,8 @@
 @tailwind utilities;
 
 :root {
-  --background: #0B0A0A;
-  --foreground: #F4EFE8;
+  --background: #FFFFFF;
+  --foreground: #0F172A;
 }
 
 html {
@@ -31,13 +31,13 @@ body {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0B0A0A;
+  background: #F8FAFC;
 }
 ::-webkit-scrollbar-thumb {
-  background: #2E2627;
+  background: #CBD5E1;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #7A1F25;
+  background: #B91C1C;
 }
 
 @keyframes marquee {

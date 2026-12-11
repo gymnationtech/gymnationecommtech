@@ -219,7 +219,7 @@ export const CheckoutModal: React.FC = () => {
               100% AUTHENTIC SUPPLEMENTS DIRECT FROM SURAT HUB
             </span>
           </div>
-          <button onClick={() => setIsCheckoutOpen(false)} className="p-1 text-zinc-400 hover:text-white">
+          <button onClick={() => setIsCheckoutOpen(false)} className="p-1 text-zinc-500 hover:text-zinc-900">
             <CloseIcon className="w-5 h-5" />
           </button>
         </div>
@@ -235,7 +235,7 @@ export const CheckoutModal: React.FC = () => {
             <div className="text-sm text-gn-gold font-bold">
               ORDER NUMBER: {confirmedOrder.orderNumber}
             </div>
-            <p className="text-xs text-zinc-300 max-w-md mx-auto uppercase leading-relaxed">
+            <p className="text-xs text-zinc-700 max-w-md mx-auto uppercase leading-relaxed">
               THANK YOU, {confirmedOrder.shippingAddress?.name}! A CONFIRMATION RECEIPT AND
               SHIPROCKET TRACKING DETAILS WILL BE SENT TO {confirmedOrder.guestPhone || confirmedOrder.guestEmail}.
             </p>
@@ -269,12 +269,12 @@ export const CheckoutModal: React.FC = () => {
 
             {/* Customer Details */}
             <div className="space-y-3">
-              <div className="text-[10px] text-zinc-400 uppercase tracking-widest border-b border-gn-border pb-1">
+              <div className="text-[10px] text-zinc-500 uppercase tracking-widest border-b border-gn-border pb-1">
                 01. CONTACT INFORMATION
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="text-zinc-400 uppercase block mb-1">FULL NAME *</label>
+                  <label className="text-zinc-500 uppercase block mb-1">FULL NAME *</label>
                   <input
                     type="text"
                     required
@@ -285,7 +285,7 @@ export const CheckoutModal: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-zinc-400 uppercase block mb-1">PHONE NUMBER *</label>
+                  <label className="text-zinc-500 uppercase block mb-1">PHONE NUMBER *</label>
                   <input
                     type="tel"
                     required
@@ -297,7 +297,7 @@ export const CheckoutModal: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-zinc-400 uppercase block mb-1">EMAIL ADDRESS *</label>
+                  <label className="text-zinc-500 uppercase block mb-1">EMAIL ADDRESS *</label>
                   <input
                     type="email"
                     required
@@ -312,11 +312,11 @@ export const CheckoutModal: React.FC = () => {
 
             {/* Shipping Address */}
             <div className="space-y-3">
-              <div className="text-[10px] text-zinc-400 uppercase tracking-widest border-b border-gn-border pb-1">
+              <div className="text-[10px] text-zinc-500 uppercase tracking-widest border-b border-gn-border pb-1">
                 02. DELIVERY ADDRESS
               </div>
               <div>
-                <label className="text-zinc-400 uppercase block mb-1">FLAT / STREET / LANDMARK *</label>
+                <label className="text-zinc-500 uppercase block mb-1">FLAT / STREET / LANDMARK *</label>
                 <input
                   type="text"
                   required
@@ -329,7 +329,7 @@ export const CheckoutModal: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="text-zinc-400 uppercase block mb-1">PINCODE *</label>
+                  <label className="text-zinc-500 uppercase block mb-1">PINCODE *</label>
                   <input
                     type="text"
                     required
@@ -346,7 +346,7 @@ export const CheckoutModal: React.FC = () => {
                   )}
                 </div>
                 <div>
-                  <label className="text-zinc-400 uppercase block mb-1">CITY *</label>
+                  <label className="text-zinc-500 uppercase block mb-1">CITY *</label>
                   <input
                     type="text"
                     required
@@ -356,7 +356,7 @@ export const CheckoutModal: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-zinc-400 uppercase block mb-1">STATE *</label>
+                  <label className="text-zinc-500 uppercase block mb-1">STATE *</label>
                   <input
                     type="text"
                     required
@@ -370,7 +370,7 @@ export const CheckoutModal: React.FC = () => {
 
             {/* Payment Method Selector */}
             <div className="space-y-3">
-              <div className="text-[10px] text-zinc-400 uppercase tracking-widest border-b border-gn-border pb-1">
+              <div className="text-[10px] text-zinc-500 uppercase tracking-widest border-b border-gn-border pb-1">
                 03. PAYMENT PREFERENCE
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -380,11 +380,11 @@ export const CheckoutModal: React.FC = () => {
                   className={`p-3 text-left border uppercase font-mono ${
                     paymentMethod === 'ONLINE'
                       ? 'border-gn-gold bg-gn-maroon/20 text-gn-gold'
-                      : 'border-gn-border bg-gn-black text-zinc-400'
+                      : 'border-gn-border bg-gn-black text-zinc-500'
                   }`}
                 >
                   <div className="font-bold text-xs">ONLINE RAZORPAY</div>
-                  <div className="text-[10px] text-zinc-400 mt-0.5">UPI, Cards, NetBanking</div>
+                  <div className="text-[10px] text-zinc-500 mt-0.5">UPI, Cards, NetBanking</div>
                 </button>
 
                 <button
@@ -393,11 +393,11 @@ export const CheckoutModal: React.FC = () => {
                   className={`p-3 text-left border uppercase font-mono ${
                     paymentMethod === 'COD'
                       ? 'border-gn-gold bg-gn-maroon/20 text-gn-gold'
-                      : 'border-gn-border bg-gn-black text-zinc-400'
+                      : 'border-gn-border bg-gn-black text-zinc-500'
                   }`}
                 >
                   <div className="font-bold text-xs">CASH ON DELIVERY</div>
-                  <div className="text-[10px] text-zinc-400 mt-0.5">Pay upon package arrival</div>
+                  <div className="text-[10px] text-zinc-500 mt-0.5">Pay upon package arrival</div>
                 </button>
 
                 {isSurat && (
@@ -407,11 +407,11 @@ export const CheckoutModal: React.FC = () => {
                     className={`p-3 text-left border uppercase font-mono ${
                       paymentMethod === 'STORE_PICKUP'
                         ? 'border-gn-gold bg-gn-maroon/20 text-gn-gold'
-                        : 'border-gn-border bg-gn-black text-zinc-400'
+                        : 'border-gn-border bg-gn-black text-zinc-500'
                     }`}
                   >
                     <div className="font-bold text-xs text-green-400">SURAT STORE PICKUP</div>
-                    <div className="text-[10px] text-zinc-400 mt-0.5">₹0 shipping fee (Adajan)</div>
+                    <div className="text-[10px] text-zinc-500 mt-0.5">₹0 shipping fee (Adajan)</div>
                   </button>
                 )}
               </div>
@@ -443,7 +443,7 @@ export const CheckoutModal: React.FC = () => {
 
             {/* Totals Summary */}
             <div className="p-4 bg-gn-black border border-gn-border space-y-2">
-              <div className="flex justify-between text-zinc-400">
+              <div className="flex justify-between text-zinc-500">
                 <span>SUBTOTAL:</span>
                 <span>₹{(subtotalPaise / 100).toLocaleString('en-IN')}</span>
               </div>
@@ -453,7 +453,7 @@ export const CheckoutModal: React.FC = () => {
                   <span>-₹{(discountPaise / 100).toLocaleString('en-IN')}</span>
                 </div>
               )}
-              <div className="flex justify-between text-zinc-400">
+              <div className="flex justify-between text-zinc-500">
                 <span>SHIPPING FEE:</span>
                 <span>{shippingFeePaise === 0 ? 'FREE' : `₹${shippingFeePaise / 100}`}</span>
               </div>

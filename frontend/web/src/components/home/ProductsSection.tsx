@@ -157,7 +157,7 @@ export const ProductsSection: React.FC = () => {
 
             <Link
               href="/products"
-              className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-gn-gold hover:text-white transition-colors border-b border-gn-gold/50 pb-1 font-semibold"
+              className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-gn-maroon hover:text-zinc-900 transition-colors border-b border-gn-maroon/50 pb-1 font-semibold"
             >
               <span>VIEW ALL SUPPLEMENTS</span>
               <span>&rarr;</span>
@@ -175,7 +175,7 @@ export const ProductsSection: React.FC = () => {
             return (
               <ScrollReveal effect="fade-up" delay={idx * 120} key={prod.id}>
                 <div
-                  className="bg-gn-surface border border-gn-border group hover:border-gn-gold transition-colors flex flex-col justify-between h-full"
+                  className="bg-white border border-gn-border group hover:border-gn-maroon hover:shadow-lg transition-all flex flex-col justify-between h-full shadow-sm"
                 >
                   {/* Image on Clean White Studio Background */}
                   <div className="relative aspect-square overflow-hidden bg-white p-2 sm:p-4 flex items-center justify-center">
@@ -191,7 +191,7 @@ export const ProductsSection: React.FC = () => {
                       </div>
                     )}
                     <div className="absolute top-2 right-2 sm:top-3 sm:right-3 flex items-center gap-1 sm:gap-1.5">
-                      <div className="bg-gn-black border border-gn-border text-gn-gold font-mono text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5">
+                      <div className="bg-zinc-900 text-white font-mono text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5">
                         -{discountPercent}%
                       </div>
                       <button
@@ -202,7 +202,7 @@ export const ProductsSection: React.FC = () => {
                         className={`p-1 sm:p-1.5 border transition-all ${
                           isInWishlist(prod.id)
                             ? 'bg-red-600 border-red-500 text-white shadow-md'
-                            : 'bg-black/75 hover:bg-black border-white/20 text-white hover:text-red-400'
+                            : 'bg-white/95 hover:bg-zinc-100 border-zinc-300 text-zinc-700 hover:text-red-600'
                         }`}
                         title={isInWishlist(prod.id) ? 'Remove from Wishlist' : 'Add to Wishlist'}
                         aria-label="Wishlist"
@@ -226,20 +226,20 @@ export const ProductsSection: React.FC = () => {
                   {/* Details */}
                   <div className="p-2.5 sm:p-5 space-y-2 sm:space-y-3 flex-1 flex flex-col justify-between">
                     <div>
-                      <div className="text-[9px] sm:text-[10px] font-mono uppercase text-zinc-400 font-medium tracking-wider truncate">
+                      <div className="text-[9px] sm:text-[10px] font-mono uppercase text-zinc-500 font-medium tracking-wider truncate">
                         {prod.category}
                       </div>
                       <Link
                         href={`/products/${prod.slug}`}
-                        className="font-heading font-bold text-sm sm:text-lg text-gn-ivory hover:text-gn-gold transition-colors uppercase tracking-wide line-clamp-2 block mt-0.5 sm:mt-1"
+                        className="font-heading font-bold text-sm sm:text-lg text-zinc-900 hover:text-gn-maroon transition-colors uppercase tracking-wide line-clamp-2 block mt-0.5 sm:mt-1"
                       >
                         {prod.name}
                       </Link>
                     </div>
 
-                    <div className="space-y-2 sm:space-y-3 pt-2 border-t border-gn-border/50">
+                    <div className="space-y-2 sm:space-y-3 pt-2 border-t border-gn-border">
                       <div className="flex items-baseline gap-1.5 sm:gap-2">
-                        <span className="font-heading font-bold text-lg sm:text-2xl text-gn-gold">
+                        <span className="font-heading font-bold text-lg sm:text-2xl text-gn-maroon">
                           ₹{(prod.pricePaise / 100).toLocaleString('en-IN')}
                         </span>
                         <span className="text-[10px] sm:text-xs font-mono font-medium text-zinc-400 line-through">

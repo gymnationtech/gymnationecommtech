@@ -79,16 +79,16 @@ export const TestimonialSection: React.FC<TestimonialSectionProps> = ({ showHead
                     ))}
                   </div>
 
-                  <p className="text-sm sm:text-base text-zinc-300 font-normal leading-relaxed italic">
+                  <p className="text-sm sm:text-base text-zinc-600 font-normal leading-relaxed italic">
                     &ldquo;{t.quote}&rdquo;
                   </p>
                 </div>
 
-                <div className="pt-4 border-t border-gn-border/60">
-                  <div className="font-heading font-bold text-xl text-white uppercase tracking-wider">
+                <div className="pt-4 border-t border-gn-border">
+                  <div className="font-heading font-bold text-xl text-zinc-900 uppercase tracking-wider">
                     {t.name}
                   </div>
-                  <div className="text-xs font-mono font-medium text-gn-gold uppercase mt-0.5">
+                  <div className="text-xs font-mono font-medium text-gn-maroon uppercase mt-0.5">
                     {t.role}
                   </div>
                 </div>

@@ -152,24 +152,24 @@ export const HeroSlider: React.FC = () => {
 
   if (slides.length === 0) {
     return (
-      <section className="relative w-full min-h-[380px] flex items-center justify-center overflow-hidden bg-gn-black border-b border-gn-border px-6 py-16 text-center">
+      <section className="relative w-full min-h-[380px] flex items-center justify-center overflow-hidden bg-gn-surface border-b border-gn-border px-6 py-16 text-center">
         <div className="max-w-3xl mx-auto space-y-5">
-          <div className="text-xs font-mono uppercase tracking-[0.25em] text-gn-gold">
+          <div className="text-xs font-mono uppercase tracking-[0.25em] text-gn-maroon font-bold">
             GYMNATION • THE FITNESS HUB • BHATAR, SURAT
           </div>
-          <h1 className="font-heading text-4xl sm:text-6xl font-extrabold uppercase tracking-wide text-white">
+          <h1 className="font-heading text-4xl sm:text-6xl font-extrabold uppercase tracking-wide text-zinc-900">
             DISCIPLINE BUILDS FREEDOM
           </h1>
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
             <Link
               href="/products"
-              className="px-6 py-3 bg-[#F2B91D] hover:bg-white text-black font-heading font-bold text-xs uppercase tracking-widest transition-colors"
+              className="px-6 py-3 bg-gn-maroon hover:bg-gn-maroon-dark text-white font-heading font-bold text-xs uppercase tracking-widest transition-colors"
             >
               SHOP SUPPLEMENTS &rarr;
             </Link>
             <Link
               href="/membership"
-              className="px-6 py-3 border border-white/25 hover:border-[#F2B91D] text-white font-heading font-bold text-xs uppercase tracking-widest transition-colors"
+              className="px-6 py-3 border border-zinc-300 hover:border-gn-maroon text-zinc-900 font-heading font-bold text-xs uppercase tracking-widest transition-colors bg-white"
             >
               MEMBERSHIP PLANS
             </Link>
@@ -185,7 +185,7 @@ export const HeroSlider: React.FC = () => {
     <section
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className="relative w-full lg:min-h-[calc(100vh-140px)] lg:max-h-[620px] flex flex-col justify-between overflow-hidden bg-gn-black border-b border-gn-border px-4 sm:px-8 lg:px-16 py-4 sm:py-6 group"
+      className="relative w-full lg:min-h-[calc(100vh-140px)] lg:max-h-[620px] flex flex-col justify-between overflow-hidden bg-zinc-950 border-b border-gn-border px-4 sm:px-8 lg:px-16 py-4 sm:py-6 group"
     >
       {/* Background Banner Image - Vibrantly visible (60-70% opacity) */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -197,20 +197,20 @@ export const HeroSlider: React.FC = () => {
       />
 
       {/* Balanced Transparent Gradients: Keeps the gym interior clearly visible while preserving text readability */}
-      <div className="absolute inset-0 bg-gradient-to-r from-gn-black/85 via-gn-black/55 to-gn-black/75 pointer-events-none" />
-      <div className="absolute inset-0 bg-gradient-to-t from-gn-black via-transparent to-black/40 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/55 to-black/70 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/40 pointer-events-none" />
 
       {/* Subtle Atmospheric Red/Gold Ambient Glows */}
       <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-gn-maroon/25 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-10 right-10 w-96 h-96 bg-gn-gold/15 rounded-full blur-[160px] pointer-events-none" />
+      <div className="absolute bottom-10 right-10 w-96 h-96 bg-[#F2B91D]/15 rounded-full blur-[160px] pointer-events-none" />
 
       {/* Main Slide Content Grid */}
       <div className="relative z-10 max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center flex-1">
         {/* Left Column: Typography, Eyebrow, CTAs (7 cols) */}
         <div className="lg:col-span-7 space-y-3 sm:space-y-4">
-          <div className="inline-flex items-center gap-2 border border-gn-border bg-gn-surface/90 px-3 py-1 shadow-md backdrop-blur-sm">
-            <span className="w-2 h-2 bg-gn-gold rounded-none inline-block animate-pulse" />
-            <span className="text-[10px] sm:text-xs font-mono uppercase tracking-widest text-gn-gold font-bold">
+          <div className="inline-flex items-center gap-2 border border-white/20 bg-black/75 px-3 py-1 shadow-md backdrop-blur-sm">
+            <span className="w-2 h-2 bg-[#F2B91D] rounded-none inline-block animate-pulse" />
+            <span className="text-[10px] sm:text-xs font-mono uppercase tracking-widest text-[#F2B91D] font-bold">
               {current.eyebrow}
             </span>
           </div>
@@ -219,12 +219,12 @@ export const HeroSlider: React.FC = () => {
             <h1 className="font-heading text-3xl sm:text-5xl lg:text-6xl font-bold uppercase tracking-wide text-white leading-[1.05] drop-shadow-[0_4px_16px_rgba(0,0,0,0.9)]">
               {current.heading}
             </h1>
-            <div className="font-accent text-4xl sm:text-5xl lg:text-6xl text-gn-gold -mt-1 lowercase select-none drop-shadow-[0_4px_20px_rgba(242,185,29,0.35)]">
+            <div className="font-accent text-4xl sm:text-5xl lg:text-6xl text-[#F2B91D] -mt-1 lowercase select-none drop-shadow-[0_4px_20px_rgba(242,185,29,0.35)]">
               {current.cursiveWord}
             </div>
           </div>
 
-          <p className="text-xs sm:text-sm text-zinc-200 max-w-lg font-normal leading-relaxed drop-shadow-md bg-black/40 backdrop-blur-[2px] p-2.5 border border-white/10 rounded-sm">
+          <p className="text-xs sm:text-sm text-zinc-100 max-w-lg font-normal leading-relaxed drop-shadow-md bg-black/45 backdrop-blur-[2px] p-2.5 border border-white/10 rounded-sm">
             {current.subText}
           </p>
 
@@ -232,13 +232,13 @@ export const HeroSlider: React.FC = () => {
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link
               href={current.ctaPrimaryHref}
-              className="px-6 sm:px-7 py-3 bg-gn-gold hover:bg-yellow-400 text-gn-black font-sans font-bold text-xs sm:text-sm tracking-wider uppercase transition-all shadow-lg shadow-gn-gold/20"
+              className="px-6 sm:px-7 py-3 bg-[#F2B91D] hover:bg-yellow-400 text-zinc-950 font-sans font-bold text-xs sm:text-sm tracking-wider uppercase transition-all shadow-lg"
             >
               {current.ctaPrimaryLabel}
             </Link>
             <Link
               href={current.ctaSecondaryHref}
-              className="px-6 sm:px-7 py-3 bg-gn-surface/90 hover:bg-gn-black border border-gn-border hover:border-gn-gold text-white font-sans font-semibold text-xs sm:text-sm tracking-wider uppercase transition-all shadow-md backdrop-blur-sm"
+              className="px-6 sm:px-7 py-3 bg-black/75 hover:bg-black border border-white/25 hover:border-[#F2B91D] text-white font-sans font-semibold text-xs sm:text-sm tracking-wider uppercase transition-all shadow-md backdrop-blur-sm"
             >
               {current.ctaSecondaryLabel}
             </Link>
@@ -262,18 +262,18 @@ export const HeroSlider: React.FC = () => {
             )}
 
             {/* Overlaid Floating Offer Badge */}
-            <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 bg-gn-surface/95 border-2 border-gn-maroon p-3 sm:p-4 text-center shadow-2xl max-w-[210px] sm:max-w-[240px] backdrop-blur-sm">
-              <div className="bg-gn-gold text-gn-black font-mono text-[8px] sm:text-[9px] font-bold px-2 py-0.5 uppercase tracking-widest inline-block mb-1">
+            <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 bg-zinc-950/95 border-2 border-gn-maroon p-3 sm:p-4 text-center shadow-2xl max-w-[210px] sm:max-w-[240px] backdrop-blur-sm">
+              <div className="bg-[#F2B91D] text-zinc-950 font-mono text-[8px] sm:text-[9px] font-bold px-2 py-0.5 uppercase tracking-widest inline-block mb-1">
                 ONLINE SPECIAL
               </div>
-              <div className="font-heading text-2xl sm:text-3xl font-bold uppercase text-gn-ivory tracking-wide leading-none">
+              <div className="font-heading text-2xl sm:text-3xl font-bold uppercase text-white tracking-wide leading-none">
                 {current.offerBadgeText}
               </div>
-              <div className="text-[10px] font-mono uppercase tracking-wider text-gn-gold font-medium mt-0.5">
+              <div className="text-[10px] font-mono uppercase tracking-wider text-[#F2B91D] font-medium mt-0.5">
                 {current.offerBadgeSubtext}
               </div>
               {current.couponCode && (
-                <div className="text-[9px] text-zinc-400 font-mono mt-0.5">
+                <div className="text-[9px] text-zinc-300 font-mono mt-0.5">
                   CODE: <strong className="text-white font-semibold">{current.couponCode}</strong>
                 </div>
               )}
@@ -293,12 +293,12 @@ export const HeroSlider: React.FC = () => {
               aria-label={`Go to slide ${idx + 1}`}
               className={`h-2 transition-all rounded-none ${
                 currentIndex === idx
-                  ? 'w-10 bg-gn-gold shadow-md'
+                  ? 'w-10 bg-[#F2B91D] shadow-md'
                   : 'w-3 bg-white/30 hover:bg-white/60'
               }`}
             />
           ))}
-          <span className="text-xs font-mono text-zinc-400 ml-2 font-bold">
+          <span className="text-xs font-mono text-zinc-300 ml-2 font-bold">
             0{currentIndex + 1} / 0{slides.length}
           </span>
         </div>
@@ -308,14 +308,14 @@ export const HeroSlider: React.FC = () => {
           <button
             onClick={handlePrev}
             aria-label="Previous Banner"
-            className="w-9 h-9 border border-white/20 bg-gn-surface/80 hover:bg-gn-gold hover:text-gn-black text-white flex items-center justify-center transition-colors font-mono font-bold"
+            className="w-9 h-9 border border-white/25 bg-black/75 hover:bg-[#F2B91D] hover:text-black text-white flex items-center justify-center transition-colors font-mono font-bold"
           >
             &#x2190;
           </button>
           <button
             onClick={handleNext}
             aria-label="Next Banner"
-            className="w-9 h-9 border border-white/20 bg-gn-surface/80 hover:bg-gn-gold hover:text-gn-black text-white flex items-center justify-center transition-colors font-mono font-bold"
+            className="w-9 h-9 border border-white/25 bg-black/75 hover:bg-[#F2B91D] hover:text-black text-white flex items-center justify-center transition-colors font-mono font-bold"
           >
             &#x2192;
           </button>
@@ -323,28 +323,28 @@ export const HeroSlider: React.FC = () => {
       </div>
 
       {/* Bottom Editorial Stats Bar (Fits cleanly within viewport) */}
-      <div className="relative z-10 max-w-7xl mx-auto w-full pt-3 mt-3 border-t border-gn-border/60 grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div className="relative z-10 max-w-7xl mx-auto w-full pt-3 mt-3 border-t border-white/20 grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div>
-          <div className="font-heading text-2xl sm:text-3xl font-extrabold text-gn-ivory leading-none">04+</div>
-          <div className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest mt-1">
+          <div className="font-heading text-2xl sm:text-3xl font-extrabold text-white leading-none">04+</div>
+          <div className="text-[10px] font-mono text-zinc-300 uppercase tracking-widest mt-1">
             SURAT HUBS
           </div>
         </div>
         <div>
-          <div className="font-heading text-2xl sm:text-3xl font-extrabold text-gn-ivory leading-none">30+</div>
-          <div className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest mt-1">
+          <div className="font-heading text-2xl sm:text-3xl font-extrabold text-white leading-none">30+</div>
+          <div className="text-[10px] font-mono text-zinc-300 uppercase tracking-widest mt-1">
             CERTIFIED COACHES
           </div>
         </div>
         <div>
-          <div className="font-heading text-2xl sm:text-3xl font-extrabold text-gn-gold leading-none">05K+</div>
-          <div className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest mt-1">
+          <div className="font-heading text-2xl sm:text-3xl font-extrabold text-[#F2B91D] leading-none">05K+</div>
+          <div className="text-[10px] font-mono text-zinc-300 uppercase tracking-widest mt-1">
             ACTIVE ATHLETES
           </div>
         </div>
         <div>
-          <div className="font-heading text-2xl sm:text-3xl font-extrabold text-gn-ivory leading-none">10</div>
-          <div className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest mt-1">
+          <div className="font-heading text-2xl sm:text-3xl font-extrabold text-white leading-none">10</div>
+          <div className="text-[10px] font-mono text-zinc-300 uppercase tracking-widest mt-1">
             YEARS OF EXCELLENCE
           </div>
         </div>

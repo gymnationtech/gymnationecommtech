@@ -1,6 +1,5 @@
 import React from 'react';
 import { HeroSlider } from '../components/home/HeroSlider';
-import { CinematicVideoSection } from '../components/home/CinematicVideoSection';
 import { ProductsSection } from '../components/home/ProductsSection';
 import { AboutSection } from '../components/home/AboutSection';
 import { MembershipSection } from '../components/home/MembershipSection';
@@ -14,10 +13,7 @@ export default function HomePage() {
       {/* 1. Hero Slider Banner (Discipline Builds Freedom) */}
       <HeroSlider />
 
-      {/* 2. Cinematic Video Section with Typewriter Overlay (video.mp4) */}
-      <CinematicVideoSection />
-
-      {/* 3. Fuel Your Performance - Curated Supplements Showcase */}
+      {/* 2. Fuel Your Performance - Curated Supplements Showcase */}
       <ProductsSection />
 
       {/* 4. About Us - Our Story, Vision & Journey */}

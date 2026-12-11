@@ -138,7 +138,7 @@ export default function CustomerProfilePage() {
 
   if (!isAuthenticated || !customer) {
     return (
-      <div className="min-h-screen bg-[#0B0A0A] text-[#F4EFE8] pb-24">
+      <div className="min-h-screen bg-[#F8FAFC] text-zinc-900 pb-24">
         <PageHeaderBanner
           title="ATHLETE"
           accentWord="Profile"
@@ -149,26 +149,26 @@ export default function CustomerProfilePage() {
         />
 
         <div className="max-w-md mx-auto px-6 -mt-8 relative z-10 text-center">
-          <div className="p-8 bg-[#161313] border border-white/15 shadow-2xl space-y-5">
-            <div className="w-14 h-14 rounded-full bg-[#F2B91D]/20 text-[#F2B91D] mx-auto flex items-center justify-center font-bold text-2xl">
+          <div className="p-8 bg-white border border-zinc-200 shadow-2xl space-y-5">
+            <div className="w-14 h-14 rounded-full bg-[#F2B91D]/20 text-[#B91C1C] mx-auto flex items-center justify-center font-bold text-2xl">
               👤
             </div>
-            <h2 className="font-heading text-2xl font-bold uppercase text-white tracking-wide">
+            <h2 className="font-heading text-2xl font-bold uppercase text-zinc-900 tracking-wide">
               ACCOUNT SIGN-IN REQUIRED
             </h2>
-            <p className="text-xs font-mono text-zinc-300 leading-relaxed">
+            <p className="text-xs font-mono text-zinc-700 leading-relaxed">
               Please sign in or create an account to view and download your Digital Membership Card.
             </p>
             <div className="pt-2 flex flex-col gap-2.5">
               <button
                 onClick={() => openAuthModal('login')}
-                className="py-3 bg-[#F2B91D] hover:bg-white text-black font-sans font-semibold text-xs uppercase tracking-widest transition-colors"
+                className="py-3 bg-[#F2B91D] hover:bg-yellow-400 text-black font-sans font-semibold text-xs uppercase tracking-widest transition-colors"
               >
                 LOGIN TO ACCOUNT →
               </button>
               <button
                 onClick={() => openAuthModal('register')}
-                className="py-3 bg-[#7A1F25] hover:bg-[#92262D] text-white font-sans font-semibold text-xs uppercase tracking-widest transition-colors"
+                className="py-3 bg-[#B91C1C] hover:bg-[#991B1B] text-white font-sans font-semibold text-xs uppercase tracking-widest transition-colors"
               >
                 REGISTER NEW ATHLETE
               </button>
@@ -180,7 +180,7 @@ export default function CustomerProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0B0A0A] text-[#F4EFE8] pb-24">
+    <div className="min-h-screen bg-[#F8FAFC] text-zinc-900 pb-24">
       {/* Cinematic Banner */}
       <PageHeaderBanner
         title="ATHLETE"
@@ -195,14 +195,14 @@ export default function CustomerProfilePage() {
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-12 -mt-6 relative z-10 space-y-10">
         {/* Top Profile Strip */}
-        <div className="p-5 sm:p-6 bg-[#161313] border border-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xl">
+        <div className="p-5 sm:p-6 bg-white border border-zinc-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xl">
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 bg-gradient-to-br from-[#7A1F25] to-[#F2B91D] text-white flex items-center justify-center font-sans font-bold text-xl border-2 border-[#F2B91D]">
+            <div className="w-14 h-14 bg-gradient-to-br from-[#7A1F25] to-[#F2B91D] text-zinc-900 flex items-center justify-center font-sans font-bold text-xl border-2 border-[#B91C1C]">
               {customer.name.slice(0, 1).toUpperCase()}
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="font-sans font-bold text-xl text-white">
+                <h1 className="font-sans font-bold text-xl text-zinc-900">
                   {customer.name}
                 </h1>
                 {membershipCard ? (
@@ -214,12 +214,12 @@ export default function CustomerProfilePage() {
                     {membershipCard.status === 'ACTIVE' ? 'ACTIVE MEMBER' : 'EXPIRED PASS'}
                   </span>
                 ) : (
-                  <span className="px-2 py-0.5 bg-zinc-900 text-zinc-400 border border-zinc-700 font-mono text-[10px] font-semibold uppercase">
+                  <span className="px-2 py-0.5 bg-zinc-900 text-zinc-500 border border-zinc-700 font-mono text-[10px] font-semibold uppercase">
                     REGISTERED USER
                   </span>
                 )}
               </div>
-              <p className="text-xs font-mono text-zinc-400 mt-0.5">
+              <p className="text-xs font-mono text-zinc-500 mt-0.5">
                 {customer.email} {customer.phone ? `• ${customer.phone}` : '• Phone not added'}
               </p>
             </div>
@@ -232,13 +232,13 @@ export default function CustomerProfilePage() {
                 setProfileMsg(null);
                 setIsEditingProfile((prev) => !prev);
               }}
-              className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white font-sans font-bold text-xs uppercase tracking-wider transition-colors border border-white/20"
+              className="px-4 py-2.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-900 font-sans font-bold text-xs uppercase tracking-wider transition-colors border border-zinc-200"
             >
               {isEditingProfile ? 'CLOSE EDIT' : '✎ EDIT PROFILE'}
             </button>
             <Link
               href="/membership"
-              className="px-4 py-2.5 bg-[#F2B91D] hover:bg-white text-black font-sans font-bold text-xs uppercase tracking-wider transition-colors flex items-center gap-1.5"
+              className="px-4 py-2.5 bg-[#F2B91D] hover:bg-yellow-400 text-black font-sans font-bold text-xs uppercase tracking-wider transition-colors flex items-center gap-1.5"
             >
               <span>{membershipCard ? '⚡ UPGRADE PLAN' : '🏋️ PURCHASE GYM MEMBERSHIP'}</span>
             </Link>
@@ -269,30 +269,30 @@ export default function CustomerProfilePage() {
         {isEditingProfile && (
           <form
             onSubmit={handleSaveProfile}
-            className="p-6 bg-[#161313] border border-[#F2B91D]/40 space-y-4 shadow-xl"
+            className="p-6 bg-white border border-[#B91C1C] space-y-4 shadow-xl"
           >
-            <h2 className="font-heading text-xl font-bold uppercase text-white tracking-wide">
+            <h2 className="font-heading text-xl font-bold uppercase text-zinc-900 tracking-wide">
               UPDATE PROFILE INFORMATION
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
               <div>
-                <label className="block text-zinc-400 uppercase mb-1">FULL NAME *</label>
+                <label className="block text-zinc-500 uppercase mb-1">FULL NAME *</label>
                 <input
                   type="text"
                   required
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
-                  className="w-full bg-[#0B0A0A] border border-white/20 px-3.5 py-2.5 text-white focus:outline-none focus:border-[#F2B91D]"
+                  className="w-full bg-[#F8FAFC] border border-zinc-200 px-3.5 py-2.5 text-zinc-900 focus:outline-none focus:border-[#B91C1C]"
                 />
               </div>
               <div>
-                <label className="block text-zinc-400 uppercase mb-1">MOBILE NUMBER (10-DIGIT INDIA)</label>
+                <label className="block text-zinc-500 uppercase mb-1">MOBILE NUMBER (10-DIGIT INDIA)</label>
                 <input
                   type="tel"
                   value={editPhone}
                   onChange={(e) => setEditPhone(e.target.value)}
                   placeholder="9876543210"
-                  className="w-full bg-[#0B0A0A] border border-white/20 px-3.5 py-2.5 text-white focus:outline-none focus:border-[#F2B91D]"
+                  className="w-full bg-[#F8FAFC] border border-zinc-200 px-3.5 py-2.5 text-zinc-900 focus:outline-none focus:border-[#B91C1C]"
                 />
               </div>
             </div>
@@ -300,14 +300,14 @@ export default function CustomerProfilePage() {
               <button
                 type="button"
                 onClick={() => setIsEditingProfile(false)}
-                className="px-4 py-2 bg-[#0B0A0A] border border-white/20 text-zinc-400 hover:text-white text-xs font-mono uppercase"
+                className="px-4 py-2 bg-[#F8FAFC] border border-zinc-200 text-zinc-500 hover:text-zinc-900 text-xs font-mono uppercase"
               >
                 CANCEL
               </button>
               <button
                 type="submit"
                 disabled={savingProfile}
-                className="px-6 py-2 bg-[#F2B91D] hover:bg-white text-black font-mono font-bold text-xs uppercase tracking-wider disabled:opacity-50"
+                className="px-6 py-2 bg-[#F2B91D] hover:bg-yellow-400 text-black font-mono font-bold text-xs uppercase tracking-wider disabled:opacity-50"
               >
                 {savingProfile ? 'SAVING...' : 'SAVE PROFILE'}
               </button>
@@ -318,35 +318,35 @@ export default function CustomerProfilePage() {
         {/* Digital Membership Card Display Area */}
         <div className="space-y-6">
           <div className="text-center max-w-xl mx-auto space-y-1">
-            <span className="text-xs font-mono font-medium uppercase text-[#F2B91D] tracking-widest">
+            <span className="text-xs font-mono font-medium uppercase text-[#B91C1C] tracking-widest">
               OFFICIAL GYMNATION IDENTIFICATION
             </span>
-            <h2 className="font-heading text-3xl font-bold uppercase text-white tracking-wide">
+            <h2 className="font-heading text-3xl font-bold uppercase text-zinc-900 tracking-wide">
               DIGITAL MEMBERSHIP CARD
             </h2>
-            <p className="text-xs font-mono text-zinc-400">
+            <p className="text-xs font-mono text-zinc-500">
               Present this card on your smartphone at Bhatar turnstiles or print out the physical card using the button below.
             </p>
           </div>
 
           {loading ? (
-            <div className="p-12 text-center bg-[#161313] border border-white/15 max-w-lg mx-auto font-mono text-xs text-zinc-400 uppercase">
+            <div className="p-12 text-center bg-white border border-zinc-200 max-w-lg mx-auto font-mono text-xs text-zinc-500 uppercase">
               CHECKING MEMBERSHIP STATUS...
             </div>
           ) : membershipCard ? (
             <DigitalMembershipCard card={membershipCard} showPrintButton={true} />
           ) : (
-            <div className="p-12 text-center bg-[#161313] border border-white/15 space-y-4 max-w-lg mx-auto">
+            <div className="p-12 text-center bg-white border border-zinc-200 space-y-4 max-w-lg mx-auto">
               <span className="text-4xl block">🏋️</span>
-              <h3 className="font-heading text-xl font-bold uppercase text-white">
+              <h3 className="font-heading text-xl font-bold uppercase text-zinc-900">
                 NO ACTIVE MEMBERSHIP PASS
               </h3>
-              <p className="text-xs font-mono text-zinc-400">
+              <p className="text-xs font-mono text-zinc-500">
                 You have not purchased a gym membership yet. Purchase a plan to activate your official GymNation Digital Pass.
               </p>
               <Link
                 href="/membership"
-                className="inline-block px-6 py-3 bg-[#F2B91D] text-black font-sans font-semibold text-xs uppercase tracking-widest hover:bg-white transition-colors"
+                className="inline-block px-6 py-3 bg-[#F2B91D] text-black font-sans font-semibold text-xs uppercase tracking-widest hover:bg-yellow-400 transition-colors"
               >
                 PURCHASE GYM MEMBERSHIP →
               </Link>
@@ -356,12 +356,12 @@ export default function CustomerProfilePage() {
 
         {/* My Orders & Shiprocket Live Tracking Section */}
         <div className="space-y-6 pt-4">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/15 pb-4">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-zinc-200 pb-4">
             <div>
-              <span className="text-xs font-mono font-medium uppercase text-[#F2B91D] tracking-widest">
+              <span className="text-xs font-mono font-medium uppercase text-[#B91C1C] tracking-widest">
                 ORDER HISTORY &amp; COURIER TRACKING
               </span>
-              <h2 className="font-heading text-3xl font-bold uppercase text-white tracking-wide">
+              <h2 className="font-heading text-3xl font-bold uppercase text-zinc-900 tracking-wide">
                 MY ORDERS &amp; TRACKING
               </h2>
             </div>
@@ -372,12 +372,12 @@ export default function CustomerProfilePage() {
                 value={trackOrderInput}
                 onChange={(e) => setTrackOrderInput(e.target.value.toUpperCase())}
                 placeholder="Order ID (e.g. GN-2026-000001)"
-                className="flex-1 sm:w-64 bg-[#161313] border border-white/20 px-3 py-2 text-xs font-mono text-white uppercase focus:outline-none focus:border-[#F2B91D]"
+                className="flex-1 sm:w-64 bg-white border border-zinc-200 px-3 py-2 text-xs font-mono text-zinc-900 uppercase focus:outline-none focus:border-[#B91C1C]"
               />
               <button
                 type="submit"
                 disabled={trackingLoading}
-                className="px-4 py-2 bg-[#F2B91D] hover:bg-white text-black font-mono font-bold text-xs uppercase tracking-wider disabled:opacity-50"
+                className="px-4 py-2 bg-[#F2B91D] hover:bg-yellow-400 text-black font-mono font-bold text-xs uppercase tracking-wider disabled:opacity-50"
               >
                 {trackingLoading ? '...' : 'TRACK'}
               </button>
@@ -391,13 +391,13 @@ export default function CustomerProfilePage() {
           )}
 
           {trackedOrder && (
-            <div className="p-5 bg-[#161313] border border-[#F2B91D]/60 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+            <div className="p-5 bg-white border border-[#B91C1C] space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 pb-3">
                 <div className="font-mono text-xs">
-                  <span className="text-zinc-400">TRACKED ORDER: </span>
-                  <strong className="text-[#F2B91D] text-sm">{trackedOrder.orderNumber}</strong>
+                  <span className="text-zinc-500">TRACKED ORDER: </span>
+                  <strong className="text-[#B91C1C] text-sm">{trackedOrder.orderNumber}</strong>
                 </div>
-                <span className="px-2.5 py-0.5 bg-[#7A1F25]/50 border border-[#F2B91D]/40 text-[#F2B91D] font-mono text-[10px] font-bold uppercase">
+                <span className="px-2.5 py-0.5 bg-[#B91C1C] border border-[#B91C1C] text-[#B91C1C] font-mono text-[10px] font-bold uppercase">
                   {trackedOrder.status}
                 </span>
               </div>
@@ -408,7 +408,7 @@ export default function CustomerProfilePage() {
                     className={`p-2.5 border text-[10px] font-mono uppercase ${
                       stage.completed
                         ? 'bg-emerald-950/50 border-emerald-600 text-emerald-300'
-                        : 'bg-[#0B0A0A] border-white/10 text-zinc-500'
+                        : 'bg-[#F8FAFC] border-zinc-200 text-zinc-500'
                     }`}
                   >
                     {stage.completed ? '✓ ' : '○ '}
@@ -417,20 +417,20 @@ export default function CustomerProfilePage() {
                 ))}
               </div>
               {trackedOrder.shipment?.awbCode && (
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs font-mono bg-[#0B0A0A] p-3 border border-white/10">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs font-mono bg-[#F8FAFC] p-3 border border-zinc-200">
                   <div>
-                    <span className="text-zinc-400">COURIER: </span>
-                    <span className="text-white font-bold">{trackedOrder.shipment.courierName || 'Shiprocket Partner'}</span>
+                    <span className="text-zinc-500">COURIER: </span>
+                    <span className="text-zinc-900 font-bold">{trackedOrder.shipment.courierName || 'Shiprocket Partner'}</span>
                     <span className="text-zinc-500 mx-2">|</span>
-                    <span className="text-zinc-400">AWB: </span>
-                    <span className="text-[#F2B91D] font-bold">{trackedOrder.shipment.awbCode}</span>
+                    <span className="text-zinc-500">AWB: </span>
+                    <span className="text-[#B91C1C] font-bold">{trackedOrder.shipment.awbCode}</span>
                   </div>
                   {trackedOrder.shipment.trackingUrl && (
                     <a
                       href={trackedOrder.shipment.trackingUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3 py-1.5 bg-[#F2B91D] text-black font-bold uppercase text-[10px] hover:bg-white"
+                      className="px-3 py-1.5 bg-[#F2B91D] text-black font-bold uppercase text-[10px] hover:bg-yellow-400"
                     >
                       LIVE SHIPROCKET TRACKING →
                     </a>
@@ -441,17 +441,17 @@ export default function CustomerProfilePage() {
           )}
 
           {ordersLoading ? (
-            <div className="p-8 text-center bg-[#161313] border border-white/15 font-mono text-xs text-zinc-400 uppercase">
+            <div className="p-8 text-center bg-white border border-zinc-200 font-mono text-xs text-zinc-500 uppercase">
               LOADING YOUR ORDERS...
             </div>
           ) : myOrders.length === 0 ? (
-            <div className="p-8 text-center bg-[#161313] border border-white/15 space-y-3">
-              <p className="text-xs font-mono text-zinc-400 uppercase">
+            <div className="p-8 text-center bg-white border border-zinc-200 space-y-3">
+              <p className="text-xs font-mono text-zinc-500 uppercase">
                 NO ORDERS FOUND FOR YOUR ACCOUNT YET.
               </p>
               <Link
                 href="/products"
-                className="inline-block px-5 py-2.5 bg-[#7A1F25] hover:bg-[#92262D] text-white font-mono font-bold text-xs uppercase"
+                className="inline-block px-5 py-2.5 bg-[#B91C1C] hover:bg-[#991B1B] text-white font-mono font-bold text-xs uppercase"
               >
                 SHOP SUPPLEMENTS →
               </Link>
@@ -459,21 +459,21 @@ export default function CustomerProfilePage() {
           ) : (
             <div className="space-y-4">
               {myOrders.map((ord) => (
-                <div key={ord.id} className="p-5 bg-[#161313] border border-white/15 space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
+                <div key={ord.id} className="p-5 bg-white border border-zinc-200 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-3">
                     <div>
-                      <div className="font-heading text-lg font-bold text-[#F2B91D] tracking-wider">
+                      <div className="font-heading text-lg font-bold text-[#B91C1C] tracking-wider">
                         {ord.orderNumber}
                       </div>
-                      <div className="text-[10px] font-mono text-zinc-400 uppercase">
+                      <div className="text-[10px] font-mono text-zinc-500 uppercase">
                         {new Date(ord.createdAt).toLocaleString('en-IN')} &bull; {ord.paymentMethod} ({ord.paymentStatus})
                       </div>
                     </div>
                     <div className="flex items-center gap-2.5">
-                      <span className="font-mono text-sm font-bold text-white">
+                      <span className="font-mono text-sm font-bold text-zinc-900">
                         ₹{(ord.total / 100).toLocaleString('en-IN')}
                       </span>
-                      <span className="px-2.5 py-1 bg-[#7A1F25]/40 border border-[#F2B91D]/40 text-[#F2B91D] font-mono text-[10px] font-bold uppercase">
+                      <span className="px-2.5 py-1 bg-[#B91C1C] border border-[#B91C1C] text-[#B91C1C] font-mono text-[10px] font-bold uppercase">
                         {ord.status}
                       </span>
                       <a
@@ -487,13 +487,13 @@ export default function CustomerProfilePage() {
                     </div>
                   </div>
 
-                  <div className="space-y-1 text-xs font-mono text-zinc-300">
+                  <div className="space-y-1 text-xs font-mono text-zinc-700">
                     {ord.items?.map((it: any) => (
                       <div key={it.id} className="flex justify-between">
                         <span>
                           {it.nameSnapshot} &times; {it.qty}
                         </span>
-                        <span className="text-zinc-400">
+                        <span className="text-zinc-500">
                           ₹{((it.priceSnapshot * it.qty) / 100).toLocaleString('en-IN')}
                         </span>
                       </div>
@@ -507,7 +507,7 @@ export default function CustomerProfilePage() {
                         className={`p-2 border text-[10px] font-mono uppercase ${
                           stage.completed
                             ? 'bg-emerald-950/50 border-emerald-700 text-emerald-300'
-                            : 'bg-[#0B0A0A] border-white/10 text-zinc-500'
+                            : 'bg-[#F8FAFC] border-zinc-200 text-zinc-500'
                         }`}
                       >
                         {stage.completed ? '✓ ' : '○ '}
@@ -517,20 +517,20 @@ export default function CustomerProfilePage() {
                   </div>
 
                   {ord.shipment?.awbCode ? (
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono bg-[#0B0A0A] p-3 border border-white/10">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono bg-[#F8FAFC] p-3 border border-zinc-200">
                       <div>
-                        <span className="text-zinc-400">COURIER: </span>
-                        <span className="text-white font-bold">{ord.shipment.courierName || 'Shiprocket'}</span>
+                        <span className="text-zinc-500">COURIER: </span>
+                        <span className="text-zinc-900 font-bold">{ord.shipment.courierName || 'Shiprocket'}</span>
                         <span className="text-zinc-500 mx-2">|</span>
-                        <span className="text-zinc-400">AWB: </span>
-                        <span className="text-[#F2B91D] font-bold">{ord.shipment.awbCode}</span>
+                        <span className="text-zinc-500">AWB: </span>
+                        <span className="text-[#B91C1C] font-bold">{ord.shipment.awbCode}</span>
                       </div>
                       {ord.shipment.trackingUrl && (
                         <a
                           href={ord.shipment.trackingUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="px-3 py-1 bg-[#F2B91D] text-black font-bold uppercase text-[10px] hover:bg-white"
+                          className="px-3 py-1 bg-[#F2B91D] text-black font-bold uppercase text-[10px] hover:bg-yellow-400"
                         >
                           LIVE TRACKING →
                         </a>
@@ -549,29 +549,29 @@ export default function CustomerProfilePage() {
 
         {/* Member Benefits & Facility Guidelines */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 text-xs font-mono">
-          <div className="p-5 bg-[#161313] border border-white/10 space-y-1.5">
-            <div className="text-[#F2B91D] font-bold uppercase tracking-wider text-sm font-heading">
+          <div className="p-5 bg-white border border-zinc-200 space-y-1.5">
+            <div className="text-[#B91C1C] font-bold uppercase tracking-wider text-sm font-heading">
               01 &bull; TURNSTILE CHECK-IN
             </div>
-            <p className="text-zinc-400 leading-relaxed text-[11px]">
+            <p className="text-zinc-500 leading-relaxed text-[11px]">
               Scan your digital card QR code or quote your Member ID at the front desk when entering the Bhatar training floor.
             </p>
           </div>
 
-          <div className="p-5 bg-[#161313] border border-white/10 space-y-1.5">
-            <div className="text-[#F2B91D] font-bold uppercase tracking-wider text-sm font-heading">
+          <div className="p-5 bg-white border border-zinc-200 space-y-1.5">
+            <div className="text-[#B91C1C] font-bold uppercase tracking-wider text-sm font-heading">
               02 &bull; COMPLIMENTARY INBODY SCAN
             </div>
-            <p className="text-zinc-400 leading-relaxed text-[11px]">
+            <p className="text-zinc-500 leading-relaxed text-[11px]">
               Show this pass to request your complimentary monthly InBody composition report and personal trainer consult.
             </p>
           </div>
 
-          <div className="p-5 bg-[#161313] border border-white/10 space-y-1.5">
-            <div className="text-[#F2B91D] font-bold uppercase tracking-wider text-sm font-heading">
+          <div className="p-5 bg-white border border-zinc-200 space-y-1.5">
+            <div className="text-[#B91C1C] font-bold uppercase tracking-wider text-sm font-heading">
               03 &bull; LOCKER & STEAM ACCESS
             </div>
-            <p className="text-zinc-400 leading-relaxed text-[11px]">
+            <p className="text-zinc-500 leading-relaxed text-[11px]">
               Active pass holders enjoy free RFID electronic lockers and shower/steam facilities Monday through Sunday.
             </p>
           </div>

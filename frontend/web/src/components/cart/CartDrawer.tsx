@@ -41,7 +41,7 @@ export const CartDrawer: React.FC = () => {
           </div>
           <button
             onClick={() => setIsDrawerOpen(false)}
-            className="p-1 text-zinc-400 hover:text-white"
+            className="p-1 text-zinc-500 hover:text-zinc-900"
           >
             <CloseIcon className="w-5 h-5" />
           </button>
@@ -54,7 +54,7 @@ export const CartDrawer: React.FC = () => {
               <div className="w-12 h-12 bg-gn-black border border-gn-border mx-auto flex items-center justify-center text-zinc-600">
                 <CartIcon className="w-6 h-6" />
               </div>
-              <div className="font-heading text-lg font-bold uppercase text-zinc-400">
+              <div className="font-heading text-lg font-bold uppercase text-zinc-700">
                 YOUR CART IS CURRENTLY EMPTY
               </div>
               <p className="text-xs font-mono text-zinc-500 uppercase">
@@ -78,10 +78,10 @@ export const CartDrawer: React.FC = () => {
                   <div className="font-heading font-bold text-sm uppercase text-gn-ivory truncate">
                     {item.name}
                   </div>
-                  <div className="text-[10px] font-mono text-zinc-400 mt-0.5">
+                  <div className="text-[10px] font-mono text-zinc-500 mt-0.5">
                     {item.variantLabel}
                   </div>
-                  <div className="font-heading font-extrabold text-base text-gn-gold mt-1">
+                  <div className="font-heading font-extrabold text-base text-gn-maroon mt-1">
                     ₹{((item.pricePaise * item.qty) / 100).toLocaleString('en-IN')}
                   </div>
 
@@ -117,13 +117,13 @@ export const CartDrawer: React.FC = () => {
         {items.length > 0 && (
           <div className="p-6 border-t border-gn-border bg-gn-black space-y-4">
             <div className="space-y-1 text-xs font-mono">
-              <div className="flex justify-between text-zinc-400 uppercase">
+              <div className="flex justify-between text-zinc-600 uppercase">
                 <span>SUBTOTAL:</span>
-                <span>₹{(subtotalPaise / 100).toLocaleString('en-IN')}</span>
+                <span className="font-bold text-zinc-900">₹{(subtotalPaise / 100).toLocaleString('en-IN')}</span>
               </div>
-              <div className="flex justify-between text-zinc-400 uppercase">
+              <div className="flex justify-between text-zinc-600 uppercase">
                 <span>SHIPPING:</span>
-                <span className="text-gn-gold">CALCULATED AT CHECKOUT</span>
+                <span className="text-gn-maroon font-semibold">CALCULATED AT CHECKOUT</span>
               </div>
             </div>
 
@@ -136,7 +136,7 @@ export const CartDrawer: React.FC = () => {
                   openAuthModal('login', () => router.push('/checkout'));
                 }
               }}
-              className="w-full py-4 bg-gn-gold hover:bg-yellow-400 text-gn-black font-heading font-extrabold text-base uppercase tracking-wider transition-colors shadow-lg"
+              className="w-full py-4 bg-gn-maroon hover:bg-gn-maroon-dark text-white font-heading font-extrabold text-base uppercase tracking-wider transition-colors shadow-lg"
             >
               PROCEED TO CHECKOUT &rarr;
             </button>
