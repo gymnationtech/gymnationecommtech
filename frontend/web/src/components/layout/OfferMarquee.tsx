@@ -43,15 +43,15 @@ export const OfferMarquee: React.FC = () => {
   ).flat();
 
   return (
-    <div className="w-full bg-[#F2B91D] overflow-hidden border-b border-black/20 py-2.5 sm:py-3 text-black select-none shadow-inner">
-      <div className="animate-marquee flex items-center gap-10 whitespace-nowrap">
+    <div className="w-full bg-[#841716] overflow-hidden border-b border-[#6B1211] py-1 sm:py-1.5 text-white select-none">
+      <div className="animate-marquee flex items-center gap-6 whitespace-nowrap">
         {repeatedOffers.map((offer, idx) => (
-          <div key={idx} className="flex items-center gap-10">
-            <span className="font-heading text-xs sm:text-sm md:text-base font-bold uppercase tracking-wider flex items-center gap-2.5 text-black">
-              <span className="w-2 h-2 bg-black rounded-none inline-block shadow-sm" />
+          <div key={idx} className="flex items-center gap-6">
+            <span className="font-sans text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider flex items-center gap-2 text-white">
+              <span className="w-1.5 h-1.5 bg-white inline-block" />
               <span>{offer}</span>
             </span>
-            <span className="text-black font-bold text-sm">&bull;</span>
+            <span className="text-white/60 text-[10px]">&bull;</span>
           </div>
         ))}
       </div>

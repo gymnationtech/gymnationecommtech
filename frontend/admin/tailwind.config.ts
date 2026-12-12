@@ -21,8 +21,9 @@ const config: Config = {
         'gn-muted': '#A6B0C0',
       },
       fontFamily: {
-        heading: ['var(--font-barlow-condensed)', 'sans-serif'],
-        sans: ['var(--font-manrope)', 'sans-serif'],
+        heading: ["var(--font-jakarta, 'Plus Jakarta Sans')", "var(--font-inter, 'Inter')", 'system-ui', 'sans-serif'],
+        sans: ["var(--font-inter, 'Inter')", 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ["var(--font-inter, 'Inter')", 'system-ui', '-apple-system', 'sans-serif'],
       },
       borderRadius: {
         DEFAULT: '0px',

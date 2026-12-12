@@ -58,6 +58,7 @@ const NAV_SECTIONS: NavSection[] = [
       { label: 'Membership Plans', href: '/plans', icon: MembershipIcon, allowedRoles: ['SUPER_ADMIN', 'MANAGER'] },
       { label: 'Trainers', href: '/trainers', icon: TrainerIcon, allowedRoles: ['SUPER_ADMIN', 'MANAGER'] },
       { label: 'Enquiries', href: '/leads', icon: MailIcon },
+      { label: 'PT Enquiries', href: '/pt-enquiries', icon: TrainerIcon },
     ],
   },
   {

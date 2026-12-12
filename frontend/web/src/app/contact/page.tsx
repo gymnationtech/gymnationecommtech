@@ -4,7 +4,8 @@ import { ContactSection } from '../../components/home/ContactSection';
 
 export const metadata = {
   title: 'Contact Us & Free Trial Pass | GymNation Bhatar, Surat',
-  description: 'Visit GymNation at Bhatar, Surat. Call +91 85110 31349, WhatsApp us, or claim a complimentary 1-day gym pass and fitness counseling.',
+  description:
+    'Visit GymNation at 2nd floor, Sheetal Shopping Centre, Shop No. 1 to 7, Bhatar Rd, Athwa, Surat 395001. Call +91 85110 31349, +91 99049 99037, or +91 99049 99091.',
 };
 
 export default function ContactPage() {

@@ -466,7 +466,7 @@ export const CheckoutModal: React.FC = () => {
             <button
               type="submit"
               disabled={submitting || items.length === 0}
-              className="w-full py-4 bg-gn-gold hover:bg-yellow-400 text-gn-black font-heading font-extrabold text-base uppercase tracking-wider transition-colors disabled:opacity-50 shadow-xl"
+              className="w-full py-4 bg-gn-gold hover:bg-gn-maroon-dark text-gn-black font-heading font-extrabold text-base uppercase tracking-wider transition-colors disabled:opacity-50 shadow-xl"
             >
               {submitting ? 'PROCESSING YOUR ORDER...' : 'PLACE ORDER & CONFIRM'}
             </button>

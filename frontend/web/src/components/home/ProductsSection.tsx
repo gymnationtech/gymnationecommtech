@@ -2,11 +2,9 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useCart } from '../../context/CartContext';
-import { useWishlist } from '../../context/WishlistContext';
-import { CartIcon, HeartIcon, StarIcon } from '../common/Icons';
 import { apiClient } from '../../lib/api';
 import { ScrollReveal } from '../common/ScrollReveal';
+import { ProductCard, ProductCardData } from '../products/ProductCard';
 
 interface ProductItem {
   id: string;
@@ -75,19 +73,18 @@ const FEATURED_PRODUCTS: ProductItem[] = [
 ];
 
 export const ProductsSection: React.FC = () => {
-  const { addItem } = useCart();
-  const { toggleWishlist, isInWishlist } = useWishlist();
-  const [products, setProducts] = useState<ProductItem[]>([]);
+  const [products, setProducts] = useState<ProductCardData[]>([]);
 
   useEffect(() => {
     const fetchLiveProducts = async () => {
       try {
         const res = await apiClient.get('/products?limit=8');
         if (res.data?.data && res.data.data.length > 0) {
-          const liveList: ProductItem[] = res.data.data.map((p: any) => ({
+          const liveList: ProductCardData[] = res.data.data.map((p: any) => ({
             id: p.id,
             name: p.name,
             slug: p.slug,
+            shortDescription: p.shortDescription || '',
             pricePaise: p.variants?.[0]?.price ?? p.price,
             mrpPaise: p.variants?.[0]?.mrp ?? p.mrp ?? Math.round(p.price * 1.3),
             badge: p.badge || 'AUTHENTIC',
@@ -99,6 +96,10 @@ export const ProductsSection: React.FC = () => {
             defaultSku: p.variants?.[0]?.sku || p.sku || 'GN-SKU',
             rating: Number(p.rating ?? 0),
             reviewsCount: Number(p.reviewsCount ?? 0),
+            inStock: Array.isArray(p.variants) && p.variants.length > 0
+              ? p.variants.some((v: any) => v.isActive !== false && v.stock > 0)
+              : true,
+            variants: Array.isArray(p.variants) ? p.variants : [],
           }));
           setProducts(liveList);
         } else {
@@ -111,163 +112,39 @@ export const ProductsSection: React.FC = () => {
     fetchLiveProducts();
   }, []);
 
-  const handleQuickAdd = (p: ProductItem) => {
-    addItem({
-      id: p.defaultVariantId,
-      productId: p.id,
-      name: p.name,
-      variantLabel: 'Standard Tub',
-      pricePaise: p.pricePaise,
-      image: p.image,
-      qty: 1,
-      sku: p.defaultSku,
-    });
-  };
-
-  const handleWishlistClick = (p: ProductItem) => {
-    toggleWishlist({
-      id: p.id,
-      productId: p.id,
-      name: p.name,
-      slug: p.slug,
-      pricePaise: p.pricePaise,
-      mrpPaise: p.mrpPaise,
-      image: p.image,
-      category: p.category,
-      badge: p.badge,
-      defaultVariantId: p.defaultVariantId,
-      defaultSku: p.defaultSku,
-    });
-  };
-
   return (
     <section className="py-20 px-6 lg:px-16 bg-gn-black border-b border-gn-border">
       <div className="max-w-7xl mx-auto space-y-12">
-        {/* Header Title with link to catalog */}
+        {/* Header Title */}
         <ScrollReveal effect="fade-up">
-          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 border-b border-gn-border pb-6">
-            <div>
-              <div className="text-xs font-mono uppercase tracking-widest text-gn-gold font-bold">
-                AUTHORIZED LAB-TESTED PERFORMANCE NUTRITION
-              </div>
-              <h2 className="font-heading text-4xl sm:text-6xl font-bold uppercase tracking-wide text-gn-ivory mt-1">
-                FUEL YOUR <span className="font-accent text-5xl sm:text-7xl text-gn-gold lowercase select-none">Performance</span>
-              </h2>
+          <div className="border-b border-gn-border pb-5">
+            <div className="text-xs font-sans uppercase tracking-widest text-gn-gold font-bold">
+              AUTHORIZED LAB-TESTED PERFORMANCE NUTRITION
             </div>
-
-            <Link
-              href="/products"
-              className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-gn-maroon hover:text-zinc-900 transition-colors border-b border-gn-maroon/50 pb-1 font-semibold"
-            >
-              <span>VIEW ALL SUPPLEMENTS</span>
-              <span>&rarr;</span>
-            </Link>
+            <h2 className="font-heading text-4xl sm:text-6xl font-bold uppercase tracking-wide text-gn-ivory mt-1">
+              FUEL YOUR <span className="font-accent text-5xl sm:text-7xl text-gn-gold lowercase select-none">Performance</span>
+            </h2>
           </div>
         </ScrollReveal>
 
         {/* Product Cards Grid with Staggered Scroll Reveal */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-6">
-          {products.map((prod, idx) => {
-            const discountPercent = Math.round(
-              ((prod.mrpPaise - prod.pricePaise) / prod.mrpPaise) * 100
-            );
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
+          {products.map((prod, idx) => (
+            <ScrollReveal effect="fade-up" delay={idx * 100} key={prod.id}>
+              <ProductCard product={prod} />
+            </ScrollReveal>
+          ))}
+        </div>
 
-            return (
-              <ScrollReveal effect="fade-up" delay={idx * 120} key={prod.id}>
-                <div
-                  className="bg-white border border-gn-border group hover:border-gn-maroon hover:shadow-lg transition-all flex flex-col justify-between h-full shadow-sm"
-                >
-                  {/* Image on Clean White Studio Background */}
-                  <div className="relative aspect-square overflow-hidden bg-white p-2 sm:p-4 flex items-center justify-center">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={prod.image}
-                      alt={prod.name}
-                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
-                    />
-                    {prod.badge && (
-                      <div className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-gn-maroon text-white font-mono text-[8px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 uppercase tracking-wider">
-                        {prod.badge}
-                      </div>
-                    )}
-                    <div className="absolute top-2 right-2 sm:top-3 sm:right-3 flex items-center gap-1 sm:gap-1.5">
-                      <div className="bg-zinc-900 text-white font-mono text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5">
-                        -{discountPercent}%
-                      </div>
-                      <button
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleWishlistClick(prod);
-                        }}
-                        className={`p-1 sm:p-1.5 border transition-all ${
-                          isInWishlist(prod.id)
-                            ? 'bg-red-600 border-red-500 text-white shadow-md'
-                            : 'bg-white/95 hover:bg-zinc-100 border-zinc-300 text-zinc-700 hover:text-red-600'
-                        }`}
-                        title={isInWishlist(prod.id) ? 'Remove from Wishlist' : 'Add to Wishlist'}
-                        aria-label="Wishlist"
-                      >
-                        <HeartIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5" filled={isInWishlist(prod.id)} />
-                      </button>
-                    </div>
-                    {(prod.reviewsCount ?? 0) > 0 && (
-                      <div className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3 bg-white/95 backdrop-blur-sm border border-zinc-200 px-1.5 sm:px-2 py-0.5 flex items-center gap-1 shadow-sm">
-                        <span className="font-mono font-bold text-[10px] sm:text-xs text-zinc-900">
-                          {(prod.rating ?? 0).toFixed(1)}
-                        </span>
-                        <StarIcon className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-emerald-600 fill-emerald-600" />
-                        <span className="text-[9px] sm:text-[10px] font-mono text-zinc-500 border-l border-zinc-300 pl-1">
-                          {prod.reviewsCount}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Details */}
-                  <div className="p-2.5 sm:p-5 space-y-2 sm:space-y-3 flex-1 flex flex-col justify-between">
-                    <div>
-                      <div className="text-[9px] sm:text-[10px] font-mono uppercase text-zinc-500 font-medium tracking-wider truncate">
-                        {prod.category}
-                      </div>
-                      <Link
-                        href={`/products/${prod.slug}`}
-                        className="font-heading font-bold text-sm sm:text-lg text-zinc-900 hover:text-gn-maroon transition-colors uppercase tracking-wide line-clamp-2 block mt-0.5 sm:mt-1"
-                      >
-                        {prod.name}
-                      </Link>
-                    </div>
-
-                    <div className="space-y-2 sm:space-y-3 pt-2 border-t border-gn-border">
-                      <div className="flex items-baseline gap-1.5 sm:gap-2">
-                        <span className="font-heading font-bold text-lg sm:text-2xl text-gn-maroon">
-                          ₹{(prod.pricePaise / 100).toLocaleString('en-IN')}
-                        </span>
-                        <span className="text-[10px] sm:text-xs font-mono font-medium text-zinc-400 line-through">
-                          ₹{(prod.mrpPaise / 100).toLocaleString('en-IN')}
-                        </span>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
-                        <Link
-                          href={`/products/${prod.slug}`}
-                          className="py-2 sm:py-2.5 bg-gn-black hover:bg-gn-surface border border-gn-border hover:border-gn-gold text-gn-ivory font-sans font-semibold text-[10px] sm:text-xs uppercase tracking-wider text-center transition-colors"
-                        >
-                          DETAILS
-                        </Link>
-                        <button
-                          onClick={() => handleQuickAdd(prod)}
-                          className="py-2 sm:py-2.5 bg-gn-maroon hover:bg-gn-maroon/80 text-white font-sans font-semibold text-[10px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-1 sm:gap-1.5 transition-colors shadow-md"
-                        >
-                          <CartIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                          <span>+ ADD</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </ScrollReveal>
-            );
-          })}
+        {/* Centered CTA Button Below Product Cards */}
+        <div className="pt-2 text-center">
+          <Link
+            href="/products"
+            className="inline-flex items-center justify-center gap-2 px-8 py-3 bg-[#841716] hover:bg-[#6B1211] text-white font-sans font-bold text-xs uppercase tracking-wider transition-colors shadow-sm"
+          >
+            <span>VIEW ALL SUPPLEMENTS</span>
+            <span>&rarr;</span>
+          </Link>
         </div>
       </div>
     </section>

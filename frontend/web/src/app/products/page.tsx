@@ -6,12 +6,14 @@ import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { CartIcon, FilterIcon, SearchIcon, HeartIcon, CloseIcon, CheckIcon, StarIcon } from '../../components/common/Icons';
 import { PageHeaderBanner } from '../../components/common/PageHeaderBanner';
+import { ProductCard, CardVariantItem } from '../../components/products/ProductCard';
 import { apiClient } from '../../lib/api';
 
 interface ProductItem {
   id: string;
   name: string;
   slug: string;
+  shortDescription?: string;
   pricePaise: number;
   mrpPaise: number;
   badge?: string;
@@ -23,6 +25,7 @@ interface ProductItem {
   defaultSku: string;
   rating?: number;
   reviewsCount?: number;
+  variants?: CardVariantItem[];
 }
 
 const FALLBACK_PRODUCTS: ProductItem[] = [
@@ -113,6 +116,7 @@ export default function ProductsPage() {
               id: p.id,
               name: p.name,
               slug: p.slug,
+              shortDescription: p.shortDescription || '',
               pricePaise: firstVariant?.price ?? p.price,
               mrpPaise: firstVariant?.mrp ?? p.mrp ?? Math.round(p.price * 1.2),
               badge: p.badge || 'AUTHENTIC',
@@ -124,6 +128,7 @@ export default function ProductsPage() {
               defaultSku: firstVariant?.sku || p.sku || 'GN-SKU',
               rating: Number(p.rating ?? 0),
               reviewsCount: Number(p.reviewsCount ?? 0),
+              variants: Array.isArray(p.variants) ? p.variants : [],
             };
           });
           setProducts(mapped);
@@ -427,7 +432,7 @@ export default function ProductsPage() {
       <PageHeaderBanner
         title="OUR PERFORMANCE"
         accentWord="Supplements"
-        eyebrow="AUTHORIZED LAB-TESTED NUTRITION • BHATAR, SURAT"
+        eyebrow="AUTHORIZED LAB-TESTED NUTRITION"
         subtitle="100% Genuine 10 LB Whey Isolate Mega Tubs, 200 Mesh Micronized Creatine, and high-potency sports nutrition with direct Surat store pickup and same-day delivery."
         bgImage="/why_us_header.jpg"
         breadcrumbLabel="Products"
@@ -615,154 +620,17 @@ export default function ProductsPage() {
                 </p>
                 <button
                   onClick={resetAllFilters}
-                  className="px-6 py-2.5 bg-gn-gold hover:bg-yellow-400 text-gn-black font-mono font-bold text-xs uppercase tracking-wider transition-colors shadow-lg"
+                  className="px-6 py-2.5 bg-gn-gold hover:bg-gn-maroon-dark text-gn-black font-mono font-bold text-xs uppercase tracking-wider transition-colors shadow-lg"
                 >
                   RESET ALL FILTERS
                 </button>
               </div>
             ) : (
-              /* Products Grid (1 col on mobile, 2 on tablet, 3 on desktop with sidebar) */
-              <div className="grid grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-6">
-                {filtered.map((prod) => {
-                  const discountPercent = Math.round(
-                    ((prod.mrpPaise - prod.pricePaise) / prod.mrpPaise) * 100
-                  );
-
-                  return (
-                    <div
-                      key={prod.id}
-                      className="bg-gn-surface border border-gn-border group hover:border-gn-gold transition-colors flex flex-col justify-between"
-                    >
-                      {/* Packshot Image with White Studio Backdrop */}
-                      <div className="relative aspect-square overflow-hidden bg-white p-2 sm:p-4 flex items-center justify-center">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={prod.image}
-                          alt={prod.name}
-                          className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
-                        />
-
-                        {/* Top Badges */}
-                        <div className="absolute top-2 left-2 sm:top-3 sm:left-3 flex flex-col gap-1 items-start">
-                          {prod.badge && (
-                            <div className="bg-gn-maroon text-white font-mono text-[8px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 uppercase tracking-wider">
-                              {prod.badge}
-                            </div>
-                          )}
-                          {!prod.inStock && (
-                            <div className="bg-zinc-800 text-zinc-700 font-mono text-[8px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 uppercase tracking-wider">
-                              OUT OF STOCK
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Discount & Wishlist Buttons */}
-                        <div className="absolute top-2 right-2 sm:top-3 sm:right-3 flex items-center gap-1 sm:gap-1.5">
-                          <div className="bg-gn-black border border-gn-border text-gn-gold font-mono text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5">
-                            -{discountPercent}%
-                          </div>
-                          <button
-                            onClick={(e) => {
-                              e.preventDefault();
-                              toggleWishlist({
-                                id: prod.id,
-                                productId: prod.id,
-                                name: prod.name,
-                                slug: prod.slug,
-                                pricePaise: prod.pricePaise,
-                                mrpPaise: prod.mrpPaise,
-                                image: prod.image,
-                                category: prod.category,
-                                badge: prod.badge,
-                                defaultVariantId: prod.defaultVariantId,
-                                defaultSku: prod.defaultSku,
-                              });
-                            }}
-                            className={`p-1 sm:p-1.5 border transition-all ${
-                              isInWishlist(prod.id)
-                                ? 'bg-red-600 border-red-500 text-white shadow-md'
-                                : 'bg-black/75 hover:bg-black border-zinc-200 text-white hover:text-red-400'
-                            }`}
-                            title={isInWishlist(prod.id) ? 'Remove from Wishlist' : 'Add to Wishlist'}
-                            aria-label="Wishlist"
-                          >
-                            <HeartIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5" filled={isInWishlist(prod.id)} />
-                          </button>
-                        </div>
-                        {(prod.reviewsCount ?? 0) > 0 && (
-                          <div className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3 bg-white/95 backdrop-blur-sm border border-zinc-200 px-1.5 sm:px-2 py-0.5 flex items-center gap-1 shadow-sm">
-                            <span className="font-mono font-bold text-[10px] sm:text-xs text-zinc-900">
-                              {(prod.rating ?? 0).toFixed(1)}
-                            </span>
-                            <StarIcon className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-emerald-600 fill-emerald-600" />
-                            <span className="text-[9px] sm:text-[10px] font-mono text-zinc-500 border-l border-zinc-300 pl-1">
-                              {prod.reviewsCount}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Product Details */}
-                      <div className="p-2.5 sm:p-5 space-y-2 sm:space-y-3 flex-1 flex flex-col justify-between">
-                        <div>
-                          <div className="flex items-center justify-between gap-1 text-[9px] sm:text-[10px] font-mono uppercase text-zinc-500 font-medium tracking-wider">
-                            <span className="truncate">{prod.category}</span>
-                            <span className="hidden sm:inline">{prod.form}</span>
-                          </div>
-                          <Link
-                            href={`/products/${prod.slug}`}
-                            className="font-heading font-bold text-sm sm:text-lg text-gn-ivory hover:text-gn-gold transition-colors uppercase tracking-wide line-clamp-2 block mt-0.5 sm:mt-1"
-                          >
-                            {prod.name}
-                          </Link>
-                        </div>
-
-                        <div className="space-y-2 sm:space-y-3 pt-2 border-t border-gn-border/50">
-                          <div className="flex items-baseline gap-1.5 sm:gap-2">
-                            <span className="font-heading font-bold text-lg sm:text-2xl text-gn-gold">
-                              ₹{(prod.pricePaise / 100).toLocaleString('en-IN')}
-                            </span>
-                            <span className="text-[10px] sm:text-xs font-mono font-medium text-zinc-500 line-through">
-                              ₹{(prod.mrpPaise / 100).toLocaleString('en-IN')}
-                            </span>
-                          </div>
-
-                          <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
-                            <Link
-                              href={`/products/${prod.slug}`}
-                              className="py-2 sm:py-2.5 bg-gn-black hover:bg-gn-surface border border-gn-border hover:border-gn-gold text-gn-ivory font-sans font-semibold text-[10px] sm:text-xs uppercase tracking-wider text-center transition-colors"
-                            >
-                              DETAILS
-                            </Link>
-                            <button
-                              disabled={!prod.inStock}
-                              onClick={() =>
-                                addItem({
-                                  id: prod.defaultVariantId,
-                                  productId: prod.id,
-                                  name: prod.name,
-                                  variantLabel: 'Standard Tub',
-                                  pricePaise: prod.pricePaise,
-                                  image: prod.image,
-                                  qty: 1,
-                                  sku: prod.defaultSku,
-                                })
-                              }
-                              className={`py-2 sm:py-2.5 font-sans font-semibold text-[10px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-1 sm:gap-1.5 transition-colors shadow-md ${
-                                prod.inStock
-                                  ? 'bg-gn-maroon hover:bg-gn-maroon/80 text-white'
-                                  : 'bg-zinc-800 text-zinc-500 cursor-not-allowed border border-zinc-700'
-                              }`}
-                            >
-                              <CartIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                              <span>{prod.inStock ? '+ ADD' : 'SOLDOUT'}</span>
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
+              /* Products Grid */
+              <div className="grid grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-5">
+                {filtered.map((prod) => (
+                  <ProductCard key={prod.id} product={prod} />
+                ))}
               </div>
             )}
           </main>
@@ -808,7 +676,7 @@ export default function ProductsPage() {
             <div className="p-4 bg-gn-black border-t border-gn-border space-y-2">
               <button
                 onClick={() => setMobileDrawerOpen(false)}
-                className="w-full py-3 bg-gn-gold hover:bg-yellow-400 text-gn-black font-mono font-bold text-xs uppercase tracking-wider transition-colors shadow-lg"
+                className="w-full py-3 bg-gn-gold hover:bg-gn-maroon-dark text-gn-black font-mono font-bold text-xs uppercase tracking-wider transition-colors shadow-lg"
               >
                 SHOW {filtered.length} RESULTS
               </button>

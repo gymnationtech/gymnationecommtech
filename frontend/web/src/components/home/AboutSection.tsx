@@ -17,9 +17,13 @@ interface Trainer {
 
 interface AboutSectionProps {
   showMilestones?: boolean;
+  showCoaches?: boolean;
 }
 
-export const AboutSection: React.FC<AboutSectionProps> = ({ showMilestones = false }) => {
+export const AboutSection: React.FC<AboutSectionProps> = ({
+  showMilestones = false,
+  showCoaches = true,
+}) => {
   const milestones = [
     { year: '2016', title: 'FOUNDATION', desc: 'First training floor launched in Adajan, Surat.' },
     { year: '2019', title: 'EQUIPMENT UPGRADE', desc: 'Imported biomechanics strength lines from USA & Italy.' },
@@ -30,6 +34,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ showMilestones = fal
   const [trainers, setTrainers] = useState<Trainer[]>([]);
 
   useEffect(() => {
+    if (!showCoaches) return;
     const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
     fetch(`${apiBase}/trainers`)
       .then((res) => res.json())
@@ -38,8 +43,8 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ showMilestones = fal
           setTrainers(json.data);
         }
       })
-      .catch(() => {});
-  }, []);
+      .catch(() => { });
+  }, [showCoaches]);
 
   return (
     <section id="about" className="py-20 px-6 lg:px-16 bg-gn-surface border-b border-gn-border overflow-hidden">
@@ -123,46 +128,48 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ showMilestones = fal
         )}
 
         {/* Team Coaches */}
-        <div className="space-y-6">
-          <ScrollReveal effect="fade-up">
-            <div className="text-xs font-mono font-semibold uppercase tracking-widest text-gn-maroon border-b border-gn-border pb-3">
-              CERTIFIED COACHING TEAM
-            </div>
-          </ScrollReveal>
+        {showCoaches && (
+          <div className="space-y-6">
+            <ScrollReveal effect="fade-up">
+              <div className="text-xs font-mono font-semibold uppercase tracking-widest text-gn-maroon border-b border-gn-border pb-3">
+                CERTIFIED COACHING TEAM
+              </div>
+            </ScrollReveal>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {trainers.map((t, idx) => (
-              <ScrollReveal effect="zoom-in" delay={idx * 150} key={t.id}>
-                <div className="bg-gn-black border border-gn-border hover:border-gn-maroon transition-colors h-full flex flex-col overflow-hidden shadow-sm">
-                  {t.photoUrl && (
-                    <div className="aspect-[4/3] w-full overflow-hidden bg-zinc-100 border-b border-gn-border">
-                      <img
-                        src={t.photoUrl}
-                        alt={t.name}
-                        className="w-full h-full object-cover object-top"
-                      />
-                    </div>
-                  )}
-                  <div className="p-6 space-y-2 flex-1">
-                    <div className="font-heading text-xl sm:text-2xl font-bold uppercase tracking-wide text-zinc-900">{t.name}</div>
-                    <div className="text-xs font-mono font-semibold text-gn-maroon uppercase">{t.role}</div>
-                    {t.experience && (
-                      <div className="text-xs font-mono text-zinc-500 uppercase">EXP: {t.experience}</div>
-                    )}
-                    {(t.certifications || t.specialization) && (
-                      <div className="text-xs font-mono font-medium text-zinc-700 uppercase pt-1">
-                        {t.certifications ? `CREDENTIALS: ${t.certifications}` : t.specialization}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {trainers.map((t, idx) => (
+                <ScrollReveal effect="zoom-in" delay={idx * 150} key={t.id}>
+                  <div className="bg-gn-black border border-gn-border hover:border-gn-maroon transition-colors h-full flex flex-col overflow-hidden shadow-sm">
+                    {t.photoUrl && (
+                      <div className="aspect-[4/3] w-full overflow-hidden bg-zinc-100 border-b border-gn-border">
+                        <img
+                          src={t.photoUrl}
+                          alt={t.name}
+                          className="w-full h-full object-cover object-top"
+                        />
                       </div>
                     )}
-                    {t.bio && (
-                      <p className="text-xs text-zinc-600 leading-relaxed pt-1 line-clamp-3">{t.bio}</p>
-                    )}
+                    <div className="p-6 space-y-2 flex-1">
+                      <div className="font-heading text-xl sm:text-2xl font-bold uppercase tracking-wide text-zinc-900">{t.name}</div>
+                      <div className="text-xs font-mono font-semibold text-gn-maroon uppercase">{t.role}</div>
+                      {t.experience && (
+                        <div className="text-xs font-mono text-zinc-500 uppercase">EXP: {t.experience}</div>
+                      )}
+                      {(t.certifications || t.specialization) && (
+                        <div className="text-xs font-mono font-medium text-zinc-700 uppercase pt-1">
+                          {t.certifications ? `CREDENTIALS: ${t.certifications}` : t.specialization}
+                        </div>
+                      )}
+                      {t.bio && (
+                        <p className="text-xs text-zinc-600 leading-relaxed pt-1 line-clamp-3">{t.bio}</p>
+                      )}
+                    </div>
                   </div>
-                </div>
-              </ScrollReveal>
-            ))}
+                </ScrollReveal>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </section>
   );

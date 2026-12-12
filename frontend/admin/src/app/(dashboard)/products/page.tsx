@@ -16,6 +16,11 @@ interface ProductRecord {
   badge?: string | null;
   shortDescription?: string;
   description?: string;
+  descriptionImages?: Array<{ url: string; publicId?: string }>;
+  descriptionSections?: Array<{ title: string; body: string; imageUrl: string }>;
+  ingredients?: string | null;
+  ingredientsImage?: { url: string; publicId?: string } | null;
+  recommendedUse?: string | null;
   categoryId?: string;
   weightGrams?: number;
   isFeatured: boolean;
@@ -169,11 +174,20 @@ export default function ProductsPage() {
   const [newProductSku, setNewProductSku] = useState('');
   const [newProductBadge, setNewProductBadge] = useState('');
   const [newProductDesc, setNewProductDesc] = useState('');
+  const [newMainDescription, setNewMainDescription] = useState('');
+  const [newDescImages, setNewDescImages] = useState<Array<{ url: string; publicId: string }>>([]);
+  const [newDescSections, setNewDescSections] = useState<
+    Array<{ title: string; body: string; imageUrl: string }>
+  >([]);
+  const [newIngredients, setNewIngredients] = useState('');
+  const [newIngredientsImage, setNewIngredientsImage] = useState<{ url: string; publicId: string } | null>(null);
+  const [newRecommendedUse, setNewRecommendedUse] = useState('');
   const [newProductImages, setNewProductImages] = useState<Array<{ url: string; publicId: string }>>([]);
   const [newWeightVariants, setNewWeightVariants] = useState<
     Array<{ id?: string; flavour: string; weightGrams: string; price: string; mrp: string; stock: string }>
   >([{ flavour: 'Chocolate', weightGrams: '1000', price: '', mrp: '', stock: '50' }]);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [isUploadingExtra, setIsUploadingExtra] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const openCreateModal = () => {
@@ -184,6 +198,12 @@ export default function ProductsPage() {
     setNewProductSku('');
     setNewProductBadge('');
     setNewProductDesc('');
+    setNewMainDescription('');
+    setNewDescImages([]);
+    setNewDescSections([]);
+    setNewIngredients('');
+    setNewIngredientsImage(null);
+    setNewRecommendedUse('');
     setNewProductImages([]);
     setNewWeightVariants([{ flavour: 'Chocolate', weightGrams: '1000', price: '', mrp: '', stock: '50' }]);
     setIsAddModalOpen(true);
@@ -199,6 +219,34 @@ export default function ProductsPage() {
     setNewProductDesc(
       p.shortDescription || (p.description ? p.description.replace(/<[^>]+>/g, ' ').trim() : '')
     );
+    setNewMainDescription(p.description || '');
+    setNewDescImages(
+      Array.isArray(p.descriptionImages)
+        ? p.descriptionImages.map((im, idx) => ({
+            url: im.url,
+            publicId: im.publicId || `desc_banner_${idx}_${Date.now()}`,
+          }))
+        : []
+    );
+    setNewDescSections(
+      Array.isArray(p.descriptionSections)
+        ? p.descriptionSections.map((s) => ({
+            title: s.title || '',
+            body: s.body || '',
+            imageUrl: s.imageUrl || '',
+          }))
+        : []
+    );
+    setNewIngredients(p.ingredients || '');
+    setNewIngredientsImage(
+      p.ingredientsImage?.url
+        ? {
+            url: p.ingredientsImage.url,
+            publicId: p.ingredientsImage.publicId || `ing_${Date.now()}`,
+          }
+        : null
+    );
+    setNewRecommendedUse(p.recommendedUse || '');
     setNewProductImages(
       Array.isArray(p.images)
         ? p.images.map((im, idx) => ({
@@ -311,35 +359,33 @@ export default function ProductsPage() {
     }
   };
 
-  // Image Upload handler using Cloudinary signed upload
-  const handleImageFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files ? Array.from(e.target.files) : [];
-    if (files.length === 0) return;
+  // Shared Cloudinary signed upload helper
+  const uploadFilesToCloudinary = async (
+    files: File[]
+  ): Promise<Array<{ url: string; publicId: string }>> => {
+    const signRes = await apiClient.get('/admin/media/sign?folder=gymnation/products');
+    const { signature, timestamp, apiKey, cloudName, folder } = signRes.data.data;
 
-    try {
-      setIsUploadingImage(true);
-      const signRes = await apiClient.get('/admin/media/sign?folder=gymnation/products');
-      const { signature, timestamp, apiKey, cloudName, folder } = signRes.data.data;
+    const uploaded: Array<{ url: string; publicId: string }> = [];
+    for (const file of files) {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('api_key', apiKey);
+      formData.append('timestamp', String(timestamp));
+      formData.append('signature', signature);
+      formData.append('folder', folder);
 
-      const uploaded: Array<{ url: string; publicId: string }> = [];
-      for (const file of files) {
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('api_key', apiKey);
-        formData.append('timestamp', String(timestamp));
-        formData.append('signature', signature);
-        formData.append('folder', folder);
+      const uploadRes = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+        method: 'POST',
+        body: formData,
+      });
+      const uploadJson = await uploadRes.json();
+      if (!uploadRes.ok || !uploadJson.secure_url) {
+        throw new Error(uploadJson.error?.message || 'Cloudinary upload failed');
+      }
 
-        const uploadRes = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
-          method: 'POST',
-          body: formData,
-        });
-        const uploadJson = await uploadRes.json();
-        if (!uploadRes.ok || !uploadJson.secure_url) {
-          throw new Error(uploadJson.error?.message || 'Cloudinary upload failed');
-        }
-
-        await apiClient.post('/admin/media/record', {
+      await apiClient
+        .post('/admin/media/record', {
           url: uploadJson.secure_url,
           publicId: uploadJson.public_id,
           format: uploadJson.format,
@@ -347,16 +393,87 @@ export default function ProductsPage() {
           height: uploadJson.height,
           bytes: uploadJson.bytes,
           folder,
-        }).catch(() => {});
+        })
+        .catch(() => {});
 
-        uploaded.push({ url: uploadJson.secure_url, publicId: uploadJson.public_id });
-      }
+      uploaded.push({ url: uploadJson.secure_url, publicId: uploadJson.public_id });
+    }
+    return uploaded;
+  };
 
+  // Gallery Image Upload handler using Cloudinary signed upload
+  const handleImageFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files ? Array.from(e.target.files) : [];
+    if (files.length === 0) return;
+
+    try {
+      setIsUploadingImage(true);
+      const uploaded = await uploadFilesToCloudinary(files);
       setNewProductImages((prev) => [...prev, ...uploaded]);
     } catch (err: any) {
       setFeedback({ type: 'error', message: err.message || 'Image upload failed' });
     } finally {
       setIsUploadingImage(false);
+      e.target.value = '';
+    }
+  };
+
+  // Description 16:9 Banner Upload handler
+  const handleDescBannerUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files ? Array.from(e.target.files) : [];
+    if (files.length === 0) return;
+
+    try {
+      setIsUploadingExtra(true);
+      const uploaded = await uploadFilesToCloudinary(files);
+      setNewDescImages((prev) => [...prev, ...uploaded]);
+    } catch (err: any) {
+      setFeedback({ type: 'error', message: err.message || 'Description banner upload failed' });
+    } finally {
+      setIsUploadingExtra(false);
+      e.target.value = '';
+    }
+  };
+
+  // Alternating Description Section Side Image Upload handler
+  const handleDescSectionImageUpload = async (
+    idx: number,
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      setIsUploadingExtra(true);
+      const uploaded = await uploadFilesToCloudinary([file]);
+      if (uploaded[0]) {
+        setNewDescSections((prev) =>
+          prev.map((sec, sIdx) => (sIdx === idx ? { ...sec, imageUrl: uploaded[0].url } : sec))
+        );
+      }
+    } catch (err: any) {
+      setFeedback({ type: 'error', message: err.message || 'Section image upload failed' });
+    } finally {
+      setIsUploadingExtra(false);
+      e.target.value = '';
+    }
+  };
+
+  // Ingredients / Nutrition Label Image Upload handler
+  const handleIngredientsImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      setIsUploadingExtra(true);
+      const uploaded = await uploadFilesToCloudinary([file]);
+      if (uploaded[0]) {
+        setNewIngredientsImage(uploaded[0]);
+      }
+    } catch (err: any) {
+      setFeedback({ type: 'error', message: err.message || 'Ingredients label upload failed' });
+    } finally {
+      setIsUploadingExtra(false);
       e.target.value = '';
     }
   };
@@ -398,7 +515,7 @@ export default function ProductsPage() {
         name: newProductName.trim(),
         brand: newProductBrand.trim() || 'GymNation Nutrition',
         shortDescription: shortDesc,
-        description: `<p>${shortDesc}</p>`,
+        description: newMainDescription.trim() || `<p>${shortDesc}</p>`,
         categoryId: activeCategoryId,
         price: basePricePaise,
         mrp: baseMrpPaise,
@@ -410,6 +527,27 @@ export default function ProductsPage() {
         breadthCm: 15,
         heightCm: 20,
         images: imagesPayload,
+        descriptionImages: newDescImages.map((img) => ({
+          url: img.url,
+          publicId: img.publicId,
+          alt: `${newProductName.trim()} Description Banner`,
+        })),
+        descriptionSections: newDescSections
+          .filter((s) => s.title.trim() || s.body.trim() || s.imageUrl.trim())
+          .map((s) => ({
+            title: s.title.trim(),
+            body: s.body.trim(),
+            imageUrl: s.imageUrl.trim(),
+          })),
+        ingredients: newIngredients.trim() || null,
+        ingredientsImage: newIngredientsImage
+          ? {
+              url: newIngredientsImage.url,
+              publicId: newIngredientsImage.publicId,
+              alt: `${newProductName.trim()} Nutrition Label`,
+            }
+          : null,
+        recommendedUse: newRecommendedUse.trim() || null,
         badge: newProductBadge.trim() || null,
         isFeatured: true,
         isActive: true,
@@ -457,6 +595,12 @@ export default function ProductsPage() {
       setNewProductSku('');
       setNewProductBadge('');
       setNewProductDesc('');
+      setNewMainDescription('');
+      setNewDescImages([]);
+      setNewDescSections([]);
+      setNewIngredients('');
+      setNewIngredientsImage(null);
+      setNewRecommendedUse('');
       setNewProductImages([]);
       setNewWeightVariants([{ flavour: 'Chocolate', weightGrams: '1000', price: '', mrp: '', stock: '50' }]);
       setIsAddModalOpen(false);
@@ -758,7 +902,7 @@ export default function ProductsPage() {
       {/* POPUP MODAL: ADD PRODUCT WINDOW */}
       {isAddModalOpen && (
         <div className="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
-          <div className="bg-gn-surface border border-gn-border max-w-xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-5 shadow-2xl relative my-auto">
+          <div className="bg-gn-surface border border-gn-border max-w-3xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-5 shadow-2xl relative my-auto">
             <div className="flex items-center justify-between pb-3 border-b border-gn-border">
               <div>
                 <h3 className="font-heading text-xl font-bold uppercase tracking-wider text-white">
@@ -1026,7 +1170,7 @@ export default function ProductsPage() {
 
               <div>
                 <label className="block text-zinc-400 uppercase tracking-wider mb-1">
-                  SHORT DESCRIPTION
+                  SHORT DESCRIPTION (SHOWN BELOW PRODUCT TITLE)
                 </label>
                 <textarea
                   rows={2}
@@ -1035,6 +1179,249 @@ export default function ProductsPage() {
                   placeholder="Key nutritional highlights, protein ratio, or scoop details..."
                   className="w-full bg-gn-black border border-gn-border px-3.5 py-2.5 text-gn-ivory focus:outline-none focus:border-gn-gold resize-none"
                 />
+              </div>
+
+              {/* A+ Naturaltein-Style Description, Ingredients & Recommended Use */}
+              <div className="space-y-4 border border-gn-border bg-gn-black/50 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-gn-border">
+                  <div>
+                    <h4 className="text-gn-gold font-bold uppercase tracking-wider text-xs">
+                      A+ PRODUCT DESCRIPTION SECTIONS, INGREDIENTS &amp; USAGE
+                    </h4>
+                    <p className="text-[10px] text-zinc-500 mt-0.5">
+                      Renders below the fold in the 5-tab storefront view (Description, Ingredients, Recommended Use).
+                    </p>
+                  </div>
+                  {isUploadingExtra && (
+                    <span className="text-[10px] font-mono text-gn-gold animate-pulse uppercase">
+                      ⏳ Uploading media to Cloudinary...
+                    </span>
+                  )}
+                </div>
+
+                {/* 1920x700 Description Header Banners */}
+                <div className="space-y-2">
+                  <label className="block text-zinc-300 uppercase tracking-wider text-[11px]">
+                    DESCRIPTION HEADER BANNER IMAGE (1920 &times; 700 PX)
+                  </label>
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-2.5 bg-gn-black border border-gn-border">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      disabled={isUploadingExtra}
+                      onChange={handleDescBannerUpload}
+                      className="text-xs text-zinc-400 file:mr-3 file:py-1 file:px-2.5 file:border-0 file:text-[11px] file:font-mono file:bg-gn-maroon file:text-white file:cursor-pointer hover:file:bg-gn-maroon-dark cursor-pointer disabled:opacity-50"
+                    />
+                    <span className="text-[10px] text-zinc-500">Recommended: 1920 &times; 700 px wide banner at top of Description tab</span>
+                  </div>
+                  {newDescImages.length > 0 && (
+                    <div className="grid grid-cols-1 gap-2.5 pt-1">
+                      {newDescImages.map((img, idx) => (
+                        <div key={idx} className="relative aspect-[1920/700] bg-white border border-gn-border overflow-hidden">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={img.url} alt={`Desc Banner ${idx + 1}`} className="w-full h-full object-cover" />
+                          <button
+                            type="button"
+                            onClick={() => setNewDescImages((prev) => prev.filter((_, i) => i !== idx))}
+                            className="absolute top-1 right-1 px-1.5 py-0.5 bg-red-700 text-white text-[10px] font-mono"
+                          >
+                            &times; REMOVE
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Main Overview Description */}
+                <div>
+                  <label className="block text-zinc-300 uppercase tracking-wider text-[11px] mb-1">
+                    MAIN DESCRIPTION OVERVIEW (OPTIONAL)
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={newMainDescription}
+                    onChange={(e) => setNewMainDescription(e.target.value)}
+                    placeholder="Detailed product story, sourcing quality, certifications..."
+                    className="w-full bg-gn-black border border-gn-border px-3 py-2 text-gn-ivory focus:outline-none focus:border-gn-gold"
+                  />
+                </div>
+
+                {/* Multi-Section Alternating Builder */}
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <label className="text-zinc-300 uppercase tracking-wider text-[11px]">
+                      ALTERNATING IMAGE + CONTENT SECTIONS
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setNewDescSections((prev) => [...prev, { title: '', body: '', imageUrl: '' }])
+                      }
+                      className="px-2.5 py-1 bg-gn-surface border border-gn-gold text-gn-gold text-[10px] font-mono uppercase hover:bg-gn-gold hover:text-black transition-colors"
+                    >
+                      + ADD DESCRIPTION SECTION
+                    </button>
+                  </div>
+
+                  {newDescSections.length === 0 ? (
+                    <div className="p-3 border border-dashed border-gn-border text-[11px] text-zinc-500 text-center">
+                      No custom A+ alternating sections yet. Click &quot;+ ADD DESCRIPTION SECTION&quot; to add side-image + content blocks.
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {newDescSections.map((sec, idx) => (
+                        <div key={idx} className="border border-gn-border bg-gn-surface/70 p-3 space-y-2.5">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] text-gn-gold uppercase font-bold">
+                              SECTION #{idx + 1} ({idx % 2 === 0 ? 'IMAGE LEFT / TEXT RIGHT' : 'TEXT LEFT / IMAGE RIGHT'})
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setNewDescSections((prev) => prev.filter((_, sIdx) => sIdx !== idx))
+                              }
+                              className="px-2 py-0.5 text-[10px] text-red-400 hover:text-red-300 border border-red-900/60 uppercase"
+                            >
+                              REMOVE
+                            </button>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div className="sm:col-span-2 space-y-2">
+                              <input
+                                type="text"
+                                value={sec.title}
+                                onChange={(e) =>
+                                  setNewDescSections((prev) =>
+                                    prev.map((item, sIdx) =>
+                                      sIdx === idx ? { ...item, title: e.target.value } : item
+                                    )
+                                  )
+                                }
+                                placeholder="Section Heading (e.g. Ultra-Pure Cold Filtered Whey)"
+                                className="w-full bg-gn-black border border-gn-border px-2.5 py-1.5 text-xs text-gn-ivory focus:outline-none focus:border-gn-gold"
+                              />
+                              <textarea
+                                rows={3}
+                                value={sec.body}
+                                onChange={(e) =>
+                                  setNewDescSections((prev) =>
+                                    prev.map((item, sIdx) =>
+                                      sIdx === idx ? { ...item, body: e.target.value } : item
+                                    )
+                                  )
+                                }
+                                placeholder="Detailed feature copy for this section..."
+                                className="w-full bg-gn-black border border-gn-border px-2.5 py-1.5 text-xs text-gn-ivory focus:outline-none focus:border-gn-gold"
+                              />
+                            </div>
+
+                            <div className="space-y-1.5">
+                              <label className="block text-[10px] text-zinc-400 uppercase">
+                                SIDE IMAGE (CLOUDINARY)
+                              </label>
+                              {sec.imageUrl ? (
+                                <div className="relative aspect-square bg-white border border-gn-border overflow-hidden">
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  <img
+                                    src={sec.imageUrl}
+                                    alt={`Section ${idx + 1}`}
+                                    className="w-full h-full object-contain"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setNewDescSections((prev) =>
+                                        prev.map((item, sIdx) =>
+                                          sIdx === idx ? { ...item, imageUrl: '' } : item
+                                        )
+                                      )
+                                    }
+                                    className="absolute top-1 right-1 px-1.5 py-0.5 bg-red-700 text-white text-[9px]"
+                                  >
+                                    &times;
+                                  </button>
+                                </div>
+                              ) : (
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  disabled={isUploadingExtra}
+                                  onChange={(e) => handleDescSectionImageUpload(idx, e)}
+                                  className="w-full text-[10px] text-zinc-400 file:mr-2 file:py-1 file:px-2 file:border-0 file:text-[10px] file:bg-gn-maroon file:text-white file:cursor-pointer disabled:opacity-50"
+                                />
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Ingredients Text & Nutrition Label Image */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-gn-border">
+                  <div>
+                    <label className="block text-zinc-300 uppercase tracking-wider text-[11px] mb-1">
+                      INGREDIENTS TEXT
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={newIngredients}
+                      onChange={(e) => setNewIngredients(e.target.value)}
+                      placeholder="Whey Protein Isolate, Cocoa Solids, Digestive Enzymes..."
+                      className="w-full bg-gn-black border border-gn-border px-3 py-2 text-gn-ivory focus:outline-none focus:border-gn-gold"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="block text-zinc-300 uppercase tracking-wider text-[11px]">
+                      NUTRITION / INGREDIENTS LABEL IMAGE
+                    </label>
+                    {newIngredientsImage?.url ? (
+                      <div className="relative h-24 bg-white border border-gn-border overflow-hidden p-1">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={newIngredientsImage.url}
+                          alt="Nutrition Label"
+                          className="w-full h-full object-contain"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setNewIngredientsImage(null)}
+                          className="absolute top-1 right-1 px-1.5 py-0.5 bg-red-700 text-white text-[9px]"
+                        >
+                          &times;
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="p-2.5 bg-gn-black border border-gn-border">
+                        <input
+                          type="file"
+                          accept="image/*"
+                          disabled={isUploadingExtra}
+                          onChange={handleIngredientsImageUpload}
+                          className="w-full text-xs text-zinc-400 file:mr-3 file:py-1 file:px-2.5 file:border-0 file:text-[11px] file:bg-gn-maroon file:text-white file:cursor-pointer disabled:opacity-50"
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Recommended Use */}
+                <div>
+                  <label className="block text-zinc-300 uppercase tracking-wider text-[11px] mb-1">
+                    RECOMMENDED USE
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={newRecommendedUse}
+                    onChange={(e) => setNewRecommendedUse(e.target.value)}
+                    placeholder="Mix 1 scoop (33g) with 250ml cold water immediately post-workout..."
+                    className="w-full bg-gn-black border border-gn-border px-3 py-2 text-gn-ivory focus:outline-none focus:border-gn-gold"
+                  />
+                </div>
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-gn-border">
@@ -1047,10 +1434,10 @@ export default function ProductsPage() {
                 </button>
                 <button
                   type="submit"
-                  disabled={isSubmitting || isUploadingImage}
+                  disabled={isSubmitting || isUploadingImage || isUploadingExtra}
                   className="px-6 py-2.5 bg-gn-gold hover:bg-yellow-400 text-gn-black font-mono font-bold text-xs uppercase tracking-wider transition-colors shadow-lg disabled:opacity-50"
                 >
-                  {isUploadingImage
+                  {isUploadingImage || isUploadingExtra
                     ? 'UPLOADING IMAGE...'
                     : isSubmitting
                     ? 'SAVING...'

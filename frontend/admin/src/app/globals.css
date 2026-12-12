@@ -23,16 +23,26 @@ html {
 body {
   background-color: var(--bg-black);
   color: var(--ivory);
-  font-family: var(--font-manrope), sans-serif;
+  font-family: var(--font-inter, 'Inter'), system-ui, -apple-system, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   margin: 0;
   padding: 0;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-barlow-condensed), sans-serif;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+h1, h2, h3, h4, h5, h6, .font-heading {
+  font-family: var(--font-jakarta, 'Plus Jakarta Sans'), var(--font-inter, 'Inter'), system-ui, sans-serif;
+  letter-spacing: -0.015em;
+}
+
+.font-sans {
+  font-family: var(--font-inter, 'Inter'), system-ui, -apple-system, sans-serif;
+}
+
+.font-mono {
+  font-family: var(--font-inter, 'Inter'), system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Custom scrollbars with dark aesthetic */

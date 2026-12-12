@@ -48,9 +48,9 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ showHeader = true }) => 
         setFaqs(
           Array.isArray(list)
             ? list.map((f: any) => ({
-                q: f.question || f.q || '',
-                a: f.answer || f.a || '',
-              }))
+              q: f.question || f.q || '',
+              a: f.answer || f.a || '',
+            }))
             : []
         );
       } catch {
@@ -69,9 +69,8 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ showHeader = true }) => 
   return (
     <section
       id="faq"
-      className={`px-6 lg:px-16 bg-gn-black border-b border-gn-border overflow-hidden ${
-        showHeader ? 'py-20' : 'pt-4 pb-20'
-      }`}
+      className={`px-6 lg:px-16 bg-gn-black border-b border-gn-border overflow-hidden ${showHeader ? 'py-20' : 'pt-4 pb-20'
+        }`}
     >
       <div className="max-w-4xl mx-auto space-y-10">
         {/* Header */}
@@ -104,9 +103,8 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ showHeader = true }) => 
                       {item.q}
                     </span>
                     <ChevronDownIcon
-                      className={`w-5 h-5 text-gn-maroon shrink-0 transition-transform duration-300 ${
-                        isOpen ? 'rotate-180' : ''
-                      }`}
+                      className={`w-5 h-5 text-gn-maroon shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''
+                        }`}
                     />
                   </button>
 

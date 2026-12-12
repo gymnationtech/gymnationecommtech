@@ -6,20 +6,10 @@ import { apiClient } from '../../../lib/api';
 
 interface HeroSlide {
   id: string;
-  eyebrow: string;
   heading: string;
-  cursiveWord: string;
-  subText: string;
-  ctaPrimaryLabel: string;
   ctaPrimaryHref: string;
-  ctaSecondaryLabel: string;
-  ctaSecondaryHref: string;
-  rightImage?: { url: string; publicId: string; alt?: string } | null;
   bgType: 'VIDEO' | 'IMAGE';
   bgMedia?: { url: string; publicId: string } | null;
-  overlayOpacity: number;
-  offerBadgeText?: string | null;
-  offerBadgeSubtext?: string | null;
   isActive: boolean;
   sortOrder: number;
 }
@@ -33,8 +23,6 @@ const CTA_LINK_OPTIONS = [
   { label: 'Testimonials (/testimonials)', value: '/testimonials' },
   { label: 'FAQ (/faq)', value: '/faq' },
   { label: 'Contact Desk (/contact)', value: '/contact' },
-  { label: 'User Login (/login)', value: '/login' },
-  { label: 'Create Account (/signup)', value: '/signup' },
   { label: 'Home Page (/)', value: '/' },
 ];
 
@@ -43,45 +31,27 @@ export default function HeroSlidesPage() {
   const [loading, setLoading] = useState(true);
   const [editingSlide, setEditingSlide] = useState<HeroSlide | null>(null);
   const [isCreating, setIsCreating] = useState(false);
-  const [uploadingRight, setUploadingRight] = useState(false);
   const [uploadingBg, setUploadingBg] = useState(false);
-  const [rightFileName, setRightFileName] = useState('');
   const [bgFileName, setBgFileName] = useState('');
   const [productOptions, setProductOptions] = useState<Array<{ label: string; value: string }>>([]);
-  const [primaryDropdownOpen, setPrimaryDropdownOpen] = useState(false);
-  const [primarySearch, setPrimarySearch] = useState('');
+  const [linkDropdownOpen, setLinkDropdownOpen] = useState(false);
+  const [linkSearch, setLinkSearch] = useState('');
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<HeroSlide | null>(null);
 
   const { register, handleSubmit, reset, watch, setValue } = useForm<any>({
     defaultValues: {
-      eyebrow: "SURAT'S FITNESS HUB",
-      heading: 'DISCIPLINE BUILDS',
-      cursiveWord: 'Freedom',
-      subText: 'Stronger people. A stronger tomorrow.',
-      ctaPrimaryLabel: 'SHOP NOW',
+      heading: 'HERO BANNER',
       ctaPrimaryHref: '/products',
-      ctaSecondaryLabel: 'JOIN MEMBERSHIP',
-      ctaSecondaryHref: '/membership',
-      rightImageUrl: '',
-      bgType: 'IMAGE',
       bgMediaUrl: '',
-      overlayOpacity: 0.55,
-      offerBadgeText: '',
-      offerBadgeSubtext: '',
       isActive: true,
       sortOrder: 1,
     },
   });
 
-  const handleCloudinaryUpload = async (
-    file: File,
-    targetField: 'rightImageUrl' | 'bgMediaUrl',
-    isVideo = false
-  ) => {
-    const setBusy = targetField === 'rightImageUrl' ? setUploadingRight : setUploadingBg;
+  const handleCloudinaryUpload = async (file: File) => {
     try {
-      setBusy(true);
+      setUploadingBg(true);
       const signRes = await apiClient.get('/admin/media/sign?folder=gymnation/hero');
       const { signature, timestamp, apiKey, cloudName, folder } = signRes.data.data;
 
@@ -92,9 +62,8 @@ export default function HeroSlidesPage() {
       formData.append('signature', signature);
       formData.append('folder', folder);
 
-      const resourceType = isVideo ? 'video' : 'image';
       const uploadRes = await fetch(
-        `https://api.cloudinary.com/v1_1/${cloudName}/${resourceType}/upload`,
+        `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
         { method: 'POST', body: formData }
       );
       const uploadJson = await uploadRes.json();
@@ -114,37 +83,25 @@ export default function HeroSlidesPage() {
         })
         .catch(() => {});
 
-      setValue(targetField, uploadJson.secure_url);
-      if (targetField === 'rightImageUrl') setRightFileName(file.name);
-      if (targetField === 'bgMediaUrl') setBgFileName(file.name);
+      setValue('bgMediaUrl', uploadJson.secure_url);
+      setBgFileName(file.name);
     } catch (err: any) {
-      setFeedback({ type: 'error', message: err.message || 'Upload failed' });
+      setFeedback({ type: 'error', message: err.message || 'Image upload failed' });
     } finally {
-      setBusy(false);
+      setUploadingBg(false);
     }
   };
 
-  // Watch values for LIVE PREVIEW
-  const liveEyebrow = watch('eyebrow');
-  const liveHeading = watch('heading');
-  const liveCursiveWord = watch('cursiveWord');
-  const liveSubText = watch('subText');
-  const liveCtaPrimary = watch('ctaPrimaryLabel');
-  const liveCtaSecondary = watch('ctaSecondaryLabel');
-  const liveRightImage = watch('rightImageUrl');
-  const liveBgType = watch('bgType');
   const liveBgMedia = watch('bgMediaUrl');
-  const liveOverlay = watch('overlayOpacity');
-  const liveBadgeText = watch('offerBadgeText');
-  const liveBadgeSubtext = watch('offerBadgeSubtext');
+  const livePrimaryHref = watch('ctaPrimaryHref');
 
   const fetchSlides = async () => {
     try {
       setLoading(true);
       const res = await apiClient.get('/admin/hero-slides');
-      setSlides(res.data.data);
+      setSlides(res.data?.data || []);
     } catch (err: any) {
-      setFeedback({ type: 'error', message: err.message || 'Failed to fetch hero slides' });
+      setFeedback({ type: 'error', message: err.response?.data?.message || 'Failed to fetch hero banners' });
     } finally {
       setLoading(false);
     }
@@ -168,36 +125,23 @@ export default function HeroSlidesPage() {
       .catch(() => {});
   }, []);
 
-  const allPrimaryOptions = [...productOptions, ...CTA_LINK_OPTIONS];
-  const filteredPrimaryOptions = allPrimaryOptions.filter(
+  const allLinkOptions = [...productOptions, ...CTA_LINK_OPTIONS];
+  const filteredLinkOptions = allLinkOptions.filter(
     (opt) =>
-      opt.label.toLowerCase().includes(primarySearch.toLowerCase()) ||
-      opt.value.toLowerCase().includes(primarySearch.toLowerCase())
+      opt.label.toLowerCase().includes(linkSearch.toLowerCase()) ||
+      opt.value.toLowerCase().includes(linkSearch.toLowerCase())
   );
-  const livePrimaryHref = watch('ctaPrimaryHref');
 
   const startEdit = (slide: HeroSlide) => {
     setEditingSlide(slide);
     setIsCreating(false);
-    setRightFileName(slide.rightImage?.url ? slide.rightImage.url.split('/').pop() || 'Uploaded' : '');
     setBgFileName(slide.bgMedia?.url ? slide.bgMedia.url.split('/').pop() || 'Uploaded' : '');
-    setPrimaryDropdownOpen(false);
-    setPrimarySearch('');
+    setLinkDropdownOpen(false);
+    setLinkSearch('');
     reset({
-      eyebrow: slide.eyebrow,
-      heading: slide.heading,
-      cursiveWord: slide.cursiveWord,
-      subText: slide.subText,
-      ctaPrimaryLabel: slide.ctaPrimaryLabel,
-      ctaPrimaryHref: slide.ctaPrimaryHref,
-      ctaSecondaryLabel: slide.ctaSecondaryLabel,
-      ctaSecondaryHref: slide.ctaSecondaryHref,
-      rightImageUrl: slide.rightImage?.url || '',
-      bgType: slide.bgType,
+      heading: slide.heading || 'HERO BANNER',
+      ctaPrimaryHref: slide.ctaPrimaryHref || '/products',
       bgMediaUrl: slide.bgMedia?.url || '',
-      overlayOpacity: slide.overlayOpacity,
-      offerBadgeText: slide.offerBadgeText || '',
-      offerBadgeSubtext: slide.offerBadgeSubtext || '',
       isActive: slide.isActive,
       sortOrder: slide.sortOrder,
     });
@@ -206,61 +150,51 @@ export default function HeroSlidesPage() {
   const startCreate = () => {
     setEditingSlide(null);
     setIsCreating(true);
-    setRightFileName('');
     setBgFileName('');
-    setPrimaryDropdownOpen(false);
-    setPrimarySearch('');
+    setLinkDropdownOpen(false);
+    setLinkSearch('');
     reset({
-      eyebrow: "SURAT'S FITNESS HUB",
-      heading: 'DISCIPLINE BUILDS',
-      cursiveWord: 'Freedom',
-      subText: 'Stronger people. A stronger tomorrow.',
-      ctaPrimaryLabel: 'SHOP NOW',
+      heading: `BANNER ${slides.length + 1}`,
       ctaPrimaryHref: '/products',
-      ctaSecondaryLabel: 'MEMBERSHIP PLANS',
-      ctaSecondaryHref: '/membership',
-      rightImageUrl: '',
-      bgType: 'IMAGE',
       bgMediaUrl: '',
-      overlayOpacity: 0.55,
-      offerBadgeText: '',
-      offerBadgeSubtext: '',
       isActive: true,
       sortOrder: slides.length + 1,
     });
   };
 
   const onSubmit = async (data: any) => {
+    if (!data.bgMediaUrl) {
+      setFeedback({ type: 'error', message: 'Please upload a hero banner image first.' });
+      return;
+    }
+
     try {
+      const selectedOpt = allLinkOptions.find((o) => o.value === data.ctaPrimaryHref);
       const payload = {
-        eyebrow: String(data.eyebrow || '').trim().toUpperCase(),
-        heading: String(data.heading || '').trim().toUpperCase(),
-        cursiveWord: String(data.cursiveWord || '').trim().toUpperCase(),
-        subText: String(data.subText || '').trim().toUpperCase(),
-        ctaPrimaryLabel: String(data.ctaPrimaryLabel || '').trim().toUpperCase(),
-        ctaPrimaryHref: data.ctaPrimaryHref,
-        ctaSecondaryLabel: String(data.ctaSecondaryLabel || '').trim().toUpperCase(),
-        ctaSecondaryHref: data.ctaSecondaryHref,
-        rightImage: data.rightImageUrl
-          ? { url: data.rightImageUrl, publicId: 'hero_right_' + Date.now(), alt: String(data.heading || '').trim().toUpperCase() }
-          : null,
-        bgType: data.bgType,
-        bgMedia: data.bgMediaUrl
-          ? { url: data.bgMediaUrl, publicId: 'hero_bg_' + Date.now() }
-          : null,
-        overlayOpacity: Number(data.overlayOpacity),
-        offerBadgeText: data.offerBadgeText ? String(data.offerBadgeText).trim().toUpperCase() : null,
-        offerBadgeSubtext: data.offerBadgeSubtext ? String(data.offerBadgeSubtext).trim().toUpperCase() : null,
+        heading: String(data.heading || selectedOpt?.label || 'HERO BANNER').trim().toUpperCase(),
+        eyebrow: "SURAT'S FITNESS HUB",
+        cursiveWord: '',
+        subText: '',
+        ctaPrimaryLabel: 'SHOP NOW',
+        ctaPrimaryHref: data.ctaPrimaryHref || '/products',
+        ctaSecondaryLabel: 'MEMBERSHIP PLANS',
+        ctaSecondaryHref: '/membership',
+        rightImage: null,
+        bgType: 'IMAGE',
+        bgMedia: { url: data.bgMediaUrl, publicId: 'hero_bg_' + Date.now() },
+        overlayOpacity: 0,
+        offerBadgeText: null,
+        offerBadgeSubtext: null,
         isActive: Boolean(data.isActive),
         sortOrder: Number(data.sortOrder) || 1,
       };
 
       if (editingSlide) {
         await apiClient.put(`/admin/hero-slides/${editingSlide.id}`, payload);
-        setFeedback({ type: 'success', message: 'Hero slide updated successfully' });
+        setFeedback({ type: 'success', message: 'Hero banner updated successfully' });
       } else {
         await apiClient.post('/admin/hero-slides', payload);
-        setFeedback({ type: 'success', message: 'Hero slide created successfully' });
+        setFeedback({ type: 'success', message: 'Hero banner created successfully' });
       }
 
       setEditingSlide(null);
@@ -285,7 +219,7 @@ export default function HeroSlidesPage() {
       await apiClient.patch('/admin/hero-slides/reorder', {
         ids: newSlides.map((s) => s.id),
       });
-      setFeedback({ type: 'success', message: 'Slide sequence updated' });
+      setFeedback({ type: 'success', message: 'Banner order updated' });
     } catch {
       fetchSlides();
     }
@@ -295,7 +229,7 @@ export default function HeroSlidesPage() {
     if (!deleteTarget) return;
     try {
       await apiClient.delete(`/admin/hero-slides/${deleteTarget.id}`);
-      setFeedback({ type: 'success', message: 'Slide deleted' });
+      setFeedback({ type: 'success', message: 'Banner deleted' });
       setDeleteTarget(null);
       fetchSlides();
     } catch (err: any) {
@@ -308,9 +242,9 @@ export default function HeroSlidesPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-6 border-b border-gn-border">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-wider text-gn-ivory">HERO SLIDER MANAGEMENT</h1>
+          <h1 className="text-3xl font-extrabold tracking-wider text-gn-ivory">HERO BANNER MANAGEMENT</h1>
           <p className="text-xs font-mono uppercase tracking-widest text-gn-gold mt-1">
-            FULL-SCREEN CINEMATIC HERO WITH LIVE WEBSITE PREVIEW
+            UPLOAD CLICKABLE HERO BANNER IMAGES WITH EMBEDDED PRODUCT LINKS
           </p>
         </div>
         {!editingSlide && !isCreating && (
@@ -318,7 +252,7 @@ export default function HeroSlidesPage() {
             onClick={startCreate}
             className="mt-4 sm:mt-0 px-4 py-2 bg-gn-maroon hover:bg-gn-maroon-dark text-white border border-gn-maroon text-xs uppercase font-mono tracking-wider transition-colors"
           >
-            + ADD HERO SLIDE
+            + ADD HERO BANNER
           </button>
         )}
       </div>
@@ -335,13 +269,13 @@ export default function HeroSlidesPage() {
         </div>
       )}
 
-      {/* Editor & Live Preview Popup Modal */}
+      {/* Clean Banner Upload & Embedded Link Popup Modal */}
       {(editingSlide || isCreating) && (
         <div className="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
-          <div className="bg-gn-surface border border-gn-border max-w-4xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-6 shadow-2xl relative my-auto">
+          <div className="bg-gn-surface border border-gn-border max-w-3xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-6 shadow-2xl relative my-auto">
             <div className="flex items-center justify-between border-b border-gn-border pb-3">
               <span className="font-heading text-xl font-bold text-gn-ivory uppercase">
-                {editingSlide ? `EDIT BANNER: ${editingSlide.heading}` : 'ADD NEW HERO BANNER'}
+                {editingSlide ? 'EDIT HERO BANNER' : 'ADD NEW HERO BANNER'}
               </span>
               <button
                 type="button"
@@ -356,389 +290,176 @@ export default function HeroSlidesPage() {
               </button>
             </div>
 
-          {/* LIVE PREVIEW COMPONENT */}
-          <div>
-            <div className="text-xs font-mono uppercase tracking-widest text-gn-gold mb-2 flex items-center gap-2">
-              <span className="w-2 h-2 bg-gn-gold inline-block" />
-              <span>LIVE WEBSITE HERO PREVIEW (MIMICS WEBSITE INTERFACE)</span>
-            </div>
-            <div className="relative w-full aspect-[16/8] sm:aspect-[16/7] bg-gn-black border border-gn-border overflow-hidden">
-              {/* Background Media */}
-              {liveBgType === 'VIDEO' ? (
-                <video
-                  src={liveBgMedia || '/video.mp4'}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  className="absolute inset-0 w-full h-full object-cover"
-                />
-              ) : (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={liveBgMedia || 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1600'}
-                  alt="Background"
-                  className="absolute inset-0 w-full h-full object-cover"
-                />
-              )}
-
-              {/* Dynamic Overlay Opacity Tint */}
-              <div
-                className="absolute inset-0 bg-black transition-opacity duration-150"
-                style={{ opacity: Number(liveOverlay) }}
-              />
-
-              {/* Hero Content Overlay */}
-              <div className="relative z-10 h-full w-full p-6 sm:p-10 flex items-center justify-between">
-                {/* Left Text */}
-                <div className="max-w-xl space-y-3">
-                  <div className="text-[10px] sm:text-xs font-mono tracking-widest uppercase text-gn-gold">
-                    {liveEyebrow}
-                  </div>
-                  <h2 className="text-2xl sm:text-4xl md:text-5xl font-extrabold text-gn-ivory leading-none">
-                    {liveHeading}{' '}
-                    <span className="font-serif italic font-normal text-gn-gold capitalize">
-                      {liveCursiveWord}
-                    </span>
-                  </h2>
-                  <p className="text-xs sm:text-sm text-gn-ivory/80 leading-relaxed font-sans max-w-md">
-                    {liveSubText}
-                  </p>
-                  <div className="flex items-center gap-3 pt-2">
-                    <span className="px-4 py-2 bg-gn-maroon text-white font-heading font-bold text-xs uppercase tracking-wider">
-                      {liveCtaPrimary || 'ACTION'}
-                    </span>
-                    <span className="px-4 py-2 bg-transparent border border-gn-ivory/60 text-gn-ivory font-heading font-bold text-xs uppercase tracking-wider">
-                      {liveCtaSecondary || 'LEARN MORE'}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Right Image Cutout & Offer Badge */}
-                <div className="relative hidden md:block w-72 h-full">
-                  {liveRightImage && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={liveRightImage}
-                      alt="Hero Athlete"
-                      className="absolute bottom-0 right-0 max-h-full object-contain"
-                    />
-                  )}
-                  {liveBadgeText && (
-                    <div className="absolute top-4 right-0 p-3 bg-gn-surface/95 border-2 border-gn-gold shadow-xl text-center">
-                      <div className="font-heading text-lg font-bold text-gn-gold leading-none">
-                        {liveBadgeText}
-                      </div>
-                      {liveBadgeSubtext && (
-                        <div className="text-[9px] font-mono uppercase tracking-wider text-gn-ivory mt-0.5">
-                          {liveBadgeSubtext}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
+            {/* Pure Full-Bleed Banner Preview */}
+            <div>
+              <div className="text-xs font-mono uppercase tracking-widest text-gn-gold mb-2 flex items-center gap-2">
+                <span className="w-2 h-2 bg-gn-gold inline-block" />
+                <span>LIVE BANNER PREVIEW (NO TEXT OVERLAY — PURE GRAPHIC BANNER)</span>
               </div>
-            </div>
-          </div>
-
-          {/* Edit Form */}
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 pt-4 border-t border-gn-border">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div>
-                <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1">
-                  EYEBROW TEXT
-                </label>
-                <input
-                  type="text"
-                  {...register('eyebrow')}
-                  className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-ivory focus:border-gn-maroon focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1">
-                  PRIMARY HEADING
-                </label>
-                <input
-                  type="text"
-                  {...register('heading')}
-                  className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-ivory focus:border-gn-maroon focus:outline-none font-heading text-base"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1">
-                  CURSIVE ACCENT WORD
-                </label>
-                <input
-                  type="text"
-                  {...register('cursiveWord')}
-                  className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-gold focus:border-gn-maroon focus:outline-none font-serif italic text-base"
-                />
-              </div>
-
-              <div className="md:col-span-3">
-                <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1">
-                  SUBTEXT / DESCRIPTION
-                </label>
-                <input
-                  type="text"
-                  {...register('subText')}
-                  className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-ivory focus:border-gn-maroon focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1">
-                  PRIMARY CTA LABEL
-                </label>
-                <input
-                  type="text"
-                  {...register('ctaPrimaryLabel')}
-                  className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-ivory focus:border-gn-maroon focus:outline-none"
-                />
-              </div>
-
-              <div className="relative">
-                <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1">
-                  PRIMARY CTA LINK (SEARCH PRODUCT OR PAGE)
-                </label>
-                <button
-                  type="button"
-                  onClick={() => setPrimaryDropdownOpen((o) => !o)}
-                  className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-ivory focus:border-gn-maroon focus:outline-none font-mono flex items-center justify-between gap-2 text-left"
-                >
-                  <span className="truncate">
-                    {allPrimaryOptions.find((o) => o.value === livePrimaryHref)?.label || livePrimaryHref || 'Select link...'}
-                  </span>
-                  <span className="text-xs text-zinc-400 shrink-0">▼</span>
-                </button>
-
-                {primaryDropdownOpen && (
-                  <div className="absolute left-0 right-0 top-full mt-1 z-50 bg-gn-black border border-gn-gold shadow-2xl max-h-60 flex flex-col">
-                    <input
-                      type="text"
-                      value={primarySearch}
-                      onChange={(e) => setPrimarySearch(e.target.value)}
-                      placeholder="Search product or page..."
-                      autoFocus
-                      className="w-full bg-gn-surface border-b border-gn-border px-3 py-2 text-xs font-mono text-gn-ivory focus:outline-none"
-                    />
-                    <div className="overflow-y-auto flex-1 divide-y divide-gn-border/40">
-                      {filteredPrimaryOptions.length === 0 ? (
-                        <div className="p-3 text-xs font-mono text-zinc-500 text-center">No matching links</div>
-                      ) : (
-                        filteredPrimaryOptions.map((opt) => (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            onClick={() => {
-                              setValue('ctaPrimaryHref', opt.value);
-                              setPrimaryDropdownOpen(false);
-                              setPrimarySearch('');
-                            }}
-                            className={`w-full text-left px-3 py-2 text-xs font-mono hover:bg-gn-maroon/40 transition-colors ${
-                              livePrimaryHref === opt.value ? 'bg-gn-maroon/30 text-gn-gold font-bold' : 'text-gn-ivory'
-                            }`}
-                          >
-                            {opt.label}
-                          </button>
-                        ))
-                      )}
-                    </div>
+              <div className="relative w-full aspect-[16/6] bg-gn-black border border-gn-border overflow-hidden flex items-center justify-center">
+                {liveBgMedia ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={liveBgMedia}
+                    alt="Hero Banner Preview"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="text-xs font-mono text-zinc-500 uppercase">
+                    Upload wide banner image (Recommended: 1920 × 700 px)
                   </div>
                 )}
               </div>
+            </div>
 
-              <div>
-                <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1">
-                  RIGHT BOX IMAGE (UPLOAD)
-                </label>
-                <div className="flex items-center gap-2 bg-gn-black border border-gn-border px-2.5 py-1.5">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    disabled={uploadingRight}
-                    onChange={(e) => {
-                      const f = e.target.files?.[0];
-                      if (f) handleCloudinaryUpload(f, 'rightImageUrl', false);
-                      e.target.value = '';
-                    }}
-                    className="text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2.5 file:border-0 file:text-[10px] file:font-mono file:bg-gn-maroon file:text-white file:cursor-pointer cursor-pointer w-28 shrink-0"
-                  />
-                  {uploadingRight ? (
-                    <span className="text-[10px] font-mono text-gn-gold animate-pulse truncate">⏳ Uploading...</span>
-                  ) : liveRightImage ? (
-                    <div className="flex items-center justify-between gap-2 flex-1 min-w-0">
-                      <span className="text-[10px] font-mono text-emerald-400 truncate" title={rightFileName || liveRightImage}>
-                        ✓ {rightFileName || 'Uploaded'}
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 pt-2 border-t border-gn-border">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Banner Image Upload */}
+                <div className="md:col-span-2">
+                  <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1 font-bold">
+                    BANNER GRAPHIC IMAGE (CLOUDINARY UPLOAD) *
+                  </label>
+                  <div className="flex items-center gap-3 bg-gn-black border border-gn-border px-3 py-2">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      disabled={uploadingBg}
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) handleCloudinaryUpload(f);
+                        e.target.value = '';
+                      }}
+                      className="text-xs text-zinc-400 file:mr-3 file:py-1.5 file:px-3 file:border-0 file:text-[11px] file:font-mono file:bg-gn-maroon file:text-white file:cursor-pointer cursor-pointer w-full"
+                    />
+                    {uploadingBg ? (
+                      <span className="text-xs font-mono text-gn-gold animate-pulse shrink-0">⏳ Uploading...</span>
+                    ) : liveBgMedia ? (
+                      <span className="text-xs font-mono text-emerald-400 truncate max-w-[200px]" title={bgFileName || liveBgMedia}>
+                        ✓ {bgFileName || 'Uploaded'}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setValue('rightImageUrl', '');
-                          setRightFileName('');
-                        }}
-                        className="text-[10px] text-red-400 hover:text-red-300 font-mono shrink-0"
-                      >
-                        CLEAR
-                      </button>
+                    ) : null}
+                  </div>
+                </div>
+
+                {/* Searchable Embedded Link Dropdown */}
+                <div className="relative md:col-span-2">
+                  <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1 font-bold">
+                    EMBEDDED LINK ON BANNER CLICK (PRODUCT OR PAGE) *
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setLinkDropdownOpen((o) => !o)}
+                    className="w-full bg-gn-black border border-gn-border px-3 py-2.5 text-sm text-gn-ivory focus:border-gn-maroon focus:outline-none font-mono flex items-center justify-between gap-2 text-left"
+                  >
+                    <span className="truncate">
+                      {allLinkOptions.find((o) => o.value === livePrimaryHref)?.label || livePrimaryHref || 'Select product or page...'}
+                    </span>
+                    <span className="text-xs text-zinc-400 shrink-0">▼</span>
+                  </button>
+
+                  {linkDropdownOpen && (
+                    <div className="absolute left-0 right-0 top-full mt-1 z-50 bg-gn-black border border-gn-gold shadow-2xl max-h-60 flex flex-col">
+                      <input
+                        type="text"
+                        value={linkSearch}
+                        onChange={(e) => setLinkSearch(e.target.value)}
+                        placeholder="Search product name or page..."
+                        autoFocus
+                        className="w-full bg-gn-surface border-b border-gn-border px-3 py-2 text-xs font-mono text-gn-ivory focus:outline-none"
+                      />
+                      <div className="overflow-y-auto flex-1 divide-y divide-gn-border/40">
+                        {filteredLinkOptions.length === 0 ? (
+                          <div className="p-3 text-xs font-mono text-zinc-500 text-center">No matching links</div>
+                        ) : (
+                          filteredLinkOptions.map((opt) => (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              onClick={() => {
+                                setValue('ctaPrimaryHref', opt.value);
+                                setLinkDropdownOpen(false);
+                                setLinkSearch('');
+                              }}
+                              className={`w-full text-left px-3 py-2 text-xs font-mono hover:bg-gn-maroon/40 transition-colors ${
+                                livePrimaryHref === opt.value ? 'bg-gn-maroon/30 text-gn-gold font-bold' : 'text-gn-ivory'
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))
+                        )}
+                      </div>
                     </div>
-                  ) : (
-                    <span className="text-[10px] font-mono text-zinc-500 truncate">No image selected</span>
                   )}
                 </div>
-              </div>
 
-              <div>
-                <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1">
-                  SECONDARY CTA LABEL
-                </label>
-                <input
-                  type="text"
-                  {...register('ctaSecondaryLabel')}
-                  className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-ivory focus:border-gn-maroon focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1">
-                  SECONDARY CTA LINK
-                </label>
-                <select
-                  {...register('ctaSecondaryHref')}
-                  className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-ivory focus:border-gn-maroon focus:outline-none font-mono"
-                >
-                  {CTA_LINK_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1">
-                  BACKGROUND TYPE
-                </label>
-                <select
-                  {...register('bgType')}
-                  className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-ivory focus:border-gn-maroon focus:outline-none uppercase font-mono"
-                >
-                  <option value="IMAGE">IMAGE (HIGH RES)</option>
-                  <option value="VIDEO">VIDEO (MP4)</option>
-                </select>
-              </div>
-
-              <div className="md:col-span-2">
-                <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1">
-                  BACKGROUND BANNER {liveBgType === 'VIDEO' ? 'VIDEO' : 'IMAGE'} (UPLOAD)
-                </label>
-                <div className="flex items-center gap-2 bg-gn-black border border-gn-border px-2.5 py-1.5">
+                {/* Admin Reference Label */}
+                <div>
+                  <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1">
+                    BANNER TITLE (ADMIN REFERENCE)
+                  </label>
                   <input
-                    type="file"
-                    accept={liveBgType === 'VIDEO' ? 'video/*' : 'image/*'}
-                    disabled={uploadingBg}
-                    onChange={(e) => {
-                      const f = e.target.files?.[0];
-                      if (f) handleCloudinaryUpload(f, 'bgMediaUrl', liveBgType === 'VIDEO');
-                      e.target.value = '';
-                    }}
-                    className="text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2.5 file:border-0 file:text-[10px] file:font-mono file:bg-gn-maroon file:text-white file:cursor-pointer cursor-pointer w-full"
+                    type="text"
+                    {...register('heading')}
+                    placeholder="e.g. WHEY GOLD LAUNCH BANNER"
+                    className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-ivory focus:border-gn-maroon focus:outline-none uppercase"
                   />
-                  {uploadingBg ? (
-                    <span className="text-[10px] font-mono text-gn-gold animate-pulse shrink-0">⏳ Uploading...</span>
-                  ) : liveBgMedia ? (
-                    <span className="text-[10px] font-mono text-emerald-400 truncate" title={bgFileName || liveBgMedia}>
-                      ✓ {bgFileName || 'Uploaded'}
-                    </span>
-                  ) : null}
+                </div>
+
+                {/* Sort Order */}
+                <div>
+                  <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1">
+                    DISPLAY ORDER
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    {...register('sortOrder')}
+                    className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-ivory focus:border-gn-maroon focus:outline-none font-mono"
+                  />
+                </div>
+
+                {/* Active Checkbox */}
+                <div className="md:col-span-2 flex items-center gap-3 p-3 bg-gn-black border border-gn-border">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" {...register('isActive')} className="w-4 h-4 accent-gn-maroon" />
+                    <span className="text-xs font-mono uppercase text-gn-ivory">ACTIVE ON WEBSITE</span>
+                  </label>
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1">
-                  OVERLAY OPACITY: {Math.round(Number(liveOverlay) * 100)}%
-                </label>
-                <input
-                  type="range"
-                  min="0"
-                  max="1"
-                  step="0.05"
-                  {...register('overlayOpacity')}
-                  className="w-full accent-gn-maroon mt-2 cursor-pointer"
-                />
+              <div className="flex justify-end gap-3 pt-4 border-t border-gn-border">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingSlide(null);
+                    setIsCreating(false);
+                  }}
+                  className="px-6 py-2.5 bg-gn-black border border-gn-border text-xs font-mono uppercase text-gn-ivory"
+                >
+                  CANCEL
+                </button>
+                <button
+                  type="submit"
+                  disabled={uploadingBg}
+                  className="px-8 py-2.5 bg-gn-maroon hover:bg-gn-maroon-dark text-white font-heading font-bold text-sm tracking-wider uppercase border border-gn-maroon transition-colors disabled:opacity-50"
+                >
+                  {uploadingBg ? 'UPLOADING...' : 'SAVE HERO BANNER'}
+                </button>
               </div>
-
-              <div>
-                <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1">
-                  OFFER BADGE MAIN TEXT
-                </label>
-                <input
-                  type="text"
-                  {...register('offerBadgeText')}
-                  placeholder="FLAT 30% OFF"
-                  className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-gold focus:border-gn-maroon focus:outline-none font-bold"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1">
-                  OFFER BADGE SUBTEXT
-                </label>
-                <input
-                  type="text"
-                  {...register('offerBadgeSubtext')}
-                  placeholder="ON ALL SUPPLEMENTS"
-                  className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-ivory focus:border-gn-maroon focus:outline-none"
-                />
-              </div>
-
-              <div className="flex items-center gap-6 p-3 bg-gn-black border border-gn-border">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    {...register('isActive')}
-                    className="w-4 h-4 accent-gn-maroon"
-                  />
-                  <span className="text-xs font-mono uppercase text-gn-ivory">ACTIVE SLIDE</span>
-                </label>
-              </div>
-            </div>
-
-            <div className="flex justify-end gap-3 pt-4 border-t border-gn-border">
-              <button
-                type="button"
-                onClick={() => {
-                  setEditingSlide(null);
-                  setIsCreating(false);
-                }}
-                className="px-6 py-2.5 bg-gn-black border border-gn-border text-xs font-mono uppercase text-gn-ivory"
-              >
-                CANCEL
-              </button>
-              <button
-                type="submit"
-                disabled={uploadingRight || uploadingBg}
-                className="px-8 py-2.5 bg-gn-maroon hover:bg-gn-maroon-dark text-white font-heading font-bold text-sm tracking-wider uppercase border border-gn-maroon transition-colors disabled:opacity-50"
-              >
-                {uploadingRight || uploadingBg ? 'UPLOADING...' : 'SAVE HERO SLIDE'}
-              </button>
-            </div>
-          </form>
+            </form>
           </div>
         </div>
       )}
 
-      {/* Hero Slides Table & Order */}
+      {/* Hero Banners Table */}
       <div className="bg-gn-surface border border-gn-border overflow-x-auto">
         <table className="w-full text-left border-collapse text-xs font-mono">
           <thead>
             <tr className="border-b border-gn-border bg-gn-black/80 text-gn-muted uppercase tracking-wider">
-              <th className="p-3.5 w-16">ORDER</th>
-              <th className="p-3.5">HEADING & ACCENT</th>
-              <th className="p-3.5">BG TYPE</th>
-              <th className="p-3.5">OFFER BADGE</th>
+              <th className="p-3.5 w-20">ORDER</th>
+              <th className="p-3.5">BANNER IMAGE</th>
+              <th className="p-3.5">REFERENCE & EMBEDDED LINK</th>
               <th className="p-3.5">STATUS</th>
               <th className="p-3.5 text-right">ACTIONS</th>
             </tr>
@@ -746,8 +467,14 @@ export default function HeroSlidesPage() {
           <tbody className="divide-y divide-gn-border">
             {loading ? (
               <tr>
-                <td colSpan={6} className="p-8 text-center text-gn-muted uppercase">
-                  LOADING HERO SLIDES...
+                <td colSpan={5} className="p-8 text-center text-gn-muted uppercase">
+                  LOADING HERO BANNERS...
+                </td>
+              </tr>
+            ) : slides.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="p-8 text-center text-gn-muted uppercase">
+                  NO HERO BANNERS FOUND. CLICK &quot;+ ADD HERO BANNER&quot; TO UPLOAD ONE.
                 </td>
               </tr>
             ) : (
@@ -775,27 +502,18 @@ export default function HeroSlidesPage() {
                     </div>
                   </td>
                   <td className="p-3.5">
-                    <div className="text-gn-ivory font-bold font-heading text-sm uppercase">
-                      {s.heading}{' '}
-                      <span className="font-serif italic font-normal text-gn-gold capitalize text-xs">
-                        {s.cursiveWord}
-                      </span>
-                    </div>
-                    <div className="text-[10px] text-gn-muted truncate max-w-xs">{s.subText}</div>
+                    {s.bgMedia?.url ? (
+                      <div className="w-40 aspect-[16/6] bg-gn-black border border-gn-border overflow-hidden">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={s.bgMedia.url} alt={s.heading} className="w-full h-full object-cover" />
+                      </div>
+                    ) : (
+                      <span className="text-zinc-500">No Image</span>
+                    )}
                   </td>
                   <td className="p-3.5">
-                    <span className="px-2 py-0.5 bg-gn-black border border-gn-border text-gn-ivory uppercase">
-                      {s.bgType} ({Math.round(s.overlayOpacity * 100)}%)
-                    </span>
-                  </td>
-                  <td className="p-3.5 text-gn-gold">
-                    {s.offerBadgeText ? (
-                      <span className="px-2 py-0.5 text-[10px] bg-gn-gold/10 border border-gn-gold/30 text-gn-gold font-bold uppercase">
-                        {s.offerBadgeText}
-                      </span>
-                    ) : (
-                      <span className="text-zinc-600">-</span>
-                    )}
+                    <div className="text-gn-ivory font-bold font-heading text-sm uppercase">{s.heading}</div>
+                    <div className="text-[11px] text-gn-gold mt-0.5">LINK: {s.ctaPrimaryHref}</div>
                   </td>
                   <td className="p-3.5">
                     {s.isActive ? (
@@ -834,10 +552,10 @@ export default function HeroSlidesPage() {
         <div className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4">
           <div className="bg-gn-surface border border-gn-border max-w-sm w-full p-6 space-y-4">
             <div className="font-heading text-xl font-bold text-red-400 uppercase">
-              CONFIRM SLIDE DELETION
+              CONFIRM BANNER DELETION
             </div>
             <p className="text-xs text-gn-ivory font-mono">
-              Are you sure you want to delete slide &quot;{deleteTarget.heading} {deleteTarget.cursiveWord}&quot;?
+              Are you sure you want to delete banner &quot;{deleteTarget.heading}&quot;?
             </p>
             <div className="flex items-center justify-end gap-3 pt-3 border-t border-gn-border">
               <button
@@ -852,7 +570,7 @@ export default function HeroSlidesPage() {
                 onClick={handleDelete}
                 className="px-4 py-2 bg-red-800 hover:bg-red-700 text-white text-xs font-mono uppercase tracking-wider"
               >
-                Delete Slide
+                Delete Banner
               </button>
             </div>
           </div>

@@ -324,8 +324,13 @@ model Product {
   lengthCm         Float            @default(15)
   breadthCm        Float            @default(15)
   heightCm         Float            @default(25)
-  images           Json             // Array of media objects
-  badge            String?          // e.g. "-17%", "BESTSELLER", "NEW"
+  images              Json             // Array of media objects
+  descriptionImages   Json?            // Array of A+ rich description banner images
+  descriptionSections Json?            // Array of { title, body, imageUrl } A+ alternating sections
+  ingredients         String?          @db.Text
+  ingredientsImage  Json?            // Media object for Ingredients / Nutrition Facts label image
+  recommendedUse    String?          @db.Text
+  badge             String?          // e.g. "-17%", "BESTSELLER", "NEW"
   isFeatured       Boolean          @default(false)
   isActive         Boolean          @default(true)
   seoTitle         String?
@@ -664,4 +669,22 @@ model PersonalTrainingPackage {
   updatedAt   DateTime @updatedAt
 
   @@index([isActive, sortOrder])
+}
+
+model PersonalTrainingEnquiry {
+  id        String     @id @default(cuid())
+  name      String
+  phone     String
+  coachName String
+  tier      String
+  duration  String
+  price     Float      @default(0)
+  message   String?    @db.Text
+  status    LeadStatus @default(NEW)
+  notes     String?    @db.Text
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
 }

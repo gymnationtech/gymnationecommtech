@@ -1,21 +1,21 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { Barlow_Condensed, Manrope } from 'next/font/google';
+import { Plus_Jakarta_Sans, Inter } from 'next/font/google';
 import './globals.css';
 import { QueryProvider } from '../context/QueryProvider';
 import { AuthProvider } from '../context/AuthContext';
 
-const barlowCondensed = Barlow_Condensed({
+const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  weight: ['400', '600', '700', '800'],
-  variable: '--font-barlow-condensed',
+  weight: ['500', '600', '700', '800'],
+  variable: '--font-jakarta',
   display: 'swap',
 });
 
-const manrope = Manrope({
+const inter = Inter({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
-  variable: '--font-manrope',
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-inter',
   display: 'swap',
 });
 
@@ -35,8 +35,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${barlowCondensed.variable} ${manrope.variable}`}>
-      <body className="bg-gn-black text-gn-ivory min-h-screen selection:bg-gn-maroon selection:text-white">
+    <html lang="en" className={`${plusJakartaSans.variable} ${inter.variable}`}>
+      <body className="bg-gn-black text-gn-ivory font-sans min-h-screen selection:bg-gn-maroon selection:text-white antialiased">
         <QueryProvider>
           <AuthProvider>{children}</AuthProvider>
         </QueryProvider>

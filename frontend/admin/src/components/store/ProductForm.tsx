@@ -31,6 +31,18 @@ export const ProductForm: React.FC<ProductFormProps> = ({ initialData, isEdit })
   );
   const [imageUrlInput, setImageUrlInput] = useState('');
   const [isUploadingImages, setIsUploadingImages] = useState(false);
+  const [descriptionImages, setDescriptionImages] = useState<Array<{ url: string; publicId: string }>>(
+    Array.isArray(initialData?.descriptionImages) ? initialData.descriptionImages : []
+  );
+  const [isUploadingDescImages, setIsUploadingDescImages] = useState(false);
+  const [ingredientsImage, setIngredientsImage] = useState<{ url: string; publicId: string } | null>(
+    initialData?.ingredientsImage || null
+  );
+  const [isUploadingIngImg, setIsUploadingIngImg] = useState(false);
+  const [descriptionSections, setDescriptionSections] = useState<
+    Array<{ title: string; body: string; imageUrl: string }>
+  >(Array.isArray(initialData?.descriptionSections) ? initialData.descriptionSections : []);
+  const [uploadingSectionIdx, setUploadingSectionIdx] = useState<number | null>(null);
   const [variants, setVariants] = useState<VariantInput[]>(
     initialData?.variants
       ? initialData.variants.map((v: any) => ({
@@ -86,6 +98,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({ initialData, isEdit })
           isActive: initialData.isActive,
           seoTitle: initialData.seoTitle || '',
           seoDescription: initialData.seoDescription || '',
+          ingredients: initialData.ingredients || '',
+          recommendedUse: initialData.recommendedUse || '',
         }
       : {
           name: '',
@@ -108,6 +122,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({ initialData, isEdit })
           isActive: true,
           seoTitle: '',
           seoDescription: '',
+          ingredients: '',
+          recommendedUse: '',
         },
   });
 
@@ -161,7 +177,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({ initialData, isEdit })
       const { signature, timestamp, apiKey, cloudName, folder } = signRes.data.data;
 
       const uploaded: Array<{ url: string; publicId: string }> = [];
-      for (const file of files) {
+      for (const file of Array.from(files)) {
         const formData = new FormData();
         formData.append('file', file);
         formData.append('api_key', apiKey);
@@ -198,6 +214,108 @@ export const ProductForm: React.FC<ProductFormProps> = ({ initialData, isEdit })
       alert(err.message || 'Image upload failed');
     } finally {
       setIsUploadingImages(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleUploadAPlusDescImages = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    setIsUploadingDescImages(true);
+    try {
+      const signRes = await apiClient.get('/admin/media/sign?folder=gymnation/products');
+      const { signature, timestamp, apiKey, cloudName, folder } = signRes.data.data;
+
+      const uploaded: Array<{ url: string; publicId: string }> = [];
+      for (const file of Array.from(files)) {
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('api_key', apiKey);
+        formData.append('timestamp', String(timestamp));
+        formData.append('signature', signature);
+        formData.append('folder', folder);
+
+        const uploadRes = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+          method: 'POST',
+          body: formData,
+        });
+        const uploadJson = await uploadRes.json();
+        if (!uploadRes.ok || !uploadJson.secure_url) {
+          throw new Error(uploadJson.error?.message || 'Cloudinary upload failed');
+        }
+        uploaded.push({ url: uploadJson.secure_url, publicId: uploadJson.public_id });
+      }
+      setDescriptionImages((prev) => [...prev, ...uploaded]);
+    } catch (err: any) {
+      alert(err.message || 'Upload failed');
+    } finally {
+      setIsUploadingDescImages(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleUploadIngredientsImg = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploadingIngImg(true);
+    try {
+      const signRes = await apiClient.get('/admin/media/sign?folder=gymnation/products');
+      const { signature, timestamp, apiKey, cloudName, folder } = signRes.data.data;
+
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('api_key', apiKey);
+      formData.append('timestamp', String(timestamp));
+      formData.append('signature', signature);
+      formData.append('folder', folder);
+
+      const uploadRes = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+        method: 'POST',
+        body: formData,
+      });
+      const uploadJson = await uploadRes.json();
+      if (!uploadRes.ok || !uploadJson.secure_url) {
+        throw new Error(uploadJson.error?.message || 'Cloudinary upload failed');
+      }
+      setIngredientsImage({ url: uploadJson.secure_url, publicId: uploadJson.public_id });
+    } catch (err: any) {
+      alert(err.message || 'Upload failed');
+    } finally {
+      setIsUploadingIngImg(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleUploadSectionImage = async (idx: number, e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingSectionIdx(idx);
+    try {
+      const signRes = await apiClient.get('/admin/media/sign?folder=gymnation/products');
+      const { signature, timestamp, apiKey, cloudName, folder } = signRes.data.data;
+
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('api_key', apiKey);
+      formData.append('timestamp', String(timestamp));
+      formData.append('signature', signature);
+      formData.append('folder', folder);
+
+      const uploadRes = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+        method: 'POST',
+        body: formData,
+      });
+      const uploadJson = await uploadRes.json();
+      if (!uploadRes.ok || !uploadJson.secure_url) {
+        throw new Error(uploadJson.error?.message || 'Cloudinary upload failed');
+      }
+      setDescriptionSections((prev) =>
+        prev.map((sec, i) => (i === idx ? { ...sec, imageUrl: uploadJson.secure_url } : sec))
+      );
+    } catch (err: any) {
+      alert(err.message || 'Section image upload failed');
+    } finally {
+      setUploadingSectionIdx(null);
       e.target.value = '';
     }
   };
@@ -259,6 +377,13 @@ export const ProductForm: React.FC<ProductFormProps> = ({ initialData, isEdit })
         breadthCm: Number(data.breadthCm),
         heightCm: Number(data.heightCm),
         images,
+        descriptionImages,
+        descriptionSections: descriptionSections.filter(
+          (s) => s.title.trim() || s.body.trim() || s.imageUrl.trim()
+        ),
+        ingredients: data.ingredients?.trim() || null,
+        ingredientsImage,
+        recommendedUse: data.recommendedUse?.trim() || null,
         badge: data.badge || null,
         isFeatured: Boolean(data.isFeatured),
         isActive: Boolean(data.isActive),
@@ -766,10 +891,222 @@ export const ProductForm: React.FC<ProductFormProps> = ({ initialData, isEdit })
         </div>
       </div>
 
-      {/* 05. SEO Metadata */}
+      {/* 05. A+ Rich Description Banners, Ingredients & Recommended Use */}
+      <div className="bg-gn-surface border border-gn-border p-6 space-y-5">
+        <div className="text-xs font-mono uppercase tracking-widest text-gn-gold border-b border-gn-border pb-2">
+          05. A+ DESCRIPTION BANNERS, INGREDIENTS &amp; RECOMMENDED USE (NATURALTEIN STYLE TABS)
+        </div>
+
+        {/* Description Banner / A+ Images */}
+        <div className="space-y-3">
+          <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory font-bold">
+            DESCRIPTION TAB HERO / A+ BANNER IMAGES (1920 &times; 700 PX WIDE BANNERS)
+          </label>
+          <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center p-3 bg-gn-black border border-gn-border">
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              disabled={isUploadingDescImages}
+              onChange={handleUploadAPlusDescImages}
+              className="text-xs text-zinc-300 file:mr-3 file:py-1.5 file:px-3 file:border-0 file:text-xs file:font-mono file:bg-gn-maroon file:text-white file:cursor-pointer cursor-pointer disabled:opacity-50"
+            />
+            {isUploadingDescImages && (
+              <span className="text-xs font-mono text-gn-gold animate-pulse uppercase">
+                ⏳ Uploading description banners...
+              </span>
+            )}
+          </div>
+          {descriptionImages.length > 0 && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {descriptionImages.map((img, i) => (
+                <div key={i} className="relative group aspect-[1920/700] bg-gn-black border border-gn-border overflow-hidden">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={img.url} alt={`Description Banner ${i + 1}`} className="w-full h-full object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => setDescriptionImages((prev) => prev.filter((_, idx) => idx !== i))}
+                    className="absolute top-1.5 right-1.5 px-2 py-0.5 bg-red-900/90 text-white text-[10px] font-mono uppercase opacity-0 group-hover:opacity-100 transition-opacity"
+                  >
+                    REMOVE
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Multiple Alternating A+ Feature Sections (Side Image + Heading + Body) */}
+        <div className="space-y-4 pt-4 border-t border-gn-border/60">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory font-bold">
+                ALTERNATING FEATURE SECTIONS (IMAGE + CONTENT BLOCKS)
+              </label>
+              <span className="text-[11px] font-mono text-gn-muted">
+                Automatically alternates [Image Left | Text Right] and [Text Left | Image Right] like Naturaltein.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                setDescriptionSections((prev) => [
+                  ...prev,
+                  { title: '', body: '', imageUrl: '' },
+                ])
+              }
+              className="px-3.5 py-1.5 bg-gn-maroon hover:bg-gn-maroon-dark text-white text-xs font-mono uppercase tracking-wider font-bold"
+            >
+              + ADD DESCRIPTION SECTION
+            </button>
+          </div>
+
+          {descriptionSections.length > 0 && (
+            <div className="space-y-4">
+              {descriptionSections.map((sec, idx) => (
+                <div key={idx} className="p-4 bg-gn-black border border-gn-border space-y-3">
+                  <div className="flex items-center justify-between border-b border-gn-border/60 pb-2">
+                    <span className="text-xs font-mono text-gn-gold font-bold uppercase">
+                      SECTION #{idx + 1} ({idx % 2 === 0 ? 'IMAGE LEFT / TEXT RIGHT' : 'TEXT LEFT / IMAGE RIGHT'})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setDescriptionSections((prev) => prev.filter((_, i) => i !== idx))}
+                      className="text-[11px] font-mono text-red-400 hover:underline uppercase"
+                    >
+                      REMOVE SECTION
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+                    <div className="md:col-span-4 space-y-2">
+                      <label className="block text-[11px] font-mono uppercase text-gn-ivory">
+                        SIDE IMAGE (CLOUDINARY)
+                      </label>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={uploadingSectionIdx === idx}
+                        onChange={(e) => handleUploadSectionImage(idx, e)}
+                        className="text-[11px] text-zinc-300 file:mr-2 file:py-1 file:px-2 file:border-0 file:text-[10px] file:font-mono file:bg-gn-maroon file:text-white cursor-pointer w-full"
+                      />
+                      {uploadingSectionIdx === idx ? (
+                        <span className="text-[10px] font-mono text-gn-gold animate-pulse block">⏳ Uploading...</span>
+                      ) : sec.imageUrl ? (
+                        <div className="aspect-square w-32 bg-white border border-gn-border overflow-hidden p-1">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={sec.imageUrl} alt={`Section ${idx + 1}`} className="w-full h-full object-contain" />
+                        </div>
+                      ) : null}
+                    </div>
+
+                    <div className="md:col-span-8 space-y-3">
+                      <div>
+                        <label className="block text-[11px] font-mono uppercase text-gn-ivory mb-1">
+                          SECTION HEADING
+                        </label>
+                        <input
+                          type="text"
+                          value={sec.title}
+                          onChange={(e) =>
+                            setDescriptionSections((prev) =>
+                              prev.map((item, i) => (i === idx ? { ...item, title: e.target.value } : item))
+                            )
+                          }
+                          placeholder="e.g. CREA BOOST - THE TRUSTED QUALITY"
+                          className="w-full bg-gn-surface border border-gn-border px-3 py-2 text-sm text-gn-ivory focus:border-gn-maroon focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-mono uppercase text-gn-ivory mb-1">
+                          SECTION CONTENT
+                        </label>
+                        <textarea
+                          rows={4}
+                          value={sec.body}
+                          onChange={(e) =>
+                            setDescriptionSections((prev) =>
+                              prev.map((item, i) => (i === idx ? { ...item, body: e.target.value } : item))
+                            )
+                          }
+                          placeholder="Write benefits, lab quality details, or bullet points..."
+                          className="w-full bg-gn-surface border border-gn-border px-3 py-2 text-sm text-gn-ivory font-mono focus:border-gn-maroon focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Ingredients Text + Nutrition Label Image */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-gn-border/60">
+          <div>
+            <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1">
+              INGREDIENTS LIST (TEXT)
+            </label>
+            <textarea
+              rows={4}
+              {...register('ingredients')}
+              placeholder="e.g. Whey Protein Isolate, Cocoa Solids, Digestive Enzymes (DigeZyme)..."
+              className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-ivory font-mono focus:border-gn-maroon focus:outline-none"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1">
+              INGREDIENTS / NUTRITION LABEL IMAGE (OPTIONAL)
+            </label>
+            <div className="flex items-center gap-3 p-2.5 bg-gn-black border border-gn-border">
+              <input
+                type="file"
+                accept="image/*"
+                disabled={isUploadingIngImg}
+                onChange={handleUploadIngredientsImg}
+                className="text-xs text-zinc-300 file:mr-2 file:py-1 file:px-2.5 file:border-0 file:text-[11px] file:font-mono file:bg-gn-maroon file:text-white cursor-pointer w-full"
+              />
+              {isUploadingIngImg && (
+                <span className="text-[10px] font-mono text-gn-gold animate-pulse shrink-0">⏳ Uploading...</span>
+              )}
+              {ingredientsImage && (
+                <button
+                  type="button"
+                  onClick={() => setIngredientsImage(null)}
+                  className="text-[10px] font-mono text-red-400 hover:underline shrink-0"
+                >
+                  CLEAR
+                </button>
+              )}
+            </div>
+            {ingredientsImage && (
+              <div className="h-24 w-40 border border-gn-border bg-white overflow-hidden p-1">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={ingredientsImage.url} alt="Nutrition Label" className="w-full h-full object-contain" />
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Recommended Use */}
+        <div>
+          <label className="block text-xs uppercase font-mono tracking-wider text-gn-ivory mb-1">
+            RECOMMENDED USE &amp; DOSAGE INSTRUCTIONS
+          </label>
+          <textarea
+            rows={3}
+            {...register('recommendedUse')}
+            placeholder="e.g. Mix 1 scoop (33g) in 200ml chilled water or milk post-workout or first thing in the morning."
+            className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-ivory font-mono focus:border-gn-maroon focus:outline-none"
+          />
+        </div>
+      </div>
+
+      {/* 06. SEO Metadata */}
       <div className="bg-gn-surface border border-gn-border p-6 space-y-4">
         <div className="text-xs font-mono uppercase tracking-widest text-gn-gold border-b border-gn-border pb-2">
-          05. SEARCH ENGINE OPTIMIZATION (SEO)
+          06. SEARCH ENGINE OPTIMIZATION (SEO)
         </div>
 
         <div className="space-y-4">

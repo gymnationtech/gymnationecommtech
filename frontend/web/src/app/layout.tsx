@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Barlow_Condensed, Allura, Manrope } from 'next/font/google';
+import { Plus_Jakarta_Sans, Playfair_Display, Inter } from 'next/font/google';
 import './globals.css';
 import { CartProvider } from '../context/CartContext';
 import { WishlistProvider } from '../context/WishlistContext';
@@ -12,24 +12,25 @@ import { Navbar } from '../components/layout/Navbar';
 import { OfferMarquee } from '../components/layout/OfferMarquee';
 import { Footer } from '../components/layout/Footer';
 
-const barlowCondensed = Barlow_Condensed({
+const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-barlow-condensed',
+  weight: ['500', '600', '700', '800'],
+  variable: '--font-jakarta',
   display: 'swap',
 });
 
-const allura = Allura({
+const playfairDisplay = Playfair_Display({
   subsets: ['latin'],
-  weight: ['400'],
-  variable: '--font-allura',
+  weight: ['500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-playfair',
   display: 'swap',
 });
 
-const manrope = Manrope({
+const inter = Inter({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
-  variable: '--font-manrope',
+  variable: '--font-inter',
   display: 'swap',
 });
 
@@ -54,7 +55,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${barlowCondensed.variable} ${allura.variable} ${manrope.variable}`}
+      className={`${plusJakartaSans.variable} ${playfairDisplay.variable} ${inter.variable}`}
     >
       <head>
         <script src="https://checkout.razorpay.com/v1/checkout.js" async />

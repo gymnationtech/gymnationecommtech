@@ -205,8 +205,8 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ showHeader
   }
 
   return (
-    <section id="membership" className={`px-6 lg:px-16 bg-gn-black border-b border-gn-border ${showHeader ? 'py-20' : 'pt-4 pb-20'}`}>
-      <div className="max-w-7xl mx-auto space-y-12">
+    <section id="membership" className={`px-6 lg:px-16 bg-gn-black border-b border-gn-border ${showHeader ? 'py-20' : 'pt-4 pb-8'}`}>
+      <div className={`max-w-7xl mx-auto ${showHeader ? 'space-y-12' : 'space-y-8'}`}>
         {/* Header (Omitted when showHeader is false to avoid duplicate heading below overlay banner) */}
         {showHeader && (
           <ScrollReveal effect="fade-up">
@@ -413,7 +413,7 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ showHeader
                 <button
                   type="submit"
                   disabled={processing}
-                  className="w-full py-3.5 bg-gn-gold hover:bg-yellow-400 text-gn-black font-sans font-bold text-sm uppercase tracking-wider transition-colors disabled:opacity-50 mt-2 shadow-lg"
+                  className="w-full py-3.5 bg-gn-gold hover:bg-gn-maroon-dark text-gn-black font-sans font-bold text-sm uppercase tracking-wider transition-colors disabled:opacity-50 mt-2 shadow-lg"
                 >
                   {processing ? 'OPENING PAYMENT GATEWAY...' : 'PAY & ACTIVATE MEMBERSHIP'}
                 </button>

@@ -1,15 +1,15 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { apiClient } from '../../lib/api';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { useCustomerAuth } from '../../context/CustomerAuthContext';
 import {
   PhoneIcon,
   MailIcon,
-  MapPinIcon,
   CartIcon,
   HeartIcon,
   UserIcon,
@@ -18,97 +18,261 @@ import {
   WhatsAppIcon,
 } from '../common/Icons';
 
+interface SearchProduct {
+  id: string;
+  name: string;
+  slug: string;
+  price: number;
+  images?: any[];
+}
+
 export const Navbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [allProducts, setAllProducts] = useState<SearchProduct[]>([]);
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [shopHoverOpen, setShopHoverOpen] = useState(false);
+  const searchBoxRef = useRef<HTMLDivElement>(null);
+
   const { totalCount, setIsDrawerOpen } = useCart();
   const { totalWishlistCount, setIsWishlistOpen } = useWishlist();
   const { customer, isAuthenticated, openAuthModal, logout } = useCustomerAuth();
   const pathname = usePathname();
+  const router = useRouter();
 
   const navLinks = [
-    { label: 'HOME', href: '/' },
-    { label: 'ABOUT US', href: '/about' },
-    { label: 'WHY US', href: '/why-us' },
-    { label: 'GALLERY', href: '/gallery' },
-    { label: 'MEMBERSHIP', href: '/membership' },
-    { label: 'PRODUCTS', href: '/products' },
-    { label: 'TESTIMONIALS', href: '/testimonials' },
+    { label: 'Home', href: '/' },
+    { label: 'Our Shop', href: '/products', hasMegaMenu: true },
+    { label: 'Membership', href: '/membership' },
+    { label: 'About Us', href: '/about' },
+    { label: 'Why Us', href: '/why-us' },
+    { label: 'Gallery', href: '/gallery' },
+    { label: 'Testimonials', href: '/testimonials' },
     { label: 'FAQ', href: '/faq' },
-    { label: 'CONTACT', href: '/contact' },
+    { label: 'Contact', href: '/contact' },
   ];
 
-  return (
-    <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-zinc-200 shadow-sm">
-      {/* Top Utility Contact Bar */}
-      <div className="hidden md:flex items-center justify-between px-3 sm:px-4 xl:px-6 2xl:px-8 py-1.5 bg-[#F8FAFC] text-[11px] font-mono uppercase tracking-widest text-zinc-600 border-b border-zinc-200">
-        <div className="flex items-center gap-6">
-          <a
-            href="tel:+918511031349"
-            className="flex items-center gap-2 hover:text-gn-maroon transition-colors font-bold"
-          >
-            <PhoneIcon className="w-3.5 h-3.5 text-gn-maroon" />
-            <span className="font-extrabold text-zinc-900">+91 85110 31349</span>
-          </a>
-          <a
-            href="mailto:info@gymnation.in"
-            className="flex items-center gap-2 hover:text-gn-maroon transition-colors font-bold"
-          >
-            <MailIcon className="w-3.5 h-3.5 text-gn-maroon" />
-            <span className="text-zinc-700">INFO@GYMNATION.IN</span>
-          </a>
-          <span className="flex items-center gap-2 text-zinc-700 font-bold">
-            <MapPinIcon className="w-3.5 h-3.5 text-gn-maroon" />
-            <span>BHATAR, SURAT, GUJARAT 395017</span>
-          </span>
-        </div>
+  useEffect(() => {
+    apiClient
+      .get('/products?limit=100')
+      .then((res) => {
+        if (Array.isArray(res.data?.data)) {
+          setAllProducts(res.data.data);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target as Node)) {
+        setSearchFocused(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const trimmedQuery = searchQuery.trim().toLowerCase();
+  const searchResults = trimmedQuery
+    ? allProducts
+        .filter((p) => p.name.toLowerCase().includes(trimmedQuery))
+        .slice(0, 6)
+    : [];
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSearchFocused(false);
+    if (searchResults.length === 1) {
+      router.push(`/products/${searchResults[0].slug}`);
+    } else {
+      router.push('/products');
+    }
+  };
+
+  return (
+    <header className="sticky top-0 z-40 w-full bg-white shadow-sm">
+      {/* Top Utility Bar */}
+      <div className="hidden md:flex items-center justify-between px-4 xl:px-8 py-1.5 bg-[#F8FAFC] text-[11px] font-sans text-zinc-600 border-b border-zinc-200">
+        <div className="flex items-center gap-5">
+          <a href="tel:+918511031349" className="flex items-center gap-1.5 hover:text-[#B91C1C] transition-colors font-semibold">
+            <PhoneIcon className="w-3.5 h-3.5 text-[#B91C1C]" />
+            <span className="text-zinc-900">+91 85110 31349</span>
+          </a>
+          <a href="mailto:info@gymnation.in" className="flex items-center gap-1.5 hover:text-[#B91C1C] transition-colors">
+            <MailIcon className="w-3.5 h-3.5 text-[#B91C1C]" />
+            <span>info@gymnation.in</span>
+          </a>
+        </div>
         <div className="flex items-center gap-4">
           <a
             href="https://wa.me/918511031349"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-emerald-700 hover:text-emerald-800 font-semibold transition-all"
+            className="flex items-center gap-1.5 text-emerald-700 hover:text-emerald-800 font-semibold"
           >
-            <WhatsAppIcon className="w-4 h-4 text-emerald-600" />
-            <span>+91 85110 31349</span>
+            <WhatsAppIcon className="w-3.5 h-3.5 text-emerald-600" />
+            <span>WhatsApp Support</span>
           </a>
           <span className="text-zinc-300">|</span>
-          <span className="text-gn-maroon font-semibold">OPEN DAILY: 6:00 AM – 10:00 PM</span>
+          <span className="text-zinc-700 font-medium">Open Daily: 6:00 AM – 10:00 PM</span>
         </div>
       </div>
 
-      {/* Main Navigation Bar */}
-      <nav className="flex items-center justify-between gap-2 xl:gap-3 px-3 sm:px-4 xl:px-6 2xl:px-8 py-2.5 sm:py-3 w-full">
-        {/* Brand Logo */}
-        <Link href="/" className="flex items-center gap-2.5 sm:gap-3.5 shrink-0 group select-none">
+      {/* Main White D2C Header (Left Search/Menu + Centered Large Logo + Right Actions) */}
+      <div className="max-w-7xl mx-auto px-4 xl:px-8 py-2.5 grid grid-cols-3 items-center gap-3 border-b border-zinc-100">
+        {/* Column 1: Left Search Bar (Desktop) & Mobile Hamburger */}
+        <div className="flex items-center justify-start">
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="lg:hidden p-2 bg-[#F8FAFC] border border-zinc-200 text-zinc-900"
+            aria-label="Toggle Menu"
+          >
+            {mobileMenuOpen ? <CloseIcon className="w-5 h-5" /> : <MenuIcon className="w-5 h-5" />}
+          </button>
+
+          {/* Desktop Live Search Bar */}
+          <div ref={searchBoxRef} className="hidden lg:block w-full max-w-xs xl:max-w-sm relative">
+            <form onSubmit={handleSearchSubmit} className="relative flex items-center">
+              <input
+                type="text"
+                value={searchQuery}
+                onFocus={() => setSearchFocused(true)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setSearchFocused(true);
+                }}
+                placeholder="Search Whey Protein, Creatine..."
+                className="w-full bg-[#F8FAFC] border border-zinc-300 focus:border-[#B91C1C] focus:bg-white pl-3.5 pr-9 py-2 text-xs font-sans text-zinc-900 placeholder-zinc-400 focus:outline-none transition-colors"
+              />
+              <button
+                type="submit"
+                aria-label="Search Products"
+                className="absolute right-3 text-zinc-500 hover:text-[#B91C1C]"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+              </button>
+            </form>
+
+            {searchFocused && trimmedQuery && (
+              <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-zinc-200 shadow-xl z-50 divide-y divide-zinc-100">
+                {searchResults.length === 0 ? (
+                  <div className="p-3 text-xs font-sans text-zinc-500 text-center">
+                    No supplements matching &ldquo;{searchQuery}&rdquo;
+                  </div>
+                ) : (
+                  searchResults.map((p) => {
+                    const img = Array.isArray(p.images) && p.images[0]?.url ? p.images[0].url : '';
+                    return (
+                      <Link
+                        key={p.id}
+                        href={`/products/${p.slug}`}
+                        onClick={() => {
+                          setSearchFocused(false);
+                          setSearchQuery('');
+                        }}
+                        className="flex items-center gap-3 p-2.5 hover:bg-[#F8FAFC] transition-colors"
+                      >
+                        {img && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={img} alt={p.name} className="w-10 h-10 object-contain border border-zinc-200 bg-white shrink-0" />
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <div className="text-xs font-semibold text-zinc-900 truncate">{p.name}</div>
+                          <div className="text-[11px] font-sans font-bold text-[#B91C1C] tabular-nums">
+                            ₹{Math.round(p.price / 100).toLocaleString('en-IN')}
+                          </div>
+                        </div>
+                      </Link>
+                    );
+                  })
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Column 2: Centered Large Brand Logo Only */}
+        <Link href="/" className="justify-self-center flex items-center justify-center group select-none">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/gymnationlogo.png"
-            alt="GymNation Logo"
-            className="w-12 h-12 sm:w-14 sm:h-14 xl:w-16 xl:h-16 object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
+            alt="GymNation"
+            className="h-14 sm:h-16 md:h-[72px] w-auto object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
           />
-          <div className="shrink-0 flex flex-col justify-center">
-            <div className="font-heading text-xl sm:text-2xl xl:text-[26px] font-bold tracking-wider text-zinc-900 uppercase group-hover:text-gn-maroon transition-colors leading-none whitespace-nowrap">
-              GYMNATION
-            </div>
-            <div className="text-[9px] sm:text-[10px] font-mono font-semibold tracking-widest text-gn-maroon uppercase mt-1 leading-none whitespace-nowrap">
-              THE FITNESS HUB
-            </div>
-          </div>
         </Link>
 
-        {/* Desktop Nav Links */}
-        <div className="hidden lg:flex items-center gap-1 xl:gap-2 2xl:gap-3.5 shrink-0">
+        {/* Column 3: Right Action Pills & Icons */}
+        <div className="justify-self-end flex items-center gap-2 shrink-0">
+          {isAuthenticated && customer ? (
+            <Link
+              href="/profile"
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-[#F8FAFC] border border-zinc-300 hover:border-[#B91C1C] text-zinc-900 transition-colors shrink-0"
+              title="My Account & Pass"
+            >
+              <UserIcon className="w-3.5 h-3.5 text-[#B91C1C]" />
+              <span className="text-xs font-semibold max-w-[100px] truncate">{customer.name}</span>
+            </Link>
+          ) : (
+            <button
+              onClick={() => openAuthModal('login')}
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-white border border-zinc-300 hover:border-[#B91C1C] text-zinc-900 font-sans font-semibold text-[11px] uppercase tracking-wider transition-colors"
+            >
+              <UserIcon className="w-3.5 h-3.5 text-zinc-700" />
+              <span>LOGIN</span>
+            </button>
+          )}
+
+          <button
+            onClick={() => setIsWishlistOpen(true)}
+            className="relative p-2 bg-[#F8FAFC] border border-zinc-200 hover:border-[#B91C1C] text-zinc-800 transition-colors shrink-0"
+            aria-label="Wishlist"
+            title="Wishlist"
+          >
+            <HeartIcon className="w-4 h-4 text-[#B91C1C]" filled={totalWishlistCount > 0} />
+            {totalWishlistCount > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 bg-[#B91C1C] text-white font-mono text-[9px] font-bold px-1.5 rounded-full">
+                {totalWishlistCount}
+              </span>
+            )}
+          </button>
+
+          <button
+            onClick={() => setIsDrawerOpen(true)}
+            className="relative p-2 bg-[#F8FAFC] border border-zinc-200 hover:border-[#B91C1C] text-zinc-800 transition-colors shrink-0"
+            aria-label="Shopping Cart"
+            title="Cart"
+          >
+            <CartIcon className="w-4 h-4 text-zinc-900" />
+            {totalCount > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 bg-zinc-900 text-white font-mono text-[9px] font-bold px-1.5 rounded-full">
+                {totalCount}
+              </span>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Desktop Clean Centered Nav Strip with Hover Mega-Menu (Naturaltein Style) */}
+      <nav
+        className="hidden lg:block bg-white border-b border-zinc-200 relative"
+        onMouseLeave={() => setShopHoverOpen(false)}
+      >
+        <div className="max-w-7xl mx-auto px-4 xl:px-8 flex items-center justify-center gap-7 xl:gap-9 py-2.5">
           {navLinks.map((link) => {
             const isActive = pathname === link.href;
             return (
               <Link
                 key={link.label}
                 href={link.href}
-                className={`text-[10px] xl:text-[11px] 2xl:text-xs font-sans font-semibold uppercase tracking-wider transition-colors relative py-1 px-1 whitespace-nowrap shrink-0 ${
-                  isActive
-                    ? 'text-gn-maroon border-b-2 border-gn-maroon font-bold'
-                    : 'text-zinc-700 hover:text-gn-maroon'
+                onMouseEnter={() => setShopHoverOpen(Boolean(link.hasMegaMenu))}
+                className={`text-xs xl:text-[13px] font-sans font-semibold tracking-wide transition-colors py-0.5 whitespace-nowrap ${
+                  isActive || (link.hasMegaMenu && shopHoverOpen)
+                    ? 'text-[#841716] border-b-2 border-[#841716]'
+                    : 'text-zinc-700 hover:text-[#841716]'
                 }`}
               >
                 {link.label}
@@ -117,118 +281,76 @@ export const Navbar: React.FC = () => {
           })}
         </div>
 
-        {/* Right Action Buttons */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {/* Cart Drawer Trigger */}
-          <button
-            onClick={() => setIsDrawerOpen(true)}
-            className="relative p-1.5 sm:p-2 bg-zinc-50 border border-zinc-200 hover:border-gn-maroon text-zinc-800 transition-colors shrink-0"
-            aria-label="View Shopping Cart"
-            title="Cart"
-          >
-            <CartIcon className="w-4 h-4 text-zinc-800" />
-            {totalCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 bg-gn-maroon text-white font-mono text-[9px] font-bold px-1.5 py-0.2 rounded-full">
-                {totalCount}
-              </span>
-            )}
-          </button>
-
-          {/* Wishlist Drawer Trigger */}
-          <button
-            onClick={() => setIsWishlistOpen(true)}
-            className="relative p-1.5 sm:p-2 bg-zinc-50 border border-zinc-200 hover:border-red-500 text-zinc-800 transition-colors shrink-0"
-            aria-label="View Saved Wishlist"
-            title="Wishlist"
-          >
-            <HeartIcon className="w-4 h-4 text-red-600" filled={totalWishlistCount > 0} />
-            {totalWishlistCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 bg-red-600 text-white font-mono text-[9px] font-bold px-1.5 py-0.2 rounded-full">
-                {totalWishlistCount}
-              </span>
-            )}
-          </button>
-
-          {/* Customer Authentication Status / Button */}
-          {isAuthenticated && customer ? (
-            <div className="hidden sm:flex items-center shrink-0">
-              <Link
-                href="/profile"
-                className="px-2.5 py-1.5 bg-zinc-100 border border-zinc-300 hover:border-gn-maroon flex items-center gap-1.5 transition-colors group shrink-0"
-                title="View Digital Pass & Profile"
-              >
-                <UserIcon className="w-3.5 h-3.5 text-gn-maroon shrink-0" />
-                <span className="font-sans font-semibold text-xs text-zinc-900 max-w-[90px] xl:max-w-[120px] truncate group-hover:text-gn-maroon">
-                  {customer.name}
-                </span>
-                <span className="text-[8.5px] font-mono font-bold text-white bg-gn-maroon px-1.5 py-0.5 shrink-0">
-                  PASS
-                </span>
-              </Link>
+        {/* Full-Width Product Showcase Mega-Menu on Hover */}
+        {shopHoverOpen && allProducts.length > 0 && (
+          <div className="absolute left-0 right-0 top-full bg-white border-b border-zinc-200 shadow-2xl z-50">
+            <div className="max-w-7xl mx-auto px-6 py-7">
+              <div className="grid grid-cols-6 gap-6">
+                {allProducts.slice(0, 6).map((p) => {
+                  const img = Array.isArray(p.images) && p.images[0]?.url ? p.images[0].url : '';
+                  return (
+                    <Link
+                      key={p.id}
+                      href={`/products/${p.slug}`}
+                      onClick={() => setShopHoverOpen(false)}
+                      className="group flex flex-col items-center text-center space-y-2.5"
+                    >
+                      <div className="w-full aspect-square bg-white border border-zinc-100 group-hover:border-[#841716] p-3 flex items-center justify-center overflow-hidden transition-colors">
+                        {img && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={img}
+                            alt={p.name}
+                            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+                          />
+                        )}
+                      </div>
+                      <span className="text-xs font-sans font-medium text-zinc-700 group-hover:text-[#B91C1C] line-clamp-2 leading-snug">
+                        {p.name}
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+              <div className="mt-5 pt-4 border-t border-zinc-100 text-center">
+                <Link
+                  href="/products"
+                  onClick={() => setShopHoverOpen(false)}
+                  className="text-xs font-mono font-bold uppercase tracking-wider text-[#B91C1C] hover:underline"
+                >
+                  VIEW ALL SUPPLEMENTS ({allProducts.length}) &rarr;
+                </Link>
+              </div>
             </div>
-          ) : (
-            <div className="hidden sm:flex items-center gap-1 xl:gap-1.5 shrink-0">
-              <button
-                onClick={() => openAuthModal('login')}
-                className="px-2.5 py-1.5 bg-white border border-zinc-300 hover:border-gn-maroon text-zinc-900 font-sans font-semibold text-[11px] uppercase tracking-wider transition-colors shrink-0 whitespace-nowrap"
-              >
-                LOGIN
-              </button>
-              <button
-                onClick={() => openAuthModal('register')}
-                className="px-2.5 py-1.5 bg-gn-maroon hover:bg-gn-maroon-dark text-white font-sans font-semibold text-[11px] uppercase tracking-wider transition-colors shrink-0 whitespace-nowrap"
-              >
-                SIGN UP
-              </button>
-            </div>
-          )}
-
-          {/* Join Membership Primary CTA */}
-          <Link
-            href="/membership"
-            className="hidden sm:inline-flex items-center justify-center px-3 xl:px-3.5 py-2 bg-zinc-900 hover:bg-gn-maroon text-white font-sans font-bold text-[11px] xl:text-xs uppercase tracking-wider transition-colors shadow-sm shrink-0 whitespace-nowrap"
-          >
-            JOIN NOW
-          </Link>
-
-          {/* Mobile Menu Hamburger */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-1.5 sm:p-2 bg-zinc-50 border border-zinc-200 text-zinc-900 hover:text-gn-maroon shrink-0"
-            aria-label="Toggle Menu"
-          >
-            {mobileMenuOpen ? <CloseIcon className="w-5 h-5" /> : <MenuIcon className="w-5 h-5" />}
-          </button>
-        </div>
+          </div>
+        )}
       </nav>
 
-      {/* Mobile Menu Dropdown */}
+      {/* Mobile Dropdown */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-white border-b border-zinc-200 px-6 py-6 space-y-4 shadow-lg">
-          {/* Mobile Contact Quick Bar */}
-          <div className="pb-4 border-b border-zinc-200 space-y-2 text-xs font-mono">
-            <div className="flex items-center gap-2 text-gn-maroon font-bold">
-              <PhoneIcon className="w-3.5 h-3.5" />
-              <a href="tel:+918511031349">+91 85110 31349</a>
-            </div>
-            <div className="flex items-center gap-2 text-zinc-600">
-              <MapPinIcon className="w-3.5 h-3.5" />
-              <span>Bhatar, Surat, Gujarat</span>
-            </div>
-            <div className="flex items-center gap-2 text-zinc-600">
-              <span className="text-gn-maroon font-bold">TIMINGS:</span>
-              <span>6:00 AM – 10:00 PM</span>
-            </div>
-            <a
-              href="https://wa.me/918511031349"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 text-emerald-700 font-bold pt-1"
-            >
-              <WhatsAppIcon className="w-4 h-4 text-emerald-600" />
-              <span>Chat on WhatsApp</span>
-            </a>
-          </div>
+        <div className="lg:hidden bg-white border-b border-zinc-200 px-6 py-5 space-y-4 shadow-lg">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSearchSubmit(e);
+              setMobileMenuOpen(false);
+            }}
+            className="relative flex items-center"
+          >
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search supplements..."
+              className="w-full bg-[#F8FAFC] border border-zinc-300 focus:border-[#B91C1C] pl-3.5 pr-9 py-2 text-xs font-sans text-zinc-900 placeholder-zinc-400 focus:outline-none"
+            />
+            <button type="submit" aria-label="Search Products" className="absolute right-3 text-zinc-500">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+            </button>
+          </form>
 
           <div className="space-y-1">
             {navLinks.map((link) => {
@@ -238,8 +360,8 @@ export const Navbar: React.FC = () => {
                   key={link.label}
                   href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`block py-2.5 text-sm font-sans uppercase tracking-wider ${
-                    isActive ? 'text-gn-maroon font-bold' : 'text-zinc-700 hover:text-gn-maroon font-medium'
+                  className={`block py-2 text-sm font-sans ${
+                    isActive ? 'text-[#B91C1C] font-bold' : 'text-zinc-700 hover:text-[#B91C1C] font-medium'
                   }`}
                 >
                   {link.label}
@@ -248,20 +370,17 @@ export const Navbar: React.FC = () => {
             })}
           </div>
 
-          {/* Mobile Auth Actions */}
-          <div className="pt-2 pb-2 border-t border-zinc-200 flex gap-2">
+          <div className="pt-3 border-t border-zinc-200 flex gap-2">
             {isAuthenticated && customer ? (
               <div className="w-full space-y-2">
                 <Link
                   href="/profile"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full flex items-center justify-between p-2.5 bg-zinc-50 border border-zinc-200 text-zinc-900 hover:bg-zinc-100 transition-colors"
+                  className="w-full flex items-center justify-between p-2.5 bg-[#F8FAFC] border border-zinc-200 text-zinc-900"
                 >
-                  <span className="font-sans font-semibold text-xs truncate text-zinc-900">
-                    {customer.name}
-                  </span>
-                  <span className="text-[10px] font-mono font-semibold text-white bg-gn-maroon px-2 py-0.5">
-                    VIEW DIGITAL PASS →
+                  <span className="font-sans font-semibold text-xs truncate">{customer.name}</span>
+                  <span className="text-[10px] font-mono font-semibold text-white bg-[#B91C1C] px-2 py-0.5">
+                    PASS / ORDERS →
                   </span>
                 </Link>
                 <button
@@ -269,7 +388,7 @@ export const Navbar: React.FC = () => {
                     logout();
                     setMobileMenuOpen(false);
                   }}
-                  className="w-full py-1 text-center text-xs font-mono font-medium text-red-600 hover:text-red-800"
+                  className="w-full py-1 text-center text-xs font-mono text-red-600"
                 >
                   LOGOUT
                 </button>
@@ -281,7 +400,7 @@ export const Navbar: React.FC = () => {
                     setMobileMenuOpen(false);
                     openAuthModal('login');
                   }}
-                  className="flex-1 py-2.5 border border-zinc-300 text-zinc-900 font-sans font-semibold text-xs uppercase tracking-wider text-center"
+                  className="flex-1 py-2.5 border border-zinc-300 text-zinc-900 font-sans font-semibold text-xs uppercase"
                 >
                   LOGIN
                 </button>
@@ -290,21 +409,13 @@ export const Navbar: React.FC = () => {
                     setMobileMenuOpen(false);
                     openAuthModal('register');
                   }}
-                  className="flex-1 py-2.5 bg-gn-maroon text-white font-sans font-semibold text-xs uppercase tracking-wider text-center"
+                  className="flex-1 py-2.5 bg-[#B91C1C] text-white font-sans font-semibold text-xs uppercase"
                 >
                   SIGN UP
                 </button>
               </>
             )}
           </div>
-
-          <Link
-            href="/membership"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block w-full py-3 bg-zinc-900 text-white text-center font-sans font-bold text-sm uppercase tracking-wider"
-          >
-            JOIN MEMBERSHIP NOW
-          </Link>
         </div>
       )}
     </header>
