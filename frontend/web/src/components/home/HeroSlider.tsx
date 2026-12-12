@@ -98,14 +98,14 @@ export const HeroSlider: React.FC = () => {
       onMouseLeave={() => setIsPaused(false)}
       className="relative w-full bg-white border-b border-zinc-200 overflow-hidden group"
     >
-      {/* Pure Clickable Full-Width Graphic Banner (No Overlay Text) */}
+      {/* Pure Clickable Full-Width Graphic Banner (No Cropping on Mobile) */}
       <Link href={current.href} className="block w-full relative overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           key={current.id}
           src={current.imageUrl}
           alt={current.title}
-          className="w-full aspect-[16/6] min-h-[210px] max-h-[540px] object-cover object-center block transition-opacity duration-500"
+          className="w-full h-auto sm:aspect-[16/6] sm:max-h-[540px] object-contain sm:object-cover object-center block transition-opacity duration-500"
         />
       </Link>
 
@@ -116,7 +116,8 @@ export const HeroSlider: React.FC = () => {
             type="button"
             onClick={handlePrev}
             aria-label="Previous Banner"
-            className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 bg-white/85 hover:bg-white text-zinc-900 border border-zinc-200 shadow-md flex items-center justify-center transition-all opacity-0 group-hover:opacity-100 font-bold text-lg z-10"
+            style={{ borderRadius: '9999px' }}
+            className="hidden sm:flex absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 bg-white/85 hover:bg-white text-zinc-900 border border-zinc-200 shadow-md items-center justify-center transition-all opacity-0 group-hover:opacity-100 font-bold text-lg z-10"
           >
             &#x2039;
           </button>
@@ -124,7 +125,8 @@ export const HeroSlider: React.FC = () => {
             type="button"
             onClick={handleNext}
             aria-label="Next Banner"
-            className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 bg-white/85 hover:bg-white text-zinc-900 border border-zinc-200 shadow-md flex items-center justify-center transition-all opacity-0 group-hover:opacity-100 font-bold text-lg z-10"
+            style={{ borderRadius: '9999px' }}
+            className="hidden sm:flex absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 bg-white/85 hover:bg-white text-zinc-900 border border-zinc-200 shadow-md items-center justify-center transition-all opacity-0 group-hover:opacity-100 font-bold text-lg z-10"
           >
             &#x203A;
           </button>
@@ -133,15 +135,19 @@ export const HeroSlider: React.FC = () => {
 
       {/* Minimal Bottom Pagination Dots */}
       {slides.length > 1 && (
-        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-black/45 backdrop-blur-sm px-3 py-1.5 rounded-full z-10">
+        <div
+          style={{ borderRadius: '9999px' }}
+          className="absolute bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 sm:gap-2 bg-black/50 backdrop-blur-sm px-2.5 py-1 sm:px-3 sm:py-1.5 z-10"
+        >
           {slides.map((s, idx) => (
             <button
               key={s.id}
               type="button"
               onClick={() => setCurrentIndex(idx)}
               aria-label={`Slide ${idx + 1}`}
-              className={`h-2 transition-all rounded-full ${
-                currentIndex === idx ? 'w-6 bg-white' : 'w-2 bg-white/50 hover:bg-white/80'
+              style={{ borderRadius: '9999px' }}
+              className={`h-1.5 sm:h-2 transition-all ${
+                currentIndex === idx ? 'w-4 sm:w-6 bg-white' : 'w-1.5 sm:w-2 bg-white/50 hover:bg-white/80'
               }`}
             />
           ))}

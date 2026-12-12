@@ -113,8 +113,8 @@ export const ProductsSection: React.FC = () => {
   }, []);
 
   return (
-    <section className="py-20 px-6 lg:px-16 bg-gn-black border-b border-gn-border">
-      <div className="max-w-7xl mx-auto space-y-12">
+    <section className="py-8 sm:py-16 px-4 sm:px-6 lg:px-16 bg-gn-black border-b border-gn-border">
+      <div className="max-w-7xl mx-auto space-y-6 sm:space-y-10">
         {/* Header Title */}
         <ScrollReveal effect="fade-up">
           <div className="border-b border-gn-border pb-5">
