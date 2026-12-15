@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useCart } from '../../../context/CartContext';
@@ -258,6 +258,21 @@ export default function ProductDetailPage() {
   const [quantity, setQuantity] = useState<number>(1);
   const [activeTab, setActiveTab] = useState<'desc' | 'ingredients' | 'use' | 'reviews' | 'additional'>('desc');
   const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
+  const ctaRowRef = useRef<HTMLDivElement>(null);
+  const [showStickyBar, setShowStickyBar] = useState(false);
+
+  useEffect(() => {
+    const el = ctaRowRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setShowStickyBar(!entry.isIntersecting);
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [loadingProduct, slug]);
 
   // Live DB Reviews state
   const [reviewsList, setReviewsList] = useState<any[]>([]);
@@ -464,7 +479,7 @@ export default function ProductDetailPage() {
   };
 
   return (
-    <div className="bg-[#F8FAFC] text-zinc-900 min-h-screen pt-3 pb-14">
+    <div className="bg-[#F8FAFC] text-zinc-900 min-h-screen pt-3 pb-24 md:pb-14">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
         {/* Compact Breadcrumb Navigation */}
         <nav className="flex items-center space-x-2 text-xs font-sans text-zinc-500">
@@ -486,9 +501,9 @@ export default function ProductDetailPage() {
                     key={idx}
                     type="button"
                     onClick={() => setActiveImageIndex(idx)}
-                    className={`w-16 h-16 sm:w-20 sm:h-20 shrink-0 bg-white p-1 border-2 flex items-center justify-center transition-all ${
+                    className={`w-16 h-16 sm:w-20 sm:h-20 shrink-0 bg-white p-1 border-2 rounded-md flex items-center justify-center transition-all ${
                       activeImageIndex === idx
-                        ? 'border-[#B91C1C] shadow-md'
+                        ? 'border-[#841716] shadow-md'
                         : 'border-zinc-200 opacity-75 hover:opacity-100'
                     }`}
                   >
@@ -503,7 +518,7 @@ export default function ProductDetailPage() {
               </div>
             )}
 
-            <div className="relative aspect-square w-full max-h-[540px] bg-white border border-zinc-200 p-2 sm:p-4 shadow-sm flex items-center justify-center overflow-hidden group flex-1">
+            <div className="relative aspect-square w-full max-h-[540px] bg-white border border-zinc-200 rounded-lg p-2 sm:p-4 shadow-sm flex items-center justify-center overflow-hidden group flex-1">
               {/* Packshot Image */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -520,7 +535,7 @@ export default function ProductDetailPage() {
                     onClick={() =>
                       setActiveImageIndex((prev) => (prev - 1 + product.images.length) % product.images.length)
                     }
-                    className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/90 hover:bg-white text-zinc-900 border border-zinc-200 shadow flex items-center justify-center font-bold text-lg transition-colors"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-zinc-900 border border-zinc-200 shadow flex items-center justify-center font-bold text-lg transition-colors"
                     aria-label="Previous image"
                   >
                     &lsaquo;
@@ -528,7 +543,7 @@ export default function ProductDetailPage() {
                   <button
                     type="button"
                     onClick={() => setActiveImageIndex((prev) => (prev + 1) % product.images.length)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/90 hover:bg-white text-zinc-900 border border-zinc-200 shadow flex items-center justify-center font-bold text-lg transition-colors"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-zinc-900 border border-zinc-200 shadow flex items-center justify-center font-bold text-lg transition-colors"
                     aria-label="Next image"
                   >
                     &rsaquo;
@@ -538,12 +553,12 @@ export default function ProductDetailPage() {
 
               {/* Consistent Font Badges */}
               {product.badge && (
-                <div className="absolute top-3 left-3 bg-[#B91C1C] text-white text-[11px] font-sans font-bold tracking-wide px-2.5 py-1 uppercase shadow-sm">
+                <div className="absolute top-3 left-3 bg-[#841716] text-white text-[11px] font-sans font-bold tracking-wide px-2.5 py-1 rounded uppercase shadow-sm">
                   {product.badge}
                 </div>
               )}
               {discountPercent > 0 && (
-                <div className="absolute top-3 right-3 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-sans font-bold px-2.5 py-1 uppercase shadow-sm">
+                <div className="absolute top-3 right-3 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-sans font-bold px-2.5 py-1 rounded uppercase shadow-sm">
                   SAVE {discountPercent}%
                 </div>
               )}
@@ -630,7 +645,7 @@ export default function ProductDetailPage() {
                       key={w.label}
                       type="button"
                       onClick={() => setSelectedWeightIndex(idx)}
-                      className={`p-3 bg-white text-center transition-all flex flex-col items-center justify-between space-y-1.5 border ${
+                      className={`p-3 bg-white rounded-lg text-center transition-all flex flex-col items-center justify-between space-y-1.5 border ${
                         isSelected
                           ? 'border-2 border-[#841716] shadow-md'
                           : 'border-zinc-200 hover:border-zinc-400'
@@ -681,10 +696,10 @@ export default function ProductDetailPage() {
                   <button
                     key={flavor}
                     onClick={() => setSelectedFlavor(flavor)}
-                    className={`px-3.5 py-2 text-xs font-heading tracking-wider uppercase border transition-all ${
+                    className={`px-3.5 py-2 rounded-md text-xs font-heading tracking-wider uppercase border transition-all ${
                       selectedFlavor === flavor
-                        ? 'border-[#B91C1C] bg-[#F2B91D] text-zinc-950 font-bold'
-                        : 'border-zinc-200 bg-white text-zinc-900/70 hover:border-white/30 hover:text-zinc-900 font-medium'
+                        ? 'border-[#841716] bg-[#F2B91D] text-zinc-950 font-bold shadow-xs'
+                        : 'border-zinc-200 bg-white text-zinc-900/70 hover:border-zinc-400 hover:text-zinc-900 font-medium'
                     }`}
                   >
                     {flavor}
@@ -694,11 +709,11 @@ export default function ProductDetailPage() {
             </div>
 
             {/* Quantity Stepper & Main CTAs */}
-            <div className="space-y-2.5 sm:space-y-0 sm:flex sm:items-center sm:gap-3 pt-2">
+            <div ref={ctaRowRef} className="space-y-2.5 sm:space-y-0 sm:flex sm:items-center sm:gap-3 pt-2">
               {/* Row 1 on Mobile: Stepper + Wishlist */}
               <div className="flex items-center gap-2.5 w-full sm:w-auto shrink-0">
                 {/* Stepper */}
-                <div className="flex-1 sm:w-36 flex items-center border border-zinc-200 bg-white h-12 justify-between px-3 shrink-0">
+                <div className="flex-1 sm:w-36 flex items-center border border-zinc-200 bg-white rounded-md h-12 justify-between px-3 shrink-0">
                   <button
                     type="button"
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
@@ -722,10 +737,10 @@ export default function ProductDetailPage() {
                 <button
                   type="button"
                   onClick={handleToggleWishlist}
-                  className={`sm:hidden h-12 w-12 shrink-0 border flex items-center justify-center transition-all ${
+                  className={`sm:hidden h-12 w-12 shrink-0 rounded-md border flex items-center justify-center transition-all ${
                     isInWishlist(product.id)
-                      ? 'bg-red-600 border-red-500 text-white shadow-md'
-                      : 'bg-white border-zinc-200 text-zinc-900 hover:border-red-500 hover:text-red-400'
+                      ? 'bg-[#841716] border-[#841716] text-white shadow-md'
+                      : 'bg-white border-zinc-200 text-zinc-900 hover:border-[#841716] hover:text-[#841716]'
                   }`}
                   title={isInWishlist(product.id) ? 'Remove from Wishlist' : 'Add to Wishlist'}
                   aria-label="Wishlist"
@@ -739,7 +754,7 @@ export default function ProductDetailPage() {
                 <button
                   type="button"
                   onClick={handleAddToCart}
-                  className="flex-1 h-12 bg-[#B91C1C] hover:bg-[#991B1B] text-white font-sans text-xs sm:text-sm uppercase tracking-wider font-bold flex items-center justify-center gap-2 transition-colors shadow-sm px-4"
+                  className="flex-1 h-12 rounded-md bg-[#841716] hover:bg-[#6B1211] text-white font-sans text-xs sm:text-sm uppercase tracking-wider font-bold flex items-center justify-center gap-2 transition-colors shadow-sm px-4"
                 >
                   <CartIcon className="w-4 h-4 shrink-0" />
                   <span>ADD TO CART</span>
@@ -755,7 +770,7 @@ export default function ProductDetailPage() {
                       openAuthModal('login', () => router.push('/checkout'));
                     }
                   }}
-                  className="flex-1 h-12 bg-[#F2B91D] hover:bg-yellow-400 text-zinc-950 font-sans text-xs sm:text-sm uppercase tracking-wider font-bold flex items-center justify-center gap-2 transition-colors shadow-sm px-4"
+                  className="flex-1 h-12 rounded-md bg-[#F2B91D] hover:bg-yellow-400 text-zinc-950 font-sans text-xs sm:text-sm uppercase tracking-wider font-bold flex items-center justify-center gap-2 transition-colors shadow-sm px-4"
                 >
                   <span>BUY NOW &rarr;</span>
                 </button>
@@ -765,10 +780,10 @@ export default function ProductDetailPage() {
               <button
                 type="button"
                 onClick={handleToggleWishlist}
-                className={`hidden sm:flex h-12 w-12 shrink-0 border items-center justify-center transition-all ${
+                className={`hidden sm:flex h-12 w-12 shrink-0 rounded-md border items-center justify-center transition-all ${
                   isInWishlist(product.id)
-                    ? 'bg-red-600 border-red-500 text-white shadow-md'
-                    : 'bg-white border-zinc-200 text-zinc-900 hover:border-red-500 hover:text-red-400'
+                    ? 'bg-[#841716] border-[#841716] text-white shadow-md'
+                    : 'bg-white border-zinc-200 text-zinc-900 hover:border-[#841716] hover:text-[#841716]'
                 }`}
                 title={isInWishlist(product.id) ? 'Remove from Wishlist' : 'Add to Wishlist'}
                 aria-label="Wishlist"
@@ -779,16 +794,16 @@ export default function ProductDetailPage() {
 
             {/* Authentic Trust Badges */}
             <div className="grid grid-cols-3 gap-2.5 pt-2 border-t border-zinc-200 text-center">
-              <div className="p-2.5 bg-white border border-zinc-200">
-                <span className="block text-[#B91C1C] font-heading text-xs font-bold uppercase">100% Genuine</span>
+              <div className="p-2.5 bg-white border border-zinc-200 rounded-lg">
+                <span className="block text-[#841716] font-heading text-xs font-bold uppercase">100% Genuine</span>
                 <span className="text-[11px] text-zinc-500 font-sans">Authenticity QR Sealed</span>
               </div>
-              <div className="p-2.5 bg-white border border-zinc-200">
-                <span className="block text-[#B91C1C] font-heading text-xs font-bold uppercase">Lab Tested</span>
+              <div className="p-2.5 bg-white border border-zinc-200 rounded-lg">
+                <span className="block text-[#841716] font-heading text-xs font-bold uppercase">Lab Tested</span>
                 <span className="text-[11px] text-zinc-500 font-sans">Certified Purity</span>
               </div>
-              <div className="p-2.5 bg-white border border-zinc-200">
-                <span className="block text-[#B91C1C] font-heading text-xs font-bold uppercase">Pan-India</span>
+              <div className="p-2.5 bg-white border border-zinc-200 rounded-lg">
+                <span className="block text-[#841716] font-heading text-xs font-bold uppercase">Pan-India</span>
                 <span className="text-[11px] text-zinc-500 font-sans">Live Shiprocket Rates</span>
               </div>
             </div>
@@ -796,7 +811,7 @@ export default function ProductDetailPage() {
         </div>
 
         {/* Naturaltein-Style Tabbed Section: Description (with A+ Images), Ingredients, Recommended Use, Reviews, Additional Info */}
-        <div className="border border-zinc-200 bg-white mt-6 shadow-sm">
+        <div className="border border-zinc-200 bg-white rounded-lg overflow-hidden mt-6 shadow-sm">
           {/* Clean Horizontal Tab Bar */}
           <div className="flex border-b border-zinc-200 overflow-x-auto scrollbar-none bg-white px-2 sm:px-6">
             <button
@@ -1233,7 +1248,7 @@ export default function ProductDetailPage() {
               return (
                 <div
                   key={prod.id}
-                  className="bg-white border border-zinc-200 hover:border-[#B91C1C] transition-all flex flex-col justify-between group shadow-lg overflow-hidden"
+                  className="bg-white border border-zinc-200 hover:border-[#841716] rounded-lg transition-all flex flex-col justify-between group shadow-sm hover:shadow-md overflow-hidden"
                 >
                   {/* Clean Studio White Packshot with Badges & Wishlist Button */}
                   <div className="relative aspect-square bg-white p-3.5 flex items-center justify-center overflow-hidden">
@@ -1251,7 +1266,7 @@ export default function ProductDetailPage() {
 
                     {/* Left Category / Status Badge */}
                     {prod.badge && (
-                      <div className="absolute top-2 left-2 bg-[#841716] text-white font-sans text-[9px] font-bold px-1.5 py-0.5 uppercase tracking-wide shadow-sm z-10 pointer-events-none">
+                      <div className="absolute top-2 left-2 bg-[#841716] text-white font-sans text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wide shadow-sm z-10 pointer-events-none">
                         {prod.badge}
                       </div>
                     )}
@@ -1259,7 +1274,7 @@ export default function ProductDetailPage() {
                     {/* Right Discount Badge & Add To Wishlist Icon */}
                     <div className="absolute top-2 right-2 flex items-center gap-1.5 z-10">
                       {discount > 0 && (
-                        <span className="bg-white border border-zinc-200 text-zinc-900 font-sans text-[9px] font-bold px-1.5 py-0.5 shadow-sm">
+                        <span className="bg-white border border-zinc-200 text-zinc-900 font-sans text-[9px] font-bold px-1.5 py-0.5 rounded shadow-sm">
                           -{discount}%
                         </span>
                       )}
@@ -1282,7 +1297,7 @@ export default function ProductDetailPage() {
                             defaultSku: prod.defaultSku,
                           });
                         }}
-                        className={`p-1.5 border transition-all cursor-pointer ${
+                        className={`p-1.5 rounded-full border transition-all cursor-pointer ${
                           inWishlist
                             ? 'bg-[#841716] border-[#841716] text-white shadow-md'
                             : 'bg-white/95 border-zinc-200 text-zinc-600 hover:border-[#841716] hover:text-[#841716]'
@@ -1345,7 +1360,7 @@ export default function ProductDetailPage() {
                           });
                           setIsDrawerOpen(true);
                         }}
-                        className="w-full py-2 bg-transparent border border-[#841716] text-[#841716] hover:bg-[#841716] hover:text-white font-sans text-[10px] sm:text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors cursor-pointer active:scale-[0.98]"
+                        className="w-full py-2 rounded-md bg-transparent border border-[#841716] text-[#841716] hover:bg-[#841716] hover:text-white font-sans text-[10px] sm:text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors cursor-pointer active:scale-[0.98]"
                       >
                         <CartIcon className="w-3.5 h-3.5 shrink-0" />
                         <span>ADD TO CART</span>
@@ -1359,7 +1374,7 @@ export default function ProductDetailPage() {
         </section>
 
         {/* Explore More Supplements Banner */}
-        <div className="border border-zinc-200 bg-gradient-to-r from-white via-[#841716]/[0.04] to-white p-8 sm:p-10 text-center space-y-3 shadow-sm">
+        <div className="border border-zinc-200 rounded-lg bg-gradient-to-r from-white via-[#841716]/[0.04] to-white p-8 sm:p-10 text-center space-y-3 shadow-sm">
           <div className="text-xs font-sans uppercase tracking-wider text-[#841716] font-bold">
             LOOKING FOR OTHER STACKS?
           </div>
@@ -1372,10 +1387,80 @@ export default function ProductDetailPage() {
           <div className="pt-2">
             <Link
               href="/products"
-              className="inline-block px-8 py-3 bg-[#841716] hover:bg-[#6B1211] text-white font-sans font-bold text-xs uppercase tracking-wider transition-colors shadow-sm"
+              className="inline-block px-8 py-3 rounded-md bg-[#841716] hover:bg-[#6B1211] text-white font-sans font-bold text-xs uppercase tracking-wider transition-colors shadow-sm"
             >
               VIEW ALL SUPPLEMENTS &rarr;
             </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Design #4: Sticky Mobile Bottom ADD TO CART Bar */}
+      <div
+        className={`md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-zinc-200 shadow-[0_-6px_24px_rgba(15,23,42,0.1)] px-3 py-2.5 transition-all duration-300 ${
+          showStickyBar ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0 pointer-events-none'
+        }`}
+      >
+        <div className="flex items-center justify-between gap-2.5 max-w-lg mx-auto">
+          {/* Left: Product Thumbnail, Price & Variant */}
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            <div className="w-10 h-10 rounded-md border border-zinc-200 bg-white p-0.5 shrink-0 flex items-center justify-center overflow-hidden">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={product.images[0]}
+                alt={product.name}
+                className="w-full h-full object-contain"
+              />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-baseline gap-1.5">
+                <span className="font-heading text-base font-bold text-[#841716] leading-none">
+                  ₹{currentWeight.price.toLocaleString('en-IN')}
+                </span>
+                {currentWeight.originalPrice > currentWeight.price && (
+                  <span className="text-[11px] text-zinc-400 line-through font-mono">
+                    ₹{currentWeight.originalPrice.toLocaleString('en-IN')}
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] text-zinc-600 font-medium truncate mt-0.5">
+                {selectedFlavor} • {currentWeight.label}
+              </p>
+            </div>
+          </div>
+
+          {/* Right: Compact Qty Stepper & ADD TO CART CTA */}
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center border border-zinc-200 bg-zinc-50 rounded-md h-10 px-1.5 gap-1">
+              <button
+                type="button"
+                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                className="w-6 h-7 flex items-center justify-center text-zinc-600 hover:text-zinc-900 font-bold text-sm"
+                aria-label="Decrease quantity"
+              >
+                -
+              </button>
+              <span className="font-sans text-xs font-bold text-zinc-900 w-4 text-center tabular-nums">
+                {quantity}
+              </span>
+              <button
+                type="button"
+                onClick={() => setQuantity((q) => Math.min(Math.max(1, currentWeight?.stock ?? product.stock), q + 1))}
+                className="w-6 h-7 flex items-center justify-center text-zinc-600 hover:text-zinc-900 font-bold text-sm"
+                aria-label="Increase quantity"
+              >
+                +
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              className="h-10 px-3.5 rounded-md bg-[#841716] hover:bg-[#6B1211] active:scale-[0.98] text-white font-sans text-xs uppercase tracking-wider font-bold flex items-center gap-1.5 shadow-sm transition-all"
+            >
+              <CartIcon className="w-3.5 h-3.5 shrink-0" />
+              <span>ADD TO CART</span>
+            </button>
           </div>
         </div>
       </div>

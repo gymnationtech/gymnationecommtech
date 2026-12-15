@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, Suspense } from 'react';
 import Link from 'next/link';
+import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { CartIcon, FilterIcon, SearchIcon, HeartIcon, CloseIcon, CheckIcon, StarIcon } from '../../components/common/Icons';
@@ -89,9 +90,12 @@ const SUPPLEMENT_FORMS = [
   { id: 'GEAR', label: 'Gym Gear & Shakers' },
 ] as const;
 
-export default function ProductsPage() {
+function ProductsPageContent() {
   const { addItem } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
 
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [catalogLoaded, setCatalogLoaded] = useState(false);
@@ -105,12 +109,16 @@ export default function ProductsPage() {
           apiClient.get('/categories'),
         ]);
         const apiProducts = prodRes.data?.data;
+        const derivedCats: string[] = [];
         if (Array.isArray(apiProducts)) {
           const mapped: ProductItem[] = apiProducts.map((p: any) => {
-            const catName = (p.category?.name || 'SUPPLEMENTS').toUpperCase();
+            const catName = String(p.category?.name || 'SUPPLEMENTS').trim().toUpperCase();
+            if (catName) derivedCats.push(catName);
             const hasStock = Array.isArray(p.variants) && p.variants.length > 0
-              ? p.variants.some((v: any) => v.isActive && v.stock > 0)
-              : true;
+              ? p.variants.some((v: any) => v.isActive !== false && v.stock > 0)
+              : p.stock !== undefined
+                ? Number(p.stock) > 0
+                : true;
             const firstVariant = p.variants?.[0];
             return {
               id: p.id,
@@ -121,7 +129,7 @@ export default function ProductsPage() {
               mrpPaise: firstVariant?.mrp ?? p.mrp ?? Math.round(p.price * 1.2),
               badge: p.badge || 'AUTHENTIC',
               category: catName,
-              form: catName.includes('APPAREL') || catName.includes('ACCESSOR') ? 'GEAR' : 'POWDER',
+              form: catName.includes('APPAREL') || catName.includes('ACCESSOR') || catName.includes('GEAR') ? 'GEAR' : 'POWDER',
               inStock: hasStock,
               image: p.images?.[0]?.url || 'https://res.cloudinary.com/m33yhv80/image/upload/v1796280175/gymnation/products/protein_2350gm.jpg',
               defaultVariantId: firstVariant?.id || `var_${p.id}`,
@@ -136,9 +144,12 @@ export default function ProductsPage() {
           setProducts([]);
         }
         const apiCats = catRes.data?.data;
-        if (Array.isArray(apiCats) && apiCats.length > 0) {
-          const names = ['ALL', ...apiCats.map((c: any) => String(c.name).toUpperCase())];
-          setCategoriesList(Array.from(new Set(names)));
+        const dbCatNames = Array.isArray(apiCats)
+          ? apiCats.map((c: any) => String(c.name || '').trim().toUpperCase()).filter(Boolean)
+          : [];
+        const mergedCats = Array.from(new Set(['ALL', ...dbCatNames, ...derivedCats]));
+        if (mergedCats.length > 1) {
+          setCategoriesList(mergedCats);
         }
       } catch {
         setProducts([]);
@@ -156,6 +167,43 @@ export default function ProductsPage() {
   const [selectedForm, setSelectedForm] = useState<string>('ALL');
   const [minRating, setMinRating] = useState<number>(0);
   const [search, setSearch] = useState('');
+
+  const urlCatParam = searchParams.get('category');
+  const urlSearchParam = searchParams.get('search');
+
+  useEffect(() => {
+    if (urlCatParam) {
+      const normalized = urlCatParam.trim().toUpperCase();
+      setSelectedCat(normalized || 'ALL');
+    } else {
+      setSelectedCat('ALL');
+    }
+    if (urlSearchParam !== null) {
+      setSearch(urlSearchParam);
+    }
+  }, [urlCatParam, urlSearchParam]);
+
+  const syncUrlParams = (nextCat: string, nextSearch: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (nextCat && nextCat !== 'ALL') {
+      params.set('category', nextCat);
+    } else {
+      params.delete('category');
+    }
+    if (nextSearch.trim()) {
+      params.set('search', nextSearch.trim());
+    } else {
+      params.delete('search');
+    }
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  };
+
+  const handleSelectCat = (cat: string) => {
+    const normalized = cat.trim().toUpperCase();
+    setSelectedCat(normalized);
+    syncUrlParams(normalized, search);
+  };
   const [sortBy, setSortBy] = useState('FEATURED');
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
@@ -178,6 +226,7 @@ export default function ProductsPage() {
     setSelectedForm('ALL');
     setMinRating(0);
     setSearch('');
+    router.replace(pathname, { scroll: false });
   };
 
   // Category counts based on overall products
@@ -213,11 +262,13 @@ export default function ProductsPage() {
 
       // Search keyword filter
       if (search.trim()) {
-        const query = search.toLowerCase();
+        const query = search.trim().toLowerCase();
         const matchesName = p.name.toLowerCase().includes(query);
         const matchesCat = p.category.toLowerCase().includes(query);
         const matchesBadge = p.badge?.toLowerCase().includes(query);
-        if (!matchesName && !matchesCat && !matchesBadge) return false;
+        const matchesDesc = p.shortDescription?.toLowerCase().includes(query);
+        const matchesSku = p.defaultSku?.toLowerCase().includes(query);
+        if (!matchesName && !matchesCat && !matchesBadge && !matchesDesc && !matchesSku) return false;
       }
 
       return true;
@@ -244,7 +295,7 @@ export default function ProductsPage() {
           </span>
           {selectedCat !== 'ALL' && (
             <button
-              onClick={() => setSelectedCat('ALL')}
+              onClick={() => handleSelectCat('ALL')}
               className="text-[10px] text-gn-gold hover:underline uppercase"
             >
               Reset
@@ -258,24 +309,24 @@ export default function ProductsPage() {
             return (
               <button
                 key={cat}
-                onClick={() => setSelectedCat(cat)}
-                className={`w-full flex items-center justify-between py-1.5 px-2 text-left transition-colors ${
+                onClick={() => handleSelectCat(cat)}
+                className={`w-full flex items-center justify-between py-1.5 px-2.5 rounded-md text-left transition-colors ${
                   isSelected
-                    ? 'bg-gn-maroon text-white font-bold'
-                    : 'text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100'
+                    ? 'bg-gn-maroon text-white font-bold shadow-xs'
+                    : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100'
                 }`}
               >
                 <div className="flex items-center gap-2">
                   <div
-                    className={`w-3 h-3 border flex items-center justify-center shrink-0 ${
-                      isSelected ? 'border-white bg-white text-gn-maroon' : 'border-zinc-600 bg-gn-black'
+                    className={`w-3.5 h-3.5 rounded-sm border flex items-center justify-center shrink-0 ${
+                      isSelected ? 'border-white bg-white text-gn-maroon' : 'border-zinc-400 bg-white'
                     }`}
                   >
                     {isSelected && <CheckIcon className="w-2.5 h-2.5 text-gn-maroon" />}
                   </div>
                   <span className="uppercase tracking-wide">{cat}</span>
                 </div>
-                <span className={`text-[10px] ${isSelected ? 'text-zinc-900/80' : 'text-zinc-600'}`}>
+                <span className={`text-[10px] ${isSelected ? 'text-white/90 font-semibold' : 'text-zinc-500'}`}>
                   {count}
                 </span>
               </button>
@@ -306,10 +357,10 @@ export default function ProductsPage() {
               <button
                 key={pr.id}
                 onClick={() => setSelectedPriceRange(pr.id)}
-                className={`w-full flex items-center justify-between py-1.5 px-2 text-left transition-colors ${
+                className={`w-full flex items-center justify-between py-1.5 px-2.5 rounded-md text-left transition-colors ${
                   isSelected
-                    ? 'bg-gn-gold/15 text-gn-gold font-bold border-l-2 border-gn-gold'
-                    : 'text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100'
+                    ? 'bg-gn-maroon/10 text-gn-maroon font-bold border-l-2 border-gn-maroon'
+                    : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100'
                 }`}
               >
                 <div className="flex items-center gap-2">
@@ -354,10 +405,10 @@ export default function ProductsPage() {
               <button
                 key={opt.value}
                 onClick={() => setMinRating(isSelected ? 0 : opt.value)}
-                className={`w-full flex items-center justify-between py-1.5 px-2 text-left transition-colors ${
+                className={`w-full flex items-center justify-between py-1.5 px-2.5 rounded-md text-left transition-colors ${
                   isSelected
-                    ? 'bg-gn-gold/15 text-gn-gold font-bold border-l-2 border-gn-gold'
-                    : 'text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100'
+                    ? 'bg-gn-maroon/10 text-gn-maroon font-bold border-l-2 border-gn-maroon'
+                    : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100'
                 }`}
               >
                 <div className="flex items-center gap-1.5">
@@ -377,12 +428,12 @@ export default function ProductsPage() {
             AVAILABILITY
           </span>
         </div>
-        <label className="flex items-center gap-2.5 py-2 px-2.5 bg-gn-black border border-gn-border cursor-pointer hover:border-gn-gold/50 transition-colors">
+        <label className="flex items-center gap-2.5 py-2 px-2.5 rounded-md bg-gn-black border border-gn-border cursor-pointer hover:border-gn-gold/50 transition-colors">
           <input
             type="checkbox"
             checked={inStockOnly}
             onChange={(e) => setInStockOnly(e.target.checked)}
-            className="accent-[#F2B91D] w-4 h-4 cursor-pointer"
+            className="accent-[#841716] w-4 h-4 cursor-pointer rounded-sm"
           />
           <span className="uppercase text-zinc-700 font-medium">In Stock Only</span>
         </label>
@@ -410,10 +461,10 @@ export default function ProductsPage() {
               <button
                 key={form.id}
                 onClick={() => setSelectedForm(form.id)}
-                className={`w-full flex items-center justify-between py-1.5 px-2 text-left transition-colors ${
+                className={`w-full flex items-center justify-between py-1.5 px-2.5 rounded-md text-left transition-colors ${
                   isSelected
-                    ? 'bg-gn-surface text-zinc-900 font-bold border border-gn-gold'
-                    : 'text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 border border-transparent'
+                    ? 'bg-white text-zinc-900 font-bold border border-gn-maroon'
+                    : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 border border-transparent'
                 }`}
               >
                 <span className="tracking-wide uppercase">{form.label}</span>
@@ -440,9 +491,9 @@ export default function ProductsPage() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-10">
 
-        {/* Top Filter Bar (Search, Mobile Drawer Trigger, Sort & Active Chips) */}
+        {/* Top Filter Bar (Search, Mobile Drawer Trigger, Sort, Category Quick Pills & Active Chips) */}
         <div className="mb-8 space-y-4">
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-gn-surface border border-gn-border p-3 sm:p-4">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-gn-surface border border-gn-border rounded-lg p-3 sm:p-4">
             
             {/* Search Input */}
             <div className="relative flex-1">
@@ -452,11 +503,14 @@ export default function ProductsPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="SEARCH SUPPLEMENTS, CREATINE, PROTEIN..."
-                className="w-full bg-gn-black border border-gn-border pl-9 pr-8 py-2.5 text-xs text-gn-ivory placeholder-zinc-400 focus:outline-none focus:border-gn-gold uppercase font-mono tracking-wide"
+                className="w-full bg-gn-black border border-gn-border rounded-md pl-9 pr-8 py-2.5 text-xs text-gn-ivory placeholder-zinc-400 focus:outline-none focus:border-gn-gold uppercase font-mono tracking-wide"
               />
               {search && (
                 <button
-                  onClick={() => setSearch('')}
+                  onClick={() => {
+                    setSearch('');
+                    syncUrlParams(selectedCat, '');
+                  }}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-900"
                   aria-label="Clear search"
                 >
@@ -469,7 +523,7 @@ export default function ProductsPage() {
             <div className="flex items-center gap-2.5">
               <button
                 onClick={() => setMobileDrawerOpen(true)}
-                className="lg:hidden flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 bg-gn-black hover:bg-gn-surface border border-gn-border hover:border-gn-gold text-gn-ivory text-xs font-mono uppercase tracking-wider transition-colors"
+                className="lg:hidden flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 bg-gn-black hover:bg-gn-surface border border-gn-border hover:border-gn-gold rounded-md text-gn-ivory text-xs font-mono uppercase tracking-wider transition-colors"
                 aria-label="Open filter menu"
               >
                 <FilterIcon className="w-4 h-4 text-gn-gold" />
@@ -486,7 +540,7 @@ export default function ProductsPage() {
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="w-full bg-gn-black border border-gn-border px-3 py-2.5 text-xs text-gn-ivory font-mono uppercase focus:outline-none focus:border-gn-gold cursor-pointer"
+                  className="w-full bg-gn-black border border-gn-border rounded-md px-3 py-2.5 text-xs text-gn-ivory font-mono uppercase focus:outline-none focus:border-gn-gold cursor-pointer"
                 >
                   <option value="FEATURED">SORT: FEATURED</option>
                   <option value="PRICE_LOW">PRICE: LOW TO HIGH</option>
@@ -497,60 +551,95 @@ export default function ProductsPage() {
             </div>
           </div>
 
+          {/* Design #3: Horizontal Category Quick-Switch Pills Bar */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {categoriesList.map((cat) => {
+              const isSelected = selectedCat === cat;
+              const count = categoryCounts[cat] || 0;
+              return (
+                <button
+                  key={`pill-${cat}`}
+                  type="button"
+                  onClick={() => handleSelectCat(cat)}
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider whitespace-nowrap border transition-all shrink-0 ${
+                    isSelected
+                      ? 'bg-gn-maroon border-gn-maroon text-white shadow-sm'
+                      : 'bg-white border-gn-border text-zinc-700 hover:border-gn-maroon/50 hover:text-gn-maroon hover:bg-gn-maroon/5'
+                  }`}
+                >
+                  <span>{cat}</span>
+                  <span
+                    className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
+                      isSelected ? 'bg-white/20 text-white' : 'bg-zinc-100 text-zinc-500'
+                    }`}
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
           {/* Active Filter Pills Bar */}
           {activeFiltersCount > 0 && (
             <div className="flex flex-wrap items-center gap-2 pt-1 font-mono text-[11px]">
               <span className="text-zinc-500 uppercase tracking-wider text-[10px]">Active Filters:</span>
 
               {selectedCat !== 'ALL' && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gn-surface border border-gn-border text-zinc-900 uppercase">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gn-surface border border-gn-border text-zinc-900 uppercase">
                   Category: <strong className="text-gn-gold">{selectedCat}</strong>
-                  <button onClick={() => setSelectedCat('ALL')} className="hover:text-red-400">
+                  <button onClick={() => handleSelectCat('ALL')} className="hover:text-red-500">
                     <CloseIcon className="w-3 h-3" />
                   </button>
                 </span>
               )}
 
               {selectedPriceRange !== 'ALL' && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gn-surface border border-gn-border text-zinc-900 uppercase">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gn-surface border border-gn-border text-zinc-900 uppercase">
                   Price: <strong className="text-gn-gold">{PRICE_RANGES.find((p) => p.id === selectedPriceRange)?.label}</strong>
-                  <button onClick={() => setSelectedPriceRange('ALL')} className="hover:text-red-400">
+                  <button onClick={() => setSelectedPriceRange('ALL')} className="hover:text-red-500">
                     <CloseIcon className="w-3 h-3" />
                   </button>
                 </span>
               )}
 
               {inStockOnly && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gn-surface border border-gn-border text-zinc-900 uppercase">
-                  Status: <strong className="text-emerald-400">In Stock Only</strong>
-                  <button onClick={() => setInStockOnly(false)} className="hover:text-red-400">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gn-surface border border-gn-border text-zinc-900 uppercase">
+                  Status: <strong className="text-emerald-700 font-semibold">In Stock Only</strong>
+                  <button onClick={() => setInStockOnly(false)} className="hover:text-red-500">
                     <CloseIcon className="w-3 h-3" />
                   </button>
                 </span>
               )}
 
               {selectedForm !== 'ALL' && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gn-surface border border-gn-border text-zinc-900 uppercase">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gn-surface border border-gn-border text-zinc-900 uppercase">
                   Form: <strong className="text-gn-gold">{selectedForm}</strong>
-                  <button onClick={() => setSelectedForm('ALL')} className="hover:text-red-400">
+                  <button onClick={() => setSelectedForm('ALL')} className="hover:text-red-500">
                     <CloseIcon className="w-3 h-3" />
                   </button>
                 </span>
               )}
 
               {minRating > 0 && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gn-surface border border-gn-border text-zinc-900 uppercase">
-                  Rating: <strong className="text-emerald-400">{minRating}★ &amp; Above</strong>
-                  <button onClick={() => setMinRating(0)} className="hover:text-red-400">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gn-surface border border-gn-border text-zinc-900 uppercase">
+                  Rating: <strong className="text-emerald-700 font-semibold">{minRating}★ &amp; Above</strong>
+                  <button onClick={() => setMinRating(0)} className="hover:text-red-500">
                     <CloseIcon className="w-3 h-3" />
                   </button>
                 </span>
               )}
 
               {search.trim() && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gn-surface border border-gn-border text-zinc-900 uppercase">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gn-surface border border-gn-border text-zinc-900 uppercase">
                   Search: <strong className="text-gn-gold">&quot;{search}&quot;</strong>
-                  <button onClick={() => setSearch('')} className="hover:text-red-400">
+                  <button
+                    onClick={() => {
+                      setSearch('');
+                      syncUrlParams(selectedCat, '');
+                    }}
+                    className="hover:text-red-500"
+                  >
                     <CloseIcon className="w-3 h-3" />
                   </button>
                 </span>
@@ -570,7 +659,7 @@ export default function ProductsPage() {
         <div className="flex flex-col lg:flex-row gap-8 items-start">
           
           {/* Desktop Left Filtering Pane (Visible only on lg+) */}
-          <aside className="hidden lg:block w-72 shrink-0 sticky top-24 bg-gn-surface border border-gn-border p-5 space-y-6">
+          <aside className="hidden lg:block w-72 shrink-0 sticky top-24 bg-gn-surface border border-gn-border rounded-lg p-5 space-y-6">
             <div className="flex items-center justify-between pb-3 border-b border-gn-border">
               <div className="flex items-center gap-2">
                 <FilterIcon className="w-4 h-4 text-gn-gold" />
@@ -606,11 +695,11 @@ export default function ProductsPage() {
 
             {/* Empty State */}
             {!catalogLoaded ? (
-              <div className="p-16 text-center bg-gn-surface border border-gn-border font-mono text-xs text-zinc-500 uppercase">
+              <div className="p-16 text-center bg-gn-surface border border-gn-border rounded-lg font-mono text-xs text-zinc-500 uppercase">
                 LOADING LIVE PRODUCTS...
               </div>
             ) : filtered.length === 0 ? (
-              <div className="p-12 text-center bg-gn-surface border border-gn-border space-y-4">
+              <div className="p-12 text-center bg-gn-surface border border-gn-border rounded-lg space-y-4">
                 <FilterIcon className="w-10 h-10 text-zinc-600 mx-auto" />
                 <h4 className="font-heading text-xl font-bold uppercase text-zinc-900">
                   No Supplements Found
@@ -620,7 +709,7 @@ export default function ProductsPage() {
                 </p>
                 <button
                   onClick={resetAllFilters}
-                  className="px-6 py-2.5 bg-gn-gold hover:bg-gn-maroon-dark text-gn-black font-mono font-bold text-xs uppercase tracking-wider transition-colors shadow-lg"
+                  className="px-6 py-2.5 rounded-md bg-gn-gold hover:bg-gn-maroon-dark text-gn-black font-mono font-bold text-xs uppercase tracking-wider transition-colors shadow-lg"
                 >
                   RESET ALL FILTERS
                 </button>
@@ -648,7 +737,7 @@ export default function ProductsPage() {
           />
 
           {/* Slide-out Drawer Panel */}
-          <div className="relative w-full max-w-xs sm:max-w-sm h-full bg-gn-surface border-r border-gn-border shadow-2xl flex flex-col z-10 animate-slideRight">
+          <div className="relative w-full max-w-xs sm:max-w-sm h-full bg-gn-surface border-r border-gn-border rounded-r-xl shadow-2xl flex flex-col z-10 animate-slideRight">
             
             {/* Drawer Header */}
             <div className="p-4 bg-gn-black border-b border-gn-border flex items-center justify-between">
@@ -660,7 +749,7 @@ export default function ProductsPage() {
               </div>
               <button
                 onClick={() => setMobileDrawerOpen(false)}
-                className="p-1.5 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 transition-colors"
+                className="p-1.5 rounded-md text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 transition-colors"
                 aria-label="Close filters"
               >
                 <CloseIcon className="w-5 h-5" />
@@ -676,7 +765,7 @@ export default function ProductsPage() {
             <div className="p-4 bg-gn-black border-t border-gn-border space-y-2">
               <button
                 onClick={() => setMobileDrawerOpen(false)}
-                className="w-full py-3 bg-gn-gold hover:bg-gn-maroon-dark text-gn-black font-mono font-bold text-xs uppercase tracking-wider transition-colors shadow-lg"
+                className="w-full py-3 rounded-md bg-gn-gold hover:bg-gn-maroon-dark text-gn-black font-mono font-bold text-xs uppercase tracking-wider transition-colors shadow-lg"
               >
                 SHOW {filtered.length} RESULTS
               </button>
@@ -693,5 +782,19 @@ export default function ProductsPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function ProductsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-gn-black text-gn-ivory flex items-center justify-center p-10 font-mono text-xs text-zinc-500 uppercase">
+          LOADING CATALOG...
+        </div>
+      }
+    >
+      <ProductsPageContent />
+    </Suspense>
   );
 }

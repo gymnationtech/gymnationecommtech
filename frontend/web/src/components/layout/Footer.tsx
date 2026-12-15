@@ -121,8 +121,8 @@ export const Footer: React.FC = () => {
                 ? categories.slice(0, 10).map((cat) => (
                     <li key={cat.id}>
                       <Link
-                        href="/products"
-                        className="hover:text-[#B91C1C] transition-colors"
+                        href={`/products?category=${encodeURIComponent(cat.name)}`}
+                        className="hover:text-[#841716] transition-colors"
                       >
                         {cat.name}
                       </Link>
@@ -131,8 +131,8 @@ export const Footer: React.FC = () => {
                 : fallbackCategories.map((name) => (
                     <li key={name}>
                       <Link
-                        href="/products"
-                        className="hover:text-[#B91C1C] transition-colors"
+                        href={`/products?category=${encodeURIComponent(name)}`}
+                        className="hover:text-[#841716] transition-colors"
                       >
                         {name}
                       </Link>
@@ -327,11 +327,11 @@ export const Footer: React.FC = () => {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter email for exclusive offers"
                 required
-                className="flex-1 bg-[#F8FAFC] border border-zinc-300 px-3 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#B91C1C]"
+                className="flex-1 bg-[#F8FAFC] border border-zinc-300 rounded-md px-3 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#841716]"
               />
               <button
                 type="submit"
-                className="px-4 py-2 bg-[#B91C1C] hover:bg-[#991B1B] text-white font-sans font-semibold text-xs uppercase tracking-wider transition-colors shrink-0"
+                className="px-4 py-2 bg-[#841716] hover:bg-[#6B1211] rounded-md text-white font-sans font-semibold text-xs uppercase tracking-wider transition-colors shrink-0"
               >
                 Subscribe
               </button>

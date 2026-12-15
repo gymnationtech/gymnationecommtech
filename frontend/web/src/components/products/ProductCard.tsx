@@ -148,7 +148,7 @@ export const ProductCard: React.FC<{ product: ProductCardData }> = ({ product })
   };
 
   return (
-    <div className="bg-white border border-zinc-200 hover:border-zinc-400 transition-all flex flex-col justify-between h-full shadow-sm">
+    <div className="bg-white border border-zinc-200 hover:border-zinc-400 rounded-lg overflow-hidden transition-all flex flex-col justify-between h-full shadow-sm hover:shadow-md">
       {/* Studio Image Box */}
       <div className="relative aspect-square bg-[#F4F4F5] overflow-hidden p-2.5 sm:p-4 flex items-center justify-center group">
         <Link href={`/products/${product.slug}`} className="w-full h-full flex items-center justify-center">
@@ -162,7 +162,7 @@ export const ProductCard: React.FC<{ product: ProductCardData }> = ({ product })
 
         {/* Top-Left Discount Tag */}
         {discountPercent > 0 && (
-          <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 bg-white border border-zinc-200 text-zinc-900 font-sans text-[9px] sm:text-[11px] font-bold px-1.5 sm:px-2 py-0.5 shadow-sm tabular-nums">
+          <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 bg-white border border-zinc-200 text-zinc-900 font-sans text-[9px] sm:text-[11px] font-bold px-1.5 sm:px-2 py-0.5 rounded shadow-sm tabular-nums">
             -{discountPercent}%
           </div>
         )}
@@ -171,7 +171,7 @@ export const ProductCard: React.FC<{ product: ProductCardData }> = ({ product })
         <button
           type="button"
           onClick={handleWishlist}
-          className={`absolute top-2 right-2 sm:top-2.5 sm:right-2.5 p-1 sm:p-1.5 border transition-colors ${
+          className={`absolute top-2 right-2 sm:top-2.5 sm:right-2.5 p-1 sm:p-1.5 border rounded-md transition-colors ${
             isInWishlist(product.id)
               ? 'bg-[#B91C1C] border-[#B91C1C] text-white'
               : 'bg-white/95 hover:bg-white border-zinc-200 text-zinc-600 hover:text-[#B91C1C]'
@@ -184,7 +184,7 @@ export const ProductCard: React.FC<{ product: ProductCardData }> = ({ product })
 
         {/* Bottom-Left Rating */}
         {(product.reviewsCount ?? 0) > 0 && (
-          <div className="absolute bottom-2.5 left-2.5 bg-white/95 border border-zinc-200 px-1.5 py-0.5 flex items-center gap-1 shadow-sm">
+          <div className="absolute bottom-2.5 left-2.5 bg-white/95 border border-zinc-200 px-1.5 py-0.5 rounded flex items-center gap-1 shadow-sm">
             <span className="font-mono font-bold text-[10px] text-zinc-900">
               {(product.rating ?? 0).toFixed(1)}
             </span>
@@ -215,12 +215,12 @@ export const ProductCard: React.FC<{ product: ProductCardData }> = ({ product })
 
         {/* Rectangular Variant Dropdowns + Price + Rectangular Add to Cart */}
         <div className="space-y-1.5 sm:space-y-2.5 pt-1">
-          {/* Flavour Dropdown (Rectangle) */}
+          {/* Flavour Dropdown */}
           <select
             aria-label="Select Flavour"
             value={selectedFlavour}
             onChange={(e) => handleFlavourChange(e.target.value)}
-            className="w-full bg-white border border-zinc-300 hover:border-zinc-500 focus:border-[#841716] px-2 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-sans text-zinc-800 rounded-none focus:outline-none cursor-pointer"
+            className="w-full bg-white border border-zinc-300 hover:border-zinc-500 focus:border-[#841716] px-2 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-sans text-zinc-800 rounded-md focus:outline-none cursor-pointer"
           >
             {flavours.map((flav) => (
               <option key={flav} value={flav}>
@@ -229,12 +229,12 @@ export const ProductCard: React.FC<{ product: ProductCardData }> = ({ product })
             ))}
           </select>
 
-          {/* Size / Weight Dropdown (Rectangle) */}
+          {/* Size / Weight Dropdown */}
           <select
             aria-label="Select Size"
             value={selectedSize}
             onChange={(e) => setSelectedSize(e.target.value)}
-            className="w-full bg-white border border-zinc-300 hover:border-zinc-500 focus:border-[#841716] px-2 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-sans text-zinc-800 rounded-none focus:outline-none cursor-pointer"
+            className="w-full bg-white border border-zinc-300 hover:border-zinc-500 focus:border-[#841716] px-2 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-sans text-zinc-800 rounded-md focus:outline-none cursor-pointer"
           >
             {sizesForFlavour.map((sz) => (
               <option key={sz} value={sz}>
@@ -255,12 +255,12 @@ export const ProductCard: React.FC<{ product: ProductCardData }> = ({ product })
             )}
           </div>
 
-          {/* Rectangular Add to Cart Button */}
+          {/* Add to Cart Button */}
           <button
             type="button"
             disabled={!inStock}
             onClick={handleAddToCart}
-            className={`w-full py-2 sm:py-2.5 text-[10px] sm:text-xs font-sans font-bold uppercase tracking-wider rounded-none transition-colors ${
+            className={`w-full py-2 sm:py-2.5 text-[10px] sm:text-xs font-sans font-bold uppercase tracking-wider rounded-md transition-colors ${
               inStock
                 ? 'bg-zinc-800 hover:bg-[#841716] text-white'
                 : 'bg-zinc-200 text-zinc-500 cursor-not-allowed'

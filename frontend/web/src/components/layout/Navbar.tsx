@@ -85,6 +85,8 @@ export const Navbar: React.FC = () => {
     setSearchFocused(false);
     if (searchResults.length === 1) {
       router.push(`/products/${searchResults[0].slug}`);
+    } else if (searchQuery.trim()) {
+      router.push(`/products?search=${encodeURIComponent(searchQuery.trim())}`);
     } else {
       router.push('/products');
     }
@@ -125,7 +127,7 @@ export const Navbar: React.FC = () => {
         <div className="flex items-center justify-start">
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 bg-[#F8FAFC] border border-zinc-200 text-zinc-900"
+            className="lg:hidden p-2 bg-[#F8FAFC] border border-zinc-200 rounded-md text-zinc-900"
             aria-label="Toggle Menu"
           >
             {mobileMenuOpen ? <CloseIcon className="w-5 h-5" /> : <MenuIcon className="w-5 h-5" />}
@@ -143,7 +145,7 @@ export const Navbar: React.FC = () => {
                   setSearchFocused(true);
                 }}
                 placeholder="Search Whey Protein, Creatine..."
-                className="w-full bg-[#F8FAFC] border border-zinc-300 focus:border-[#B91C1C] focus:bg-white pl-3.5 pr-9 py-2 text-xs font-sans text-zinc-900 placeholder-zinc-400 focus:outline-none transition-colors"
+                className="w-full bg-[#F8FAFC] border border-zinc-300 focus:border-[#B91C1C] focus:bg-white rounded-md pl-3.5 pr-9 py-2 text-xs font-sans text-zinc-900 placeholder-zinc-400 focus:outline-none transition-colors"
               />
               <button
                 type="submit"
@@ -158,7 +160,7 @@ export const Navbar: React.FC = () => {
             </form>
 
             {searchFocused && trimmedQuery && (
-              <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-zinc-200 shadow-xl z-50 divide-y divide-zinc-100">
+              <div className="absolute left-0 right-0 top-full mt-1.5 bg-white border border-zinc-200 rounded-lg shadow-xl z-50 divide-y divide-zinc-100 overflow-hidden">
                 {searchResults.length === 0 ? (
                   <div className="p-3 text-xs font-sans text-zinc-500 text-center">
                     No supplements matching &ldquo;{searchQuery}&rdquo;
@@ -210,7 +212,7 @@ export const Navbar: React.FC = () => {
           {isAuthenticated && customer ? (
             <Link
               href="/profile"
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-[#F8FAFC] border border-zinc-300 hover:border-[#B91C1C] text-zinc-900 transition-colors shrink-0"
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-[#F8FAFC] border border-zinc-300 hover:border-[#B91C1C] rounded-md text-zinc-900 transition-colors shrink-0"
               title="My Account & Pass"
             >
               <UserIcon className="w-3.5 h-3.5 text-[#B91C1C]" />
@@ -219,7 +221,7 @@ export const Navbar: React.FC = () => {
           ) : (
             <button
               onClick={() => openAuthModal('login')}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-white border border-zinc-300 hover:border-[#B91C1C] text-zinc-900 font-sans font-semibold text-[11px] uppercase tracking-wider transition-colors"
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-white border border-zinc-300 hover:border-[#B91C1C] rounded-md text-zinc-900 font-sans font-semibold text-[11px] uppercase tracking-wider transition-colors"
             >
               <UserIcon className="w-3.5 h-3.5 text-zinc-700" />
               <span>LOGIN</span>
@@ -228,7 +230,7 @@ export const Navbar: React.FC = () => {
 
           <button
             onClick={() => setIsWishlistOpen(true)}
-            className="relative p-2 bg-[#F8FAFC] border border-zinc-200 hover:border-[#B91C1C] text-zinc-800 transition-colors shrink-0"
+            className="relative p-2 bg-[#F8FAFC] border border-zinc-200 hover:border-[#B91C1C] rounded-md text-zinc-800 transition-colors shrink-0"
             aria-label="Wishlist"
             title="Wishlist"
           >
@@ -242,7 +244,7 @@ export const Navbar: React.FC = () => {
 
           <button
             onClick={() => setIsDrawerOpen(true)}
-            className="relative p-2 bg-[#F8FAFC] border border-zinc-200 hover:border-[#B91C1C] text-zinc-800 transition-colors shrink-0"
+            className="relative p-2 bg-[#F8FAFC] border border-zinc-200 hover:border-[#B91C1C] rounded-md text-zinc-800 transition-colors shrink-0"
             aria-label="Shopping Cart"
             title="Cart"
           >
