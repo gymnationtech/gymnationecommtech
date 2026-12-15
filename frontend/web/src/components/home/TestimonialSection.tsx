@@ -28,19 +28,27 @@ const TESTIMONIALS = [
 
 interface TestimonialSectionProps {
   showHeader?: boolean;
+  initialTestimonials?: any[];
 }
 
-export const TestimonialSection: React.FC<TestimonialSectionProps> = ({ showHeader = true }) => {
-  const [testimonials, setTestimonials] = useState<any[]>([]);
+export const TestimonialSection: React.FC<TestimonialSectionProps> = ({
+  showHeader = true,
+  initialTestimonials,
+}) => {
+  const [testimonials, setTestimonials] = useState<any[]>(() =>
+    Array.isArray(initialTestimonials) ? initialTestimonials : []
+  );
 
   useEffect(() => {
     const fetchTestimonials = async () => {
       try {
         const res = await apiClient.get('/home');
         const list = res.data?.data?.testimonials;
-        setTestimonials(Array.isArray(list) ? list : []);
+        if (Array.isArray(list)) {
+          setTestimonials(list);
+        }
       } catch {
-        setTestimonials([]);
+        // retain initial data on error
       }
     };
     fetchTestimonials();

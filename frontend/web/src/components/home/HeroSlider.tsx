@@ -11,32 +11,55 @@ interface HeroBannerSlide {
   imageUrl: string;
 }
 
-export const HeroSlider: React.FC = () => {
-  const [slides, setSlides] = useState<HeroBannerSlide[]>([]);
+interface HeroSliderProps {
+  initialSlides?: any[];
+}
+
+const mapHeroSlides = (raw?: any[]): HeroBannerSlide[] =>
+  Array.isArray(raw)
+    ? raw
+        .map((s: any, idx: number) => ({
+          id: s.id || `slide-${idx}`,
+          title: s.heading || 'GymNation Banner',
+          href: s.ctaPrimaryHref || '/products',
+          imageUrl: s.bgMedia?.url || '',
+        }))
+        .filter((s: HeroBannerSlide) => Boolean(s.imageUrl))
+    : [];
+
+export const HeroSlider: React.FC<HeroSliderProps> = ({ initialSlides }) => {
+  const preloaded = mapHeroSlides(initialSlides);
+  const [slides, setSlides] = useState<HeroBannerSlide[]>(preloaded);
+  const [loadingSlides, setLoadingSlides] = useState<boolean>(preloaded.length === 0);
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [isPaused, setIsPaused] = useState<boolean>(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
-    const fetchLiveSlides = async () => {
+    let cancelled = false;
+    const fetchLiveSlides = async (attempt = 1) => {
       try {
         const res = await apiClient.get('/home');
-        if (Array.isArray(res.data?.data?.heroSlides) && res.data.data.heroSlides.length > 0) {
-          const apiSlides: HeroBannerSlide[] = res.data.data.heroSlides
-            .map((s: any, idx: number) => ({
-              id: s.id || `slide-${idx}`,
-              title: s.heading || 'GymNation Banner',
-              href: s.ctaPrimaryHref || '/products',
-              imageUrl: s.bgMedia?.url || '',
-            }))
-            .filter((s: HeroBannerSlide) => Boolean(s.imageUrl));
+        if (cancelled) return;
+        const apiSlides = mapHeroSlides(res.data?.data?.heroSlides);
+        if (apiSlides.length > 0) {
           setSlides(apiSlides);
         }
+        setLoadingSlides(false);
       } catch {
-        setSlides([]);
+        if (attempt < 2 && !cancelled) {
+          setTimeout(() => fetchLiveSlides(attempt + 1), 2500);
+          return;
+        }
+        if (!cancelled) {
+          setLoadingSlides(false);
+        }
       }
     };
     fetchLiveSlides();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -60,6 +83,16 @@ export const HeroSlider: React.FC = () => {
     e.stopPropagation();
     setCurrentIndex((prev) => (prev + 1) % slides.length);
   };
+
+  if (loadingSlides) {
+    return (
+      <section className="w-full bg-[#F8FAFC] border-b border-zinc-200 aspect-[16/6] max-h-[540px] flex items-center justify-center animate-pulse">
+        <span className="text-xs font-sans text-zinc-400 tracking-wider uppercase">
+          Loading Banners...
+        </span>
+      </section>
+    );
+  }
 
   if (slides.length === 0) {
     return (

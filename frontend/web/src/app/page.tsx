@@ -7,30 +7,39 @@ import { MembershipSection } from '../components/home/MembershipSection';
 import { TestimonialSection } from '../components/home/TestimonialSection';
 import { FaqSection } from '../components/home/FaqSection';
 import { ContactSection } from '../components/home/ContactSection';
+import { fetchHomePayloadServer, fetchProductsServer } from '../lib/serverData';
 
-export default function HomePage() {
+// Vercel Edge ISR: Pre-render & cache dynamic Home content every 60 seconds
+export const revalidate = 60;
+
+export default async function HomePage() {
+  const [homeData, productsData] = await Promise.all([
+    fetchHomePayloadServer(),
+    fetchProductsServer(),
+  ]);
+
   return (
     <main className="min-h-screen bg-gn-black text-gn-ivory">
       {/* 1. Hero Slider Banner (Discipline Builds Freedom) */}
-      <HeroSlider />
+      <HeroSlider initialSlides={homeData?.heroSlides} />
 
       {/* 2. Fuel Your Performance - Curated Supplements Showcase */}
-      <ProductsSection />
+      <ProductsSection initialProducts={productsData ?? undefined} />
 
       {/* 3. Interactive Tabbed Product Spotlight Slider */}
-      <ProductSpotlightSlider />
+      <ProductSpotlightSlider initialProducts={productsData ?? undefined} />
 
       {/* 4. About Us - Our Story, Vision & Journey */}
       <AboutSection showCoaches={false} />
 
       {/* 5. Membership Plans & Online Pass Activation */}
-      <MembershipSection />
+      <MembershipSection initialPlans={homeData?.plans} />
 
       {/* 6. Real People Real Results Testimonials */}
-      <TestimonialSection />
+      <TestimonialSection initialTestimonials={homeData?.testimonials} />
 
       {/* 7. Frequently Asked Questions Accordion */}
-      <FaqSection />
+      <FaqSection initialFaqs={homeData?.faqItems} />
 
       {/* 8. Contact Us, Free Pass Lead Capture & Map */}
       <ContactSection />

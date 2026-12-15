@@ -14,6 +14,7 @@ import apiV1Routes from './routes/index.js';
 
 export const createApp = (): Express => {
   const app = express();
+  app.set('trust proxy', 1);
 
   // 1. Security Headers (Defend against Clickjacking, MIME sniffing, XSS, and Information Disclosure)
   app.use(
@@ -58,7 +59,7 @@ export const createApp = (): Express => {
       },
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+      allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'x-no-cache', 'Cache-Control'],
     })
   );
 

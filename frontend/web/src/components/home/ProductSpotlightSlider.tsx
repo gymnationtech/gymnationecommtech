@@ -27,17 +27,23 @@ interface SpotlightProduct {
   variants?: SpotlightVariant[];
 }
 
-export const ProductSpotlightSlider: React.FC = () => {
-  const [products, setProducts] = useState<SpotlightProduct[]>([]);
+interface ProductSpotlightSliderProps {
+  initialProducts?: any[];
+}
+
+export const ProductSpotlightSlider: React.FC<ProductSpotlightSliderProps> = ({ initialProducts }) => {
+  const [products, setProducts] = useState<SpotlightProduct[]>(() =>
+    Array.isArray(initialProducts) ? initialProducts.slice(0, 6) : []
+  );
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     apiClient
-      .get('/products?limit=6')
+      .get('/products?limit=100')
       .then((res) => {
         if (Array.isArray(res.data?.data) && res.data.data.length > 0) {
-          setProducts(res.data.data);
+          setProducts(res.data.data.slice(0, 6));
         }
       })
       .catch(() => {});

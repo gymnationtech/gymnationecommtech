@@ -12,10 +12,12 @@ import {
 } from '../utils/jwt.js';
 import { AuthenticatedCustomerRequest } from '../middlewares/authMiddleware.js';
 
+const isProd = process.env.NODE_ENV === 'production';
+
 const COOKIE_OPTIONS = {
   httpOnly: true,
-  secure: process.env.NODE_ENV === 'production',
-  sameSite: 'lax' as const,
+  secure: isProd,
+  sameSite: (isProd ? 'none' : 'lax') as 'none' | 'lax',
   maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
 };
 

@@ -56,11 +56,32 @@ const PLANS: Plan[] = [
 
 interface MembershipSectionProps {
   showHeader?: boolean;
+  initialPlans?: any[];
 }
 
-export const MembershipSection: React.FC<MembershipSectionProps> = ({ showHeader = true }) => {
+const mapMembershipPlans = (raw?: any[]): Plan[] =>
+  Array.isArray(raw) && raw.length > 0
+    ? raw.map((p: any) => {
+        const pr = Math.round((p.pricePaise || p.price || 0) / 100);
+        const mrp = Math.round((p.mrpPaise || p.mrp || 0) / 100);
+        return {
+          id: p.id,
+          name: p.name,
+          priceRs: pr,
+          savePercent: mrp > pr ? Math.round(((mrp - pr) / mrp) * 100) : 0,
+          durationLabel: p.durationLabel || `${p.durationDays || 30} days`,
+          isPopular: Boolean(p.isPopular),
+          features: Array.isArray(p.features) ? p.features : [],
+        };
+      })
+    : [];
+
+export const MembershipSection: React.FC<MembershipSectionProps> = ({
+  showHeader = true,
+  initialPlans,
+}) => {
   const { customer, isAuthenticated, openAuthModal } = useCustomerAuth();
-  const [plans, setPlans] = useState<Plan[]>([]);
+  const [plans, setPlans] = useState<Plan[]>(() => mapMembershipPlans(initialPlans));
   const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -72,25 +93,9 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ showHeader
     const fetchPlans = async () => {
       try {
         const res = await apiClient.get('/home');
-        const apiPlans = res.data?.data?.plans;
-        if (Array.isArray(apiPlans) && apiPlans.length > 0) {
-          setPlans(
-            apiPlans.map((p: any) => ({
-              id: p.id,
-              name: p.name,
-              priceRs: Math.round((p.pricePaise || p.price || 0) / 100),
-              savePercent: (() => {
-                const pr = Math.round((p.pricePaise || p.price || 0) / 100);
-                const mrp = Math.round((p.mrpPaise || p.mrp || 0) / 100);
-                return mrp > pr ? Math.round(((mrp - pr) / mrp) * 100) : 0;
-              })(),
-              durationLabel: p.durationLabel || `${p.durationDays || 30} days`,
-              isPopular: Boolean(p.isPopular),
-              features: Array.isArray(p.features) ? p.features : [],
-            }))
-          );
-        } else {
-          setPlans([]);
+        const mapped = mapMembershipPlans(res.data?.data?.plans);
+        if (mapped.length > 0) {
+          setPlans(mapped);
         }
       } catch {
         setPlans([]);

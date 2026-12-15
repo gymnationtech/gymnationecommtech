@@ -131,7 +131,7 @@ apiClient.interceptors.response.use(
         processQueue(refreshError, null);
         setAccessToken(null);
         if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
-          window.location.href = '/login';
+          window.location.href = '/admin/login';
         }
         return Promise.reject(refreshError);
       } finally {

@@ -72,41 +72,48 @@ const FEATURED_PRODUCTS: ProductItem[] = [
   },
 ];
 
-export const ProductsSection: React.FC = () => {
-  const [products, setProducts] = useState<ProductCardData[]>([]);
+const mapApiProducts = (raw?: any[]): ProductCardData[] =>
+  Array.isArray(raw)
+    ? raw.slice(0, 8).map((p: any) => ({
+        id: p.id,
+        name: p.name,
+        slug: p.slug,
+        shortDescription: p.shortDescription || '',
+        pricePaise: p.variants?.[0]?.price ?? p.price,
+        mrpPaise: p.variants?.[0]?.mrp ?? p.mrp ?? Math.round(p.price * 1.3),
+        badge: p.badge || 'AUTHENTIC',
+        category: p.category?.name?.toUpperCase() || 'SUPPLEMENT',
+        image:
+          p.images?.[0]?.url ||
+          'https://res.cloudinary.com/m33yhv80/image/upload/v1796280175/gymnation/products/protein_2350gm.jpg',
+        defaultVariantId: p.variants?.[0]?.id || `var_${p.id}`,
+        defaultSku: p.variants?.[0]?.sku || p.sku || 'GN-SKU',
+        rating: Number(p.rating ?? 0),
+        reviewsCount: Number(p.reviewsCount ?? 0),
+        inStock:
+          Array.isArray(p.variants) && p.variants.length > 0
+            ? p.variants.some((v: any) => v.isActive !== false && v.stock > 0)
+            : true,
+        variants: Array.isArray(p.variants) ? p.variants : [],
+      }))
+    : [];
+
+interface ProductsSectionProps {
+  initialProducts?: any[];
+}
+
+export const ProductsSection: React.FC<ProductsSectionProps> = ({ initialProducts }) => {
+  const [products, setProducts] = useState<ProductCardData[]>(() => mapApiProducts(initialProducts));
 
   useEffect(() => {
     const fetchLiveProducts = async () => {
       try {
-        const res = await apiClient.get('/products?limit=8');
+        const res = await apiClient.get('/products?limit=100');
         if (res.data?.data && res.data.data.length > 0) {
-          const liveList: ProductCardData[] = res.data.data.map((p: any) => ({
-            id: p.id,
-            name: p.name,
-            slug: p.slug,
-            shortDescription: p.shortDescription || '',
-            pricePaise: p.variants?.[0]?.price ?? p.price,
-            mrpPaise: p.variants?.[0]?.mrp ?? p.mrp ?? Math.round(p.price * 1.3),
-            badge: p.badge || 'AUTHENTIC',
-            category: p.category?.name?.toUpperCase() || 'SUPPLEMENT',
-            image:
-              p.images?.[0]?.url ||
-              'https://res.cloudinary.com/m33yhv80/image/upload/v1796280175/gymnation/products/protein_2350gm.jpg',
-            defaultVariantId: p.variants?.[0]?.id || `var_${p.id}`,
-            defaultSku: p.variants?.[0]?.sku || p.sku || 'GN-SKU',
-            rating: Number(p.rating ?? 0),
-            reviewsCount: Number(p.reviewsCount ?? 0),
-            inStock: Array.isArray(p.variants) && p.variants.length > 0
-              ? p.variants.some((v: any) => v.isActive !== false && v.stock > 0)
-              : true,
-            variants: Array.isArray(p.variants) ? p.variants : [],
-          }));
-          setProducts(liveList);
-        } else {
-          setProducts([]);
+          setProducts(mapApiProducts(res.data.data));
         }
       } catch {
-        setProducts([]);
+        // retain initial ISR data on temporary error
       }
     };
     fetchLiveProducts();

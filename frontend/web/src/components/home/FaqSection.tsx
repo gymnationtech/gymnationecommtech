@@ -34,27 +34,31 @@ const FAQS = [
 
 interface FaqSectionProps {
   showHeader?: boolean;
+  initialFaqs?: any[];
 }
 
-export const FaqSection: React.FC<FaqSectionProps> = ({ showHeader = true }) => {
-  const [faqs, setFaqs] = useState<Array<{ q: string; a: string }>>([]);
+const mapFaqsList = (raw?: any[]): Array<{ q: string; a: string }> =>
+  Array.isArray(raw)
+    ? raw.map((f: any) => ({
+        q: f.question || f.q || '',
+        a: f.answer || f.a || '',
+      }))
+    : [];
+
+export const FaqSection: React.FC<FaqSectionProps> = ({ showHeader = true, initialFaqs }) => {
+  const [faqs, setFaqs] = useState<Array<{ q: string; a: string }>>(() => mapFaqsList(initialFaqs));
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   useEffect(() => {
     const fetchFaqs = async () => {
       try {
         const res = await apiClient.get('/home');
-        const list = res.data?.data?.faqItems;
-        setFaqs(
-          Array.isArray(list)
-            ? list.map((f: any) => ({
-              q: f.question || f.q || '',
-              a: f.answer || f.a || '',
-            }))
-            : []
-        );
+        const list = mapFaqsList(res.data?.data?.faqItems);
+        if (list.length > 0) {
+          setFaqs(list);
+        }
       } catch {
-        setFaqs([]);
+        // keep initial ISR FAQs if temporary error
       }
     };
     fetchFaqs();
