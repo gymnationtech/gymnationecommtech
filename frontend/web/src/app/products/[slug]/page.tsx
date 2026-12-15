@@ -268,11 +268,16 @@ export default function ProductDetailPage() {
 
   useEffect(() => {
     let active = true;
+    setLoadingProduct(true);
+    setNotFoundError(false);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
     const fetchLiveProduct = async () => {
       try {
         const [prodRes, listRes] = await Promise.all([
           apiClient.get(`/products/${slug}`),
-          apiClient.get('/products?limit=6'),
+          apiClient.get('/products?limit=100'),
         ]);
         const p = prodRes.data?.data?.product || prodRes.data?.data;
         if (active && p) {
@@ -1232,16 +1237,21 @@ export default function ProductDetailPage() {
                 >
                   {/* Clean Studio White Packshot with Badges & Wishlist Button */}
                   <div className="relative aspect-square bg-white p-3.5 flex items-center justify-center overflow-hidden">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={prod.image}
-                      alt={prod.name}
-                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
-                    />
+                    <Link
+                      href={`/products/${prod.slug}`}
+                      className="w-full h-full flex items-center justify-center"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={prod.image}
+                        alt={prod.name}
+                        className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
+                      />
+                    </Link>
 
                     {/* Left Category / Status Badge */}
                     {prod.badge && (
-                      <div className="absolute top-2 left-2 bg-[#841716] text-white font-sans text-[9px] font-bold px-1.5 py-0.5 uppercase tracking-wide shadow-sm z-10">
+                      <div className="absolute top-2 left-2 bg-[#841716] text-white font-sans text-[9px] font-bold px-1.5 py-0.5 uppercase tracking-wide shadow-sm z-10 pointer-events-none">
                         {prod.badge}
                       </div>
                     )}
@@ -1293,7 +1303,7 @@ export default function ProductDetailPage() {
                       </span>
                       <Link
                         href={`/products/${prod.slug}`}
-                        className="font-sans font-medium text-xs text-zinc-900 hover:text-[#B91C1C] transition-colors line-clamp-2 leading-snug"
+                        className="font-sans font-semibold text-xs text-zinc-900 hover:text-[#841716] transition-colors line-clamp-2 leading-snug block"
                       >
                         {prod.name}
                       </Link>
