@@ -33,16 +33,29 @@ export const sendPasswordResetOtpEmail = async (
     return { sentViaSmtp: false };
   }
 
-  const subject = 'GymNation Password Reset OTP';
+  const subject = 'GymNation – Password reset code';
+  const text = [
+    `Hi ${customerName || 'there'},`,
+    '',
+    `Your verification code to reset your GymNation password is: ${otp}`,
+    '',
+    'Please enter this code on the website within 10 minutes.',
+    'If you did not request a password reset, you can ignore this email.',
+    '',
+    'Thanks,',
+    'Team GymNation',
+  ].join('\n');
+
   const html = `
-    <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; border: 1px solid #e5e7eb; padding: 24px; background: #ffffff; color: #111827;">
-      <h2 style="margin: 0 0 8px; color: #7A1F25; letter-spacing: 1px;">GYMNATION — THE FITNESS HUB</h2>
-      <p style="margin: 0 0 16px; font-size: 14px; color: #4b5563;">Hi ${customerName},</p>
-      <p style="margin: 0 0 16px; font-size: 14px;">Use the 6-digit OTP below to reset your GymNation account password. This OTP is valid for <strong>10 minutes</strong>.</p>
-      <div style="background: #f9fafb; border: 1px dashed #9ca3af; padding: 14px; text-align: center; font-size: 28px; font-weight: 700; letter-spacing: 6px; color: #111827; margin-bottom: 16px;">
-        ${otp}
-      </div>
-      <p style="margin: 0; font-size: 12px; color: #6b7280;">If you did not request a password reset, you can safely ignore this email.</p>
+    <div style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.6; color: #1f2937;">
+      <p style="margin: 0 0 12px;">Hi ${customerName || 'there'},</p>
+      <p style="margin: 0 0 12px;">
+        Use this verification code to reset your GymNation account password:
+        <strong style="font-size: 16px; color: #111827;">${otp}</strong>
+      </p>
+      <p style="margin: 0 0 12px;">This code is valid for 10 minutes. Please do not share it with anyone.</p>
+      <p style="margin: 0 0 16px; color: #4b5563;">If you did not request a password reset, you can safely ignore this email.</p>
+      <p style="margin: 0; color: #374151;">Thanks,<br />Team GymNation</p>
     </div>
   `;
 
@@ -54,6 +67,7 @@ export const sendPasswordResetOtpEmail = async (
         secret: env.EMAIL_WEBHOOK_SECRET || undefined,
         to: toEmail,
         subject,
+        text,
         html,
         fromName: parseFromHeader(env.SMTP_FROM).name,
       },
@@ -71,6 +85,7 @@ export const sendPasswordResetOtpEmail = async (
         sender: { name: sender.name, email: env.SMTP_USER || sender.email },
         to: [{ email: toEmail, name: customerName }],
         subject,
+        textContent: text,
         htmlContent: html,
       },
       {
@@ -92,6 +107,7 @@ export const sendPasswordResetOtpEmail = async (
         from: env.SMTP_FROM,
         to: [toEmail],
         subject,
+        text,
         html,
       },
       {
@@ -123,6 +139,7 @@ export const sendPasswordResetOtpEmail = async (
     from: env.SMTP_FROM,
     to: toEmail,
     subject,
+    text,
     html,
   });
 
