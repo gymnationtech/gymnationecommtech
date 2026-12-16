@@ -65,13 +65,13 @@ export const CartDrawer: React.FC = () => {
             items.map((item) => (
               <div
                 key={item.id}
-                className="p-4 bg-gn-black border border-gn-border flex gap-4 items-center"
+                className="p-4 bg-gn-black border border-gn-border rounded-lg flex gap-4 items-center"
               >
                 {item.image && (
                   <img
                     src={item.image}
                     alt={item.name}
-                    className="w-16 h-16 object-cover border border-gn-border shrink-0"
+                    className="w-16 h-16 object-cover border border-gn-border rounded-md shrink-0"
                   />
                 )}
                 <div className="flex-1 min-w-0">
@@ -122,8 +122,8 @@ export const CartDrawer: React.FC = () => {
                 <span className="font-bold text-zinc-900">₹{(subtotalPaise / 100).toLocaleString('en-IN')}</span>
               </div>
               <div className="flex justify-between text-zinc-600 uppercase">
-                <span>SHIPPING:</span>
-                <span className="text-gn-maroon font-semibold">CALCULATED AT CHECKOUT</span>
+                <span>DELIVERY (PAN-INDIA):</span>
+                <span className="text-emerald-700 font-bold">FREE</span>
               </div>
             </div>
 
@@ -136,7 +136,7 @@ export const CartDrawer: React.FC = () => {
                   openAuthModal('login', () => router.push('/checkout'));
                 }
               }}
-              className="w-full py-4 bg-gn-maroon hover:bg-gn-maroon-dark text-white font-heading font-extrabold text-base uppercase tracking-wider transition-colors shadow-lg"
+              className="w-full py-4 rounded-md bg-gn-maroon hover:bg-gn-maroon-dark text-white font-heading font-extrabold text-base uppercase tracking-wider transition-colors shadow-lg"
             >
               PROCEED TO CHECKOUT &rarr;
             </button>

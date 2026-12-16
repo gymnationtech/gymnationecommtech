@@ -803,8 +803,8 @@ export default function ProductDetailPage() {
                 <span className="text-[11px] text-zinc-500 font-sans">Certified Purity</span>
               </div>
               <div className="p-2.5 bg-white border border-zinc-200 rounded-lg">
-                <span className="block text-[#841716] font-heading text-xs font-bold uppercase">Pan-India</span>
-                <span className="text-[11px] text-zinc-500 font-sans">Live Shiprocket Rates</span>
+                <span className="block text-[#841716] font-heading text-xs font-bold uppercase">Free Delivery</span>
+                <span className="text-[11px] text-zinc-500 font-sans">Pan-India</span>
               </div>
             </div>
           </div>

@@ -87,9 +87,10 @@ export const calculateCartTotals = async (params: {
     throw new AppError('Store Pickup is currently unavailable', 400);
   }
 
-  const freeShippingThreshold = settings?.freeShippingThreshold ?? 0; // 0 = disabled (charge live Shiprocket rate)
-  const flatShippingFee = settings?.flatShippingFee ?? 9900; // ₹99
-  const codFee = settings?.codFee ?? 5000; // ₹50
+  // Owner offers Free Pan-India Delivery on all orders
+  const freeShippingThreshold = 0;
+  const flatShippingFee = 0;
+  const codFee = 0;
 
   // 2. Fetch all variants with their products
   const variantIds = normalizedItems.map((i) => i.variantId);
@@ -214,63 +215,45 @@ export const calculateCartTotals = async (params: {
     }
   }
 
-  // 4. Shipping fee calculation (Live Shiprocket weight + zone rates when pincode provided)
-  let shippingFee = 0;
+  // 4. Shipping fee calculation — Free Pan-India Delivery on every order (courier lookup still runs for ETA & fulfillment)
+  const shippingFee = 0;
   const isStorePickup = paymentMethod === 'STORE_PICKUP';
-  const isFreeShipping = isStorePickup || (freeShippingThreshold > 0 && subtotal >= freeShippingThreshold);
+  const isFreeShipping = true;
   const totalWeightKg = Math.max(0.5, Number((totalWeightGrams / 1000).toFixed(2)));
-  let shippingSource: 'FREE' | 'SHIPROCKET' | 'FLAT' = isFreeShipping ? 'FREE' : 'FLAT';
+  const shippingSource: 'FREE' | 'SHIPROCKET' | 'FLAT' = 'FREE';
   let selectedCourier: ServiceabilityCourier | null = null;
   let availableCouriers: ServiceabilityCourier[] = [];
 
   const cleanPin = pincode ? pincode.trim() : '';
   const hasValidPin = /^[1-9][0-9]{5}$/.test(cleanPin);
 
-  const getZoneShippingFeePaise = (pin: string): number => {
-    if (/^39[45]/.test(pin)) return 4900; // Local: Surat (₹49)
-    if (/^3[6-9]/.test(pin)) return 7900;  // State: Gujarat (₹79)
-    if (/^[1-9][0-9]{5}$/.test(pin)) return 9900; // Rest of India (₹99)
-    return flatShippingFee;
-  };
+  if (!isStorePickup && hasValidPin) {
+    const serviceability = await checkPincodeServiceability({
+      deliveryPincode: cleanPin,
+      weightKg: totalWeightKg,
+      isCod: paymentMethod === 'COD',
+    });
 
-  if (!isFreeShipping) {
-    if (hasValidPin) {
-      const serviceability = await checkPincodeServiceability({
-        deliveryPincode: cleanPin,
-        weightKg: totalWeightKg,
-        isCod: paymentMethod === 'COD',
-      });
-
-      if (!serviceability.isServiceable || serviceability.couriers.length === 0) {
-        throw new AppError(`Delivery is not serviceable at PIN code ${cleanPin}`, 400);
-      }
-
-      availableCouriers = serviceability.couriers;
-      // Prefer cost-efficient Delhivery / Xpressbees Surface (on-road) couriers first
-      const surfaceCouriers = availableCouriers
-        .filter((c) => !c.courierName.toLowerCase().includes('air'))
-        .sort((a, b) => a.rate - b.rate);
-      const preferredSurface = surfaceCouriers.find((c) => {
-        const name = c.courierName.toLowerCase();
-        return name.includes('delhivery') || name.includes('xpressbees');
-      });
-      selectedCourier =
-        (courierId ? availableCouriers.find((c) => c.courierId === courierId) : null) ||
-        preferredSurface ||
-        surfaceCouriers[0] ||
-        availableCouriers[0];
-      shippingFee = Math.round(selectedCourier.rate * 100);
-      shippingSource = 'SHIPROCKET';
-    } else {
-      shippingFee = getZoneShippingFeePaise(cleanPin);
+    if (!serviceability.isServiceable || serviceability.couriers.length === 0) {
+      throw new AppError(`Delivery is not serviceable at PIN code ${cleanPin}`, 400);
     }
+
+    availableCouriers = serviceability.couriers;
+    const surfaceCouriers = availableCouriers
+      .filter((c) => !c.courierName.toLowerCase().includes('air'))
+      .sort((a, b) => a.rate - b.rate);
+    const preferredSurface = surfaceCouriers.find((c) => {
+      const name = c.courierName.toLowerCase();
+      return name.includes('delhivery') || name.includes('xpressbees');
+    });
+    selectedCourier =
+      (courierId ? availableCouriers.find((c) => c.courierId === courierId) : null) ||
+      preferredSurface ||
+      surfaceCouriers[0] ||
+      availableCouriers[0];
   }
 
-  // 5. COD fee check (only add store COD fee when using flat fallback; Shiprocket cod=1 rate already includes COD charge)
-  if (paymentMethod === 'COD' && settings?.codEnabled && shippingSource !== 'SHIPROCKET') {
-    shippingFee += codFee;
-  }
-
+  // 5. No extra COD delivery fee when Free Delivery applies across all orders
   const total = Math.max(0, subtotal - discount + shippingFee);
 
   if (paymentMethod === 'COD' && settings?.codMaxOrderValue && total > settings.codMaxOrderValue) {

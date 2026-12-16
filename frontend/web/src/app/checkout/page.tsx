@@ -545,14 +545,18 @@ export default function CheckoutPage() {
                       key={m.id}
                       type="button"
                       onClick={() => setPaymentMethod(m.id as any)}
-                      className={`p-3.5 border text-left transition-colors ${
+                      className={`p-3.5 border rounded-md text-left transition-colors ${
                         paymentMethod === m.id
-                          ? 'bg-[#B91C1C] border-[#B91C1C] text-white'
-                          : 'bg-[#F8FAFC] border-zinc-200 text-zinc-500 hover:border-white/40'
+                          ? 'bg-[#841716] border-[#841716] text-white shadow-sm'
+                          : 'bg-[#F8FAFC] border-zinc-200 text-zinc-600 hover:border-zinc-400'
                       }`}
                     >
-                      <div className="font-bold uppercase text-zinc-900">{m.title}</div>
-                      <div className="text-[10px] text-zinc-500 mt-0.5">{m.sub}</div>
+                      <div className={`font-bold uppercase ${paymentMethod === m.id ? 'text-white' : 'text-zinc-900'}`}>
+                        {m.title}
+                      </div>
+                      <div className={`text-[10px] mt-0.5 ${paymentMethod === m.id ? 'text-white/80' : 'text-zinc-500'}`}>
+                        {m.sub}
+                      </div>
                     </button>
                   ))}
                 </div>
@@ -561,7 +565,7 @@ export default function CheckoutPage() {
 
             {/* Right: Server-Verified Order Summary & Coupon */}
             <div className="lg:col-span-5 space-y-6">
-              <div className="bg-white border border-zinc-200 p-6 space-y-5 sticky top-24">
+              <div className="bg-white border border-zinc-200 rounded-lg p-6 space-y-5 sticky top-24 shadow-sm">
                 <h2 className="font-heading text-xl font-bold uppercase text-[#B91C1C] tracking-wider border-b border-zinc-200 pb-2">
                   ORDER SUMMARY ({items.length})
                 </h2>
@@ -634,11 +638,14 @@ export default function CheckoutPage() {
                   )}
                   <div className="flex justify-between text-zinc-500 gap-2">
                     <span className="truncate">
-                      SHIPPING (INCL. TAX):
+                      DELIVERY (PAN-INDIA):
                     </span>
-                    <span className="text-zinc-900 shrink-0">
+                    <span className="shrink-0 font-bold text-emerald-700">
                       {displayShipping === 0 ? 'FREE' : `₹${(displayShipping / 100).toLocaleString('en-IN')}`}
                     </span>
+                  </div>
+                  <div className="px-3 py-2 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] font-sans text-emerald-800 font-semibold text-center">
+                    Free Pan-India Delivery applied on all orders!
                   </div>
                   <div className="flex justify-between text-base font-bold text-[#B91C1C] border-t border-zinc-200 pt-3">
                     <span>TOTAL PAYABLE:</span>

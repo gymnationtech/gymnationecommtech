@@ -211,6 +211,11 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
+                <Link href="/track-order" className="hover:text-[#B91C1C] transition-colors">
+                  Track Order
+                </Link>
+              </li>
+              <li>
                 <Link href="/products" className="hover:text-[#B91C1C] transition-colors">
                   Our Shop
                 </Link>
@@ -341,8 +346,29 @@ export const Footer: React.FC = () => {
         </div>
       </div>
 
-      {/* Bottom Centered Copyright Bar */}
-      <div className="border-t border-zinc-200 bg-[#F8FAFC] px-6 py-5 text-center space-y-1">
+      {/* Bottom Centered Copyright & Legal Policy Bar */}
+      <div className="border-t border-zinc-200 bg-[#F8FAFC] px-6 py-5 text-center space-y-2.5">
+        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs font-medium text-zinc-600">
+          <Link href="/privacy-policy" className="hover:text-[#841716] transition-colors">
+            Privacy Policy
+          </Link>
+          <span className="text-zinc-300 hidden sm:inline">&bull;</span>
+          <Link href="/terms" className="hover:text-[#841716] transition-colors">
+            Terms &amp; Conditions
+          </Link>
+          <span className="text-zinc-300 hidden sm:inline">&bull;</span>
+          <Link href="/refund-policy" className="hover:text-[#841716] transition-colors">
+            Refund &amp; Cancellation Policy
+          </Link>
+          <span className="text-zinc-300 hidden sm:inline">&bull;</span>
+          <Link href="/shipping-policy" className="hover:text-[#841716] transition-colors">
+            Shipping Policy
+          </Link>
+          <span className="text-zinc-300 hidden sm:inline">&bull;</span>
+          <Link href="/track-order" className="hover:text-[#841716] transition-colors">
+            Track Order
+          </Link>
+        </div>
         <div className="text-xs font-semibold text-zinc-800">
           &copy; Copyright 2019 - 2026 by GymNation &ndash; The Fitness Hub
         </div>

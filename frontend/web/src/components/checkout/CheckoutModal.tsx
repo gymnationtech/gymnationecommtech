@@ -39,7 +39,7 @@ export const CheckoutModal: React.FC = () => {
 
   const isSurat = pincode.startsWith('395');
   const discountPaise = appliedCoupon ? appliedCoupon.discountPaise : 0;
-  const shippingFeePaise = paymentMethod === 'STORE_PICKUP' || (subtotalPaise - discountPaise) >= 99900 ? 0 : 9900;
+  const shippingFeePaise = 0; // Free Pan-India Delivery on all orders
   const grandTotalPaise = Math.max(0, subtotalPaise - discountPaise + shippingFeePaise);
 
   const handleApplyCoupon = async () => {
@@ -454,8 +454,8 @@ export const CheckoutModal: React.FC = () => {
                 </div>
               )}
               <div className="flex justify-between text-zinc-500">
-                <span>SHIPPING FEE:</span>
-                <span>{shippingFeePaise === 0 ? 'FREE' : `₹${shippingFeePaise / 100}`}</span>
+                <span>DELIVERY (PAN-INDIA):</span>
+                <span className="text-emerald-600 font-bold">FREE</span>
               </div>
               <div className="flex justify-between font-heading font-extrabold text-xl text-gn-gold border-t border-gn-border pt-2">
                 <span>FINAL PAYABLE:</span>
