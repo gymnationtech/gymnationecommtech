@@ -323,6 +323,13 @@ export const forgotCustomerPassword = async (req: Request, res: Response, next: 
 
     const { sentViaSmtp } = await sendPasswordResetOtpEmail(customer.email, customer.name, otp);
 
+    if (!sentViaSmtp && process.env.NODE_ENV === 'production') {
+      throw new AppError(
+        'Email service is not configured yet. Please contact GymNation support (+91 85110 31349) to reset your password.',
+        503
+      );
+    }
+
     return sendSuccess(
       res,
       {

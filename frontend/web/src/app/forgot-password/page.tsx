@@ -94,7 +94,7 @@ export default function ForgotPasswordPage() {
       />
 
       <div className="max-w-md mx-auto px-6 py-16">
-        <div className="bg-white border-2 border-zinc-200 p-8 shadow-2xl relative">
+        <div className="bg-white border border-zinc-200 rounded-lg p-8 shadow-xl relative overflow-hidden">
           <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#7A1F25] via-[#F2B91D] to-[#7A1F25]" />
 
           {step === 'DONE' ? (
@@ -110,7 +110,7 @@ export default function ForgotPasswordPage() {
               </p>
               <Link
                 href="/login"
-                className="block w-full py-3 bg-[#F2B91D] hover:bg-yellow-400 text-[#0B0A0A] font-sans font-bold text-xs uppercase tracking-widest transition-colors text-center"
+                className="block w-full py-3 rounded-md bg-[#841716] hover:bg-[#6B1211] text-white font-sans font-bold text-xs uppercase tracking-widest transition-colors text-center"
               >
                 GO TO LOGIN &rarr;
               </Link>
@@ -129,16 +129,16 @@ export default function ForgotPasswordPage() {
               </div>
 
               {error && (
-                <div className="p-3 mb-5 bg-red-950/70 border border-red-700 text-red-200 text-xs font-mono">
+                <div className="p-3 mb-5 rounded-md bg-red-50 border border-red-200 text-red-700 text-xs font-mono">
                   [!] {error}
                 </div>
               )}
 
               {info && (
-                <div className="p-3 mb-5 bg-emerald-950/60 border border-emerald-700 text-emerald-300 text-xs font-mono space-y-1">
+                <div className="p-3 mb-5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-mono space-y-1">
                   <div>{info}</div>
                   {devOtpHint && (
-                    <div className="text-[#B91C1C] font-bold">
+                    <div className="text-[#841716] font-bold">
                       DEV TEST OTP: {devOtpHint}
                     </div>
                   )}
@@ -164,7 +164,7 @@ export default function ForgotPasswordPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full py-3 bg-[#F2B91D] hover:bg-yellow-400 text-[#0B0A0A] font-sans font-bold text-xs uppercase tracking-widest transition-colors shadow-lg disabled:opacity-50"
+                    className="w-full py-3 rounded-md bg-[#841716] hover:bg-[#6B1211] text-white font-sans font-bold text-xs uppercase tracking-widest transition-colors shadow-sm disabled:opacity-50"
                   >
                     {submitting ? 'SENDING OTP...' : 'SEND 6-DIGIT OTP →'}
                   </button>
@@ -219,7 +219,7 @@ export default function ForgotPasswordPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full py-3 bg-[#F2B91D] hover:bg-yellow-400 text-[#0B0A0A] font-sans font-bold text-xs uppercase tracking-widest transition-colors shadow-lg disabled:opacity-50"
+                    className="w-full py-3 rounded-md bg-[#841716] hover:bg-[#6B1211] text-white font-sans font-bold text-xs uppercase tracking-widest transition-colors shadow-sm disabled:opacity-50"
                   >
                     {submitting ? 'RESETTING...' : 'RESET PASSWORD →'}
                   </button>
@@ -232,7 +232,7 @@ export default function ForgotPasswordPage() {
                       setError(null);
                       setStep('REQUEST');
                     }}
-                    className="w-full py-2 border border-zinc-200 text-zinc-500 hover:text-zinc-900 font-mono text-[11px] uppercase tracking-wider"
+                    className="w-full py-2 rounded-md border border-zinc-200 text-zinc-600 hover:text-zinc-900 font-mono text-[11px] uppercase tracking-wider"
                   >
                     &larr; CHANGE EMAIL / RESEND OTP
                   </button>

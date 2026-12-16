@@ -89,7 +89,7 @@ export default function CustomerLoginPage() {
       />
 
       <div className="max-w-md mx-auto px-6 py-16">
-        <div className="bg-white border-2 border-zinc-200 p-8 shadow-2xl relative">
+        <div className="bg-white border border-zinc-200 rounded-lg p-8 shadow-xl relative overflow-hidden">
           <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#7A1F25] via-[#F2B91D] to-[#7A1F25]" />
 
           <div className="mb-6 text-center">
@@ -102,7 +102,7 @@ export default function CustomerLoginPage() {
           </div>
 
           {error && (
-            <div className="p-3 mb-6 bg-red-950/70 border border-red-700 text-red-200 text-xs font-mono">
+            <div className="p-3 mb-6 rounded-md bg-red-50 border border-red-200 text-red-700 text-xs font-mono">
               [!] {error}
             </div>
           )}
@@ -147,10 +147,19 @@ export default function CustomerLoginPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3 bg-[#F2B91D] hover:bg-yellow-400 text-zinc-950 font-sans font-bold text-xs uppercase tracking-widest transition-colors shadow-lg disabled:opacity-50"
+              className="w-full py-3 rounded-md bg-[#841716] hover:bg-[#6B1211] text-white font-sans font-bold text-xs uppercase tracking-widest transition-colors shadow-sm disabled:opacity-50"
             >
               {submitting ? 'AUTHENTICATING...' : 'SIGN IN TO DASHBOARD'}
             </button>
+
+            <div className="text-center pt-1">
+              <Link
+                href="/forgot-password"
+                className="text-xs font-semibold text-[#841716] hover:underline"
+              >
+                Forgot your password? Reset via Email OTP &rarr;
+              </Link>
+            </div>
           </form>
 
           <div className="mt-6 pt-4 border-t border-zinc-200 text-center text-xs font-sans">
