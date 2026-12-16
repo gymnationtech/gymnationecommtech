@@ -35,16 +35,13 @@ export default function CustomerSignupPage() {
       return;
     }
 
-    // 3. Validate phone (if provided)
-    let cleanPhone: string | undefined = undefined;
-    if (phone.trim()) {
-      const phoneCheck = validateIndianPhone(phone);
-      if (!phoneCheck.isValid) {
-        setError(phoneCheck.error || 'Please enter a valid 10-digit Indian phone number.');
-        return;
-      }
-      cleanPhone = phoneCheck.cleanPhone;
+    // 3. Validate phone (mandatory)
+    const phoneCheck = validateIndianPhone(phone);
+    if (!phoneCheck.isValid) {
+      setError(phoneCheck.error || 'Please enter a valid 10-digit Indian phone number.');
+      return;
     }
+    const cleanPhone = phoneCheck.cleanPhone;
 
     // 4. Validate password
     const passwordCheck = validatePassword(password, 6);
@@ -111,7 +108,7 @@ export default function CustomerSignupPage() {
       />
 
       <div className="max-w-md mx-auto px-6 -mt-8 relative z-10">
-        <div className="p-8 bg-white border border-zinc-200 shadow-2xl relative">
+        <div className="p-8 bg-white border border-zinc-200 rounded-lg shadow-xl relative">
           <div className="flex items-center justify-between mb-6 pb-4 border-b border-zinc-200">
             <div>
               <span className="text-[10px] font-mono tracking-widest text-[#B91C1C] uppercase">
@@ -124,7 +121,7 @@ export default function CustomerSignupPage() {
           </div>
 
           {error && (
-            <div className="mb-6 p-3 bg-red-950/40 border border-red-500/50 text-red-300 text-xs font-mono">
+            <div className="mb-6 p-3 rounded-md bg-red-50 border border-red-200 text-red-700 text-xs font-mono">
               {error}
             </div>
           )}
@@ -146,14 +143,15 @@ export default function CustomerSignupPage() {
 
             <div>
               <label className="block text-xs font-mono uppercase tracking-wider text-zinc-700 font-medium mb-1">
-                PHONE NUMBER (SURAT / INDIA)
+                PHONE / WHATSAPP NUMBER *
               </label>
               <input
                 type="tel"
+                required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="+91 85110 31349"
-                className="w-full bg-[#F8FAFC] border border-zinc-200 px-3 py-2.5 text-sm text-zinc-900 focus:outline-none focus:border-[#B91C1C] font-sans"
+                placeholder="+91 98765 43210"
+                className="w-full bg-[#F8FAFC] border border-zinc-200 rounded-md px-3 py-2.5 text-sm text-zinc-900 focus:outline-none focus:border-[#B91C1C] font-sans"
               />
             </div>
 

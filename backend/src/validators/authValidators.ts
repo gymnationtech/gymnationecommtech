@@ -32,13 +32,15 @@ export const customerRegisterSchema = z.object({
   name: z.string().trim().min(2, 'Name must be at least 2 characters').max(60, 'Name cannot exceed 60 characters'),
   email: z.string().trim().toLowerCase().email('Please enter a valid email address'),
   phone: z
-    .string()
+    .string({ required_error: 'Phone number is required' })
     .trim()
-    .transform((val) => val.replace(/[\s\-\+]/g, '').replace(/^91/, ''))
-    .refine((val) => !val || /^[6-9]\d{9}$/.test(val), {
-      message: 'Phone number must be a valid 10-digit Indian mobile number',
+    .transform((val) => {
+      const digits = val.replace(/\D/g, '');
+      return digits.length > 10 && digits.startsWith('91') ? digits.slice(-10) : digits;
     })
-    .optional(),
+    .refine((val) => /^[6-9]\d{9}$/.test(val), {
+      message: 'Please enter a valid 10-digit Indian mobile number',
+    }),
   password: z.string().min(6, 'Password must be at least 6 characters'),
 });
 
@@ -50,13 +52,15 @@ export const customerLoginSchema = z.object({
 export const customerProfileUpdateSchema = z.object({
   name: z.string().trim().min(2, 'Name must be at least 2 characters').max(60, 'Name cannot exceed 60 characters'),
   phone: z
-    .string()
+    .string({ required_error: 'Phone number is required' })
     .trim()
-    .transform((val) => val.replace(/[\s\-\+]/g, '').replace(/^91/, ''))
-    .refine((val) => !val || /^[6-9]\d{9}$/.test(val), {
-      message: 'Phone number must be a valid 10-digit Indian mobile number',
+    .transform((val) => {
+      const digits = val.replace(/\D/g, '');
+      return digits.length > 10 && digits.startsWith('91') ? digits.slice(-10) : digits;
     })
-    .optional(),
+    .refine((val) => /^[6-9]\d{9}$/.test(val), {
+      message: 'Please enter a valid 10-digit Indian mobile number',
+    }),
 });
 
 export const forgotPasswordSchema = z.object({

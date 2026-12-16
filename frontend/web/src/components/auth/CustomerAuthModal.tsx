@@ -2,7 +2,14 @@
 
 import React, { useState } from 'react';
 import { useCustomerAuth } from '../../context/CustomerAuthContext';
-import { CloseIcon, CheckIcon } from '../common/Icons';
+import { CloseIcon } from '../common/Icons';
+import {
+  validateName,
+  validateEmail,
+  validateIndianPhone,
+  validatePassword,
+  sanitizeInput,
+} from '../../lib/validation';
 
 export const CustomerAuthModal: React.FC = () => {
   const {
@@ -35,19 +42,49 @@ export const CustomerAuthModal: React.FC = () => {
 
     try {
       if (mode === 'register') {
-        if (!name || !email || !password) {
-          setError('Please fill in all required fields.');
+        const nameCheck = validateName(name);
+        if (!nameCheck.isValid) {
+          setError(nameCheck.error || 'Please enter a valid full name.');
           setSubmitting(false);
           return;
         }
-        await register(name.trim(), email.trim(), password, phone.trim());
+        const emailCheck = validateEmail(email);
+        if (!emailCheck.isValid) {
+          setError(emailCheck.error || 'Please enter a valid email address.');
+          setSubmitting(false);
+          return;
+        }
+        const phoneCheck = validateIndianPhone(phone);
+        if (!phoneCheck.isValid) {
+          setError(phoneCheck.error || 'Please enter a valid 10-digit Indian phone number.');
+          setSubmitting(false);
+          return;
+        }
+        const passCheck = validatePassword(password, 6);
+        if (!passCheck.isValid) {
+          setError(passCheck.error || 'Password must be at least 6 characters.');
+          setSubmitting(false);
+          return;
+        }
+        await register(
+          sanitizeInput(name),
+          sanitizeInput(email).toLowerCase(),
+          password,
+          phoneCheck.cleanPhone
+        );
       } else {
-        if (!email || !password) {
-          setError('Please provide email and password.');
+        const emailCheck = validateEmail(email);
+        if (!emailCheck.isValid) {
+          setError(emailCheck.error || 'Please enter a valid email address.');
           setSubmitting(false);
           return;
         }
-        await login(email.trim(), password);
+        if (!password) {
+          setError('Please provide your password.');
+          setSubmitting(false);
+          return;
+        }
+        await login(sanitizeInput(email).toLowerCase(), password);
       }
     } catch (err: any) {
       setError(err?.message || 'Authentication failed. Please verify credentials.');
@@ -169,10 +206,11 @@ export const CustomerAuthModal: React.FC = () => {
               </label>
               <input
                 type="tel"
+                required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="e.g. +91 85110 31349"
-                className="w-full bg-[#F8FAFC] border border-zinc-300 px-3.5 py-2.5 text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#B91C1C] font-mono text-xs"
+                placeholder="e.g. +91 98765 43210"
+                className="w-full bg-[#F8FAFC] border border-zinc-300 rounded-md px-3.5 py-2.5 text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#B91C1C] font-mono text-xs"
               />
             </div>
           )}

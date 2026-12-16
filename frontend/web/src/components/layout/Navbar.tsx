@@ -49,6 +49,7 @@ export const Navbar: React.FC = () => {
     { label: 'Gallery', href: '/gallery' },
     { label: 'Testimonials', href: '/testimonials' },
     { label: 'FAQ', href: '/faq' },
+    { label: 'Track Order', href: '/track-order' },
     { label: 'Contact', href: '/contact' },
   ];
 
@@ -263,7 +264,7 @@ export const Navbar: React.FC = () => {
         className="hidden lg:block bg-white border-b border-zinc-200 relative"
         onMouseLeave={() => setShopHoverOpen(false)}
       >
-        <div className="max-w-7xl mx-auto px-4 xl:px-8 flex items-center justify-center gap-7 xl:gap-9 py-2.5">
+        <div className="max-w-7xl mx-auto px-4 xl:px-8 flex items-center justify-center gap-5 xl:gap-7 py-2.5">
           {navLinks.map((link) => {
             const isActive = pathname === link.href;
             return (

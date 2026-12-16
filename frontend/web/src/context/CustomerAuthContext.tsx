@@ -88,7 +88,7 @@ export const CustomerAuthProvider: React.FC<{ children: React.ReactNode }> = ({ 
         name,
         email,
         password,
-        phone: phone || '+918511031349',
+        phone: phone?.trim() || '',
       });
       if (res.data?.success && res.data?.data) {
         const { customer: user, accessToken } = res.data.data;
