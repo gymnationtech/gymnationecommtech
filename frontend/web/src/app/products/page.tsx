@@ -484,9 +484,10 @@ function ProductsPageContent() {
         title="OUR PERFORMANCE"
         accentWord="Supplements"
         eyebrow="AUTHORIZED LAB-TESTED NUTRITION"
-        subtitle="100% Genuine 10 LB Whey Isolate Mega Tubs, 200 Mesh Micronized Creatine, and high-potency sports nutrition with direct Surat store pickup and same-day delivery."
-        bgImage="/why_us_header.jpg"
+        subtitle="100% Genuine Whey Isolate Mega Tubs, 200 Mesh Micronized Creatine, and high-potency sports nutrition with Free Pan-India Delivery and Surat store pickup."
+        bgImage="/protein_tub.jpg"
         breadcrumbLabel="Products"
+        imageFit="contain"
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-10">

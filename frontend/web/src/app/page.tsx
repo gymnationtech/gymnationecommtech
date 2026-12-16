@@ -1,5 +1,6 @@
 import React from 'react';
 import { HeroSlider } from '../components/home/HeroSlider';
+import { TrustStrip } from '../components/home/TrustStrip';
 import { ProductsSection } from '../components/home/ProductsSection';
 import { ProductSpotlightSlider } from '../components/home/ProductSpotlightSlider';
 import { AboutSection } from '../components/home/AboutSection';
@@ -22,6 +23,9 @@ export default async function HomePage() {
     <main className="min-h-screen bg-gn-black text-gn-ivory">
       {/* 1. Hero Slider Banner (Discipline Builds Freedom) */}
       <HeroSlider initialSlides={homeData?.heroSlides} />
+
+      {/* Design #2: 4-Item Trust & Value Strip */}
+      <TrustStrip />
 
       {/* 2. Fuel Your Performance - Curated Supplements Showcase */}
       <ProductsSection initialProducts={productsData ?? undefined} />
