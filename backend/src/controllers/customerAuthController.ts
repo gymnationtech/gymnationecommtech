@@ -321,7 +321,16 @@ export const forgotCustomerPassword = async (req: Request, res: Response, next: 
       },
     });
 
-    const { sentViaSmtp } = await sendPasswordResetOtpEmail(customer.email, customer.name, otp);
+    let sentViaSmtp = false;
+    try {
+      const mailResult = await sendPasswordResetOtpEmail(customer.email, customer.name, otp);
+      sentViaSmtp = mailResult.sentViaSmtp;
+    } catch (mailErr: any) {
+      throw new AppError(
+        `Email delivery failed (${mailErr?.code || mailErr?.message || 'connection timeout'}). Note: Render Free tier blocks SMTP ports 465/587 — use an HTTPS email key (Brevo/Resend/Apps Script).`,
+        503
+      );
+    }
 
     if (!sentViaSmtp && process.env.NODE_ENV === 'production') {
       throw new AppError(

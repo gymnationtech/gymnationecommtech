@@ -1,14 +1,26 @@
+import axios from 'axios';
 import nodemailer from 'nodemailer';
 import { env } from '../config/env.js';
 import { logger } from './logger.js';
 
 export const isSmtpConfigured = (): boolean => {
   return Boolean(
-    env.SMTP_USER &&
-      env.SMTP_PASS &&
-      !env.SMTP_USER.includes('dummy') &&
-      !env.SMTP_PASS.includes('dummy')
+    env.EMAIL_WEBHOOK_URL ||
+      env.BREVO_API_KEY ||
+      env.RESEND_API_KEY ||
+      (env.SMTP_USER &&
+        env.SMTP_PASS &&
+        !env.SMTP_USER.includes('dummy') &&
+        !env.SMTP_PASS.includes('dummy'))
   );
+};
+
+const parseFromHeader = (rawFrom: string): { name: string; email: string } => {
+  const match = rawFrom.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
+  if (match) {
+    return { name: match[1].trim() || 'GymNation', email: match[2].trim() };
+  }
+  return { name: 'GymNation', email: rawFrom.trim() || env.SMTP_USER || 'info@gymnation.in' };
 };
 
 export const sendPasswordResetOtpEmail = async (
@@ -17,10 +29,83 @@ export const sendPasswordResetOtpEmail = async (
   otp: string
 ): Promise<{ sentViaSmtp: boolean }> => {
   if (!isSmtpConfigured()) {
-    logger.info({ toEmail, otp }, '[DEV] SMTP not configured — Password Reset OTP logged');
+    logger.info({ toEmail, otp }, '[DEV] Email provider not configured — Password Reset OTP logged');
     return { sentViaSmtp: false };
   }
 
+  const subject = 'GymNation Password Reset OTP';
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; border: 1px solid #e5e7eb; padding: 24px; background: #ffffff; color: #111827;">
+      <h2 style="margin: 0 0 8px; color: #7A1F25; letter-spacing: 1px;">GYMNATION — THE FITNESS HUB</h2>
+      <p style="margin: 0 0 16px; font-size: 14px; color: #4b5563;">Hi ${customerName},</p>
+      <p style="margin: 0 0 16px; font-size: 14px;">Use the 6-digit OTP below to reset your GymNation account password. This OTP is valid for <strong>10 minutes</strong>.</p>
+      <div style="background: #f9fafb; border: 1px dashed #9ca3af; padding: 14px; text-align: center; font-size: 28px; font-weight: 700; letter-spacing: 6px; color: #111827; margin-bottom: 16px;">
+        ${otp}
+      </div>
+      <p style="margin: 0; font-size: 12px; color: #6b7280;">If you did not request a password reset, you can safely ignore this email.</p>
+    </div>
+  `;
+
+  // 1. Google Apps Script / Custom HTTPS Email Webhook (port 443 — never blocked on Render Free tier)
+  if (env.EMAIL_WEBHOOK_URL) {
+    await axios.post(
+      env.EMAIL_WEBHOOK_URL,
+      {
+        secret: env.EMAIL_WEBHOOK_SECRET || undefined,
+        to: toEmail,
+        subject,
+        html,
+        fromName: parseFromHeader(env.SMTP_FROM).name,
+      },
+      { timeout: 12000 }
+    );
+    return { sentViaSmtp: true };
+  }
+
+  // 2. Brevo HTTP Transactional API (port 443 — works on Render Free tier with single-sender Gmail)
+  if (env.BREVO_API_KEY) {
+    const sender = parseFromHeader(env.SMTP_FROM);
+    await axios.post(
+      'https://api.brevo.com/v3/smtp/email',
+      {
+        sender: { name: sender.name, email: env.SMTP_USER || sender.email },
+        to: [{ email: toEmail, name: customerName }],
+        subject,
+        htmlContent: html,
+      },
+      {
+        headers: {
+          'api-key': env.BREVO_API_KEY,
+          'Content-Type': 'application/json',
+        },
+        timeout: 12000,
+      }
+    );
+    return { sentViaSmtp: true };
+  }
+
+  // 3. Resend HTTP API (port 443)
+  if (env.RESEND_API_KEY) {
+    await axios.post(
+      'https://api.resend.com/emails',
+      {
+        from: env.SMTP_FROM,
+        to: [toEmail],
+        subject,
+        html,
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${env.RESEND_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        timeout: 12000,
+      }
+    );
+    return { sentViaSmtp: true };
+  }
+
+  // 4. Direct SMTP Fallback with fail-fast timeouts (prevents 120s hangs if hosting blocks ports 465/587)
   const transporter = nodemailer.createTransport({
     host: env.SMTP_HOST,
     port: env.SMTP_PORT,
@@ -29,23 +114,16 @@ export const sendPasswordResetOtpEmail = async (
       user: env.SMTP_USER,
       pass: env.SMTP_PASS,
     },
+    connectionTimeout: 8000,
+    greetingTimeout: 8000,
+    socketTimeout: 10000,
   });
 
   await transporter.sendMail({
     from: env.SMTP_FROM,
     to: toEmail,
-    subject: 'GymNation Password Reset OTP',
-    html: `
-      <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; border: 1px solid #e5e7eb; padding: 24px; background: #ffffff; color: #111827;">
-        <h2 style="margin: 0 0 8px; color: #7A1F25; letter-spacing: 1px;">GYMNATION — THE FITNESS HUB</h2>
-        <p style="margin: 0 0 16px; font-size: 14px; color: #4b5563;">Hi ${customerName},</p>
-        <p style="margin: 0 0 16px; font-size: 14px;">Use the 6-digit OTP below to reset your GymNation account password. This OTP is valid for <strong>10 minutes</strong>.</p>
-        <div style="background: #f9fafb; border: 1px dashed #9ca3af; padding: 14px; text-align: center; font-size: 28px; font-weight: 700; letter-spacing: 6px; color: #111827; margin-bottom: 16px;">
-          ${otp}
-        </div>
-        <p style="margin: 0; font-size: 12px; color: #6b7280;">If you did not request a password reset, you can safely ignore this email.</p>
-      </div>
-    `,
+    subject,
+    html,
   });
 
   return { sentViaSmtp: true };

@@ -21,6 +21,10 @@ export const env = {
   SMTP_USER: process.env.SMTP_USER || '',
   SMTP_PASS: process.env.SMTP_PASS || '',
   SMTP_FROM: process.env.SMTP_FROM || 'GymNation <info@gymnation.in>',
+  EMAIL_WEBHOOK_URL: process.env.EMAIL_WEBHOOK_URL || '',
+  EMAIL_WEBHOOK_SECRET: process.env.EMAIL_WEBHOOK_SECRET || '',
+  BREVO_API_KEY: process.env.BREVO_API_KEY || '',
+  RESEND_API_KEY: process.env.RESEND_API_KEY || '',
   FRONTEND_URL: process.env.FRONTEND_URL || 'http://localhost:3000',
   ADMIN_URL: process.env.ADMIN_URL || 'http://localhost:3001',
 };
