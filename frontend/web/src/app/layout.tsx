@@ -70,7 +70,7 @@ export default function RootLayout({
       <head>
         <script src="https://checkout.razorpay.com/v1/checkout.js" async />
       </head>
-      <body className="bg-gn-black text-gn-ivory font-sans antialiased selection:bg-gn-maroon selection:text-white min-h-screen flex flex-col justify-between">
+      <body className="bg-gn-black text-gn-ivory font-sans antialiased selection:bg-gn-maroon selection:text-white min-h-screen flex flex-col justify-between overflow-x-clip max-w-full">
         <CustomerAuthProvider>
           <CartProvider>
             <WishlistProvider>
@@ -80,7 +80,7 @@ export default function RootLayout({
               <OfferMarquee />
 
               {/* Main Page Content */}
-              <div className="flex-1 w-full">
+              <div className="flex-1 w-full overflow-x-clip">
                 {children}
               </div>
 

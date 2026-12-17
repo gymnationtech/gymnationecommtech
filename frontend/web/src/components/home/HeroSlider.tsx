@@ -66,7 +66,7 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ initialSlides }) => {
     if (isPaused || slides.length <= 1) return;
     timerRef.current = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % slides.length);
-    }, 5500);
+    }, 3000);
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
@@ -123,24 +123,32 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ initialSlides }) => {
     );
   }
 
-  const current = slides[currentIndex] || slides[0];
-
   return (
     <section
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       className="relative w-full bg-white border-b border-zinc-200 overflow-hidden group"
     >
-      {/* Pure Clickable Full-Width Graphic Banner (No Cropping on Mobile) */}
-      <Link href={current.href} className="block w-full relative overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          key={current.id}
-          src={current.imageUrl}
-          alt={current.title}
-          className="w-full h-auto sm:aspect-[16/6] sm:max-h-[540px] object-contain sm:object-cover object-center block transition-opacity duration-500"
-        />
-      </Link>
+      {/* Smooth Horizontal Sliding Track (No Flicker or Height Jump) */}
+      <div
+        className="flex transition-transform duration-700 ease-in-out will-change-transform"
+        style={{ transform: `translate3d(-${currentIndex * 100}%, 0, 0)` }}
+      >
+        {slides.map((slide) => (
+          <Link
+            key={slide.id}
+            href={slide.href}
+            className="block w-full shrink-0 relative overflow-hidden aspect-[16/7] sm:aspect-[16/6] max-h-[540px] bg-white"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={slide.imageUrl}
+              alt={slide.title}
+              className="w-full h-full object-cover object-center block"
+            />
+          </Link>
+        ))}
+      </div>
 
       {/* Previous / Next Carousel Arrows */}
       {slides.length > 1 && (
