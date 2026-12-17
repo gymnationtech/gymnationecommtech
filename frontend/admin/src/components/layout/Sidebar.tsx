@@ -67,6 +67,7 @@ const NAV_SECTIONS: NavSection[] = [
       { label: 'Home Banners', href: '/hero-slides', icon: SliderIcon, allowedRoles: ['SUPER_ADMIN', 'MANAGER'] },
       { label: 'Top Offer Strip', href: '/marquee', icon: TagIcon, allowedRoles: ['SUPER_ADMIN', 'MANAGER'] },
       { label: 'Gallery', href: '/gallery', icon: SliderIcon, allowedRoles: ['SUPER_ADMIN', 'MANAGER'] },
+      { label: 'Testimonials', href: '/testimonials', icon: StarIcon, allowedRoles: ['SUPER_ADMIN', 'MANAGER'] },
       { label: 'FAQs', href: '/faq', icon: FaqIcon, allowedRoles: ['SUPER_ADMIN', 'MANAGER'] },
     ],
   },

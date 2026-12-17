@@ -78,7 +78,7 @@ export const TestimonialSection: React.FC<TestimonialSectionProps> = ({
           {testimonials.map((t, idx) => (
             <ScrollReveal effect="fade-up" delay={idx * 150} key={idx}>
               <div
-                className="p-8 bg-gn-black border border-gn-border flex flex-col justify-between space-y-6 group hover:border-gn-maroon transition-colors h-full"
+                className="p-8 bg-gn-black border border-gn-border rounded-lg flex flex-col justify-between space-y-6 group hover:border-gn-maroon transition-colors h-full shadow-sm"
               >
                 <div className="space-y-4">
                   <div className="flex items-center gap-1 text-gn-gold">

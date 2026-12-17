@@ -59,9 +59,9 @@ export default function TestimonialsPage() {
     setIsCreating(true);
     reset({
       name: '',
-      role: 'Member since 2025',
+      role: 'Transformation • Member Since 2025',
       quote: '',
-      photoUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400',
+      photoUrl: '',
       rating: 5,
       isActive: true,
       sortOrder: testimonials.length + 1,
