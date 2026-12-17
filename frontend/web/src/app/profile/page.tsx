@@ -397,7 +397,7 @@ export default function CustomerProfilePage() {
                   <span className="text-zinc-500">TRACKED ORDER: </span>
                   <strong className="text-[#B91C1C] text-sm">{trackedOrder.orderNumber}</strong>
                 </div>
-                <span className="px-2.5 py-0.5 bg-[#B91C1C] border border-[#B91C1C] text-[#B91C1C] font-mono text-[10px] font-bold uppercase">
+                <span className="px-2.5 py-0.5 bg-[#841716] border border-[#841716] rounded text-white font-mono text-[10px] font-bold uppercase">
                   {trackedOrder.status}
                 </span>
               </div>
@@ -405,9 +405,9 @@ export default function CustomerProfilePage() {
                 {trackedOrder.timeline?.map((stage: any) => (
                   <div
                     key={stage.key}
-                    className={`p-2.5 border text-[10px] font-mono uppercase ${
+                    className={`p-2.5 border rounded text-[10px] font-mono uppercase ${
                       stage.completed
-                        ? 'bg-emerald-950/50 border-emerald-600 text-emerald-300'
+                        ? 'bg-emerald-50 border-emerald-300 text-emerald-800 font-semibold'
                         : 'bg-[#F8FAFC] border-zinc-200 text-zinc-500'
                     }`}
                   >
@@ -416,14 +416,16 @@ export default function CustomerProfilePage() {
                   </div>
                 ))}
               </div>
-              {trackedOrder.shipment?.awbCode && (
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs font-mono bg-[#F8FAFC] p-3 border border-zinc-200">
+              {(trackedOrder.shipment?.awb || trackedOrder.shipment?.awbCode) && (
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs font-mono bg-[#F8FAFC] p-3 border border-zinc-200 rounded">
                   <div>
                     <span className="text-zinc-500">COURIER: </span>
                     <span className="text-zinc-900 font-bold">{trackedOrder.shipment.courierName || 'Shiprocket Partner'}</span>
                     <span className="text-zinc-500 mx-2">|</span>
                     <span className="text-zinc-500">AWB: </span>
-                    <span className="text-[#B91C1C] font-bold">{trackedOrder.shipment.awbCode}</span>
+                    <span className="text-[#841716] font-bold">
+                      {trackedOrder.shipment.awb || trackedOrder.shipment.awbCode}
+                    </span>
                   </div>
                   {trackedOrder.shipment.trackingUrl && (
                     <a
@@ -504,9 +506,9 @@ export default function CustomerProfilePage() {
                     {ord.timeline?.map((stage: any) => (
                       <div
                         key={stage.key}
-                        className={`p-2 border text-[10px] font-mono uppercase ${
+                        className={`p-2 border rounded text-[10px] font-mono uppercase ${
                           stage.completed
-                            ? 'bg-emerald-950/50 border-emerald-700 text-emerald-300'
+                            ? 'bg-emerald-50 border-emerald-300 text-emerald-800 font-semibold'
                             : 'bg-[#F8FAFC] border-zinc-200 text-zinc-500'
                         }`}
                       >
@@ -516,14 +518,16 @@ export default function CustomerProfilePage() {
                     ))}
                   </div>
 
-                  {ord.shipment?.awbCode ? (
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono bg-[#F8FAFC] p-3 border border-zinc-200">
+                  {(ord.shipment?.awb || ord.shipment?.awbCode) ? (
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono bg-[#F8FAFC] p-3 border border-zinc-200 rounded">
                       <div>
                         <span className="text-zinc-500">COURIER: </span>
                         <span className="text-zinc-900 font-bold">{ord.shipment.courierName || 'Shiprocket'}</span>
                         <span className="text-zinc-500 mx-2">|</span>
                         <span className="text-zinc-500">AWB: </span>
-                        <span className="text-[#B91C1C] font-bold">{ord.shipment.awbCode}</span>
+                        <span className="text-[#841716] font-bold">
+                          {ord.shipment.awb || ord.shipment.awbCode}
+                        </span>
                       </div>
                       {ord.shipment.trackingUrl && (
                         <a

@@ -34,11 +34,16 @@ const inter = Inter({
   display: 'swap',
 });
 
+const allowSearchIndexing = process.env.NEXT_PUBLIC_ALLOW_INDEXING === 'true';
+
 export const metadata: Metadata = {
   title: 'GymNation – The Fitness Hub | Premium Gym & Supplements in Bhatar, Surat',
   description:
     "Surat's premier fitness hub located at Bhatar. High performance training floor, international strength equipment, certified trainers, and authentic nutritional supplements.",
   keywords: ['Gym in Surat', 'Bhatar Gym', 'Supplements Surat', 'Whey Protein', 'Fitness Hub'],
+  robots: allowSearchIndexing
+    ? { index: true, follow: true }
+    : { index: false, follow: false, nocache: true },
   openGraph: {
     title: 'GymNation – The Fitness Hub | Bhatar, Surat, Gujarat',
     description: 'High performance training floor and 100% authentic nutrition store in Surat.',

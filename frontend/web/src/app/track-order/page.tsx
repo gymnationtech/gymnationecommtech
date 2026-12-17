@@ -25,6 +25,9 @@ interface TrackedOrder {
   total: number;
   items?: Array<{
     id: string;
+    nameSnapshot?: string;
+    skuSnapshot?: string;
+    priceSnapshot?: number;
     productName?: string;
     name?: string;
     variantLabel?: string;
@@ -43,6 +46,7 @@ interface TrackedOrder {
     phone?: string;
   };
   shipment?: {
+    awb?: string;
     awbCode?: string;
     courierName?: string;
     trackingUrl?: string;
@@ -217,7 +221,7 @@ function TrackOrderContent() {
             )}
 
             {/* Courier & AWB Banner */}
-            {trackedOrder.shipment?.awbCode ? (
+            {(trackedOrder.shipment?.awb || trackedOrder.shipment?.awbCode) ? (
               <div className="p-4 rounded-lg bg-[#F8FAFC] border border-zinc-200 flex flex-wrap items-center justify-between gap-3">
                 <div className="text-xs space-y-1">
                   <div>
@@ -226,7 +230,9 @@ function TrackOrderContent() {
                   </div>
                   <div>
                     <span className="text-zinc-500">AWB Tracking No: </span>
-                    <strong className="text-[#841716]">{trackedOrder.shipment.awbCode}</strong>
+                    <strong className="text-[#841716]">
+                      {trackedOrder.shipment.awb || trackedOrder.shipment.awbCode}
+                    </strong>
                   </div>
                 </div>
                 {trackedOrder.shipment.trackingUrl && (
@@ -256,7 +262,10 @@ function TrackOrderContent() {
                 <div className="space-y-2">
                   {trackedOrder.items?.map((item) => {
                     const qty = item.qty ?? item.quantity ?? 1;
-                    const price = item.totalPrice ?? (item.unitPrice ? item.unitPrice * qty : 0);
+                    const unitPaise = item.priceSnapshot ?? item.unitPrice ?? 0;
+                    const price = item.totalPrice ?? unitPaise * qty;
+                    const itemTitle = item.nameSnapshot || item.productName || item.name || 'Supplement Product';
+                    const subMeta = item.variantLabel || (item.skuSnapshot ? `SKU: ${item.skuSnapshot}` : '');
                     return (
                       <div
                         key={item.id}
@@ -264,10 +273,10 @@ function TrackOrderContent() {
                       >
                         <div className="min-w-0">
                           <div className="font-semibold text-zinc-900 truncate">
-                            {item.productName || item.name || 'Supplement Product'}
+                            {itemTitle}
                           </div>
                           <div className="text-[11px] text-zinc-500">
-                            {item.variantLabel ? `${item.variantLabel} • ` : ''}Qty: {qty}
+                            {subMeta ? `${subMeta} • ` : ''}Qty: {qty}
                           </div>
                         </div>
                         {price > 0 && (

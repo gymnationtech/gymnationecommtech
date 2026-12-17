@@ -93,11 +93,6 @@ export const Footer: React.FC = () => {
             </p>
 
             <div>
-              <div className="font-bold text-zinc-900 text-xs uppercase tracking-wide">GST NUMBER</div>
-              <div className="text-zinc-600 mt-0.5 tabular-nums">24AAAAA0000A1Z5</div>
-            </div>
-
-            <div>
               <div className="font-bold text-zinc-900 text-xs uppercase tracking-wide">Address</div>
               <a
                 href={GMAPS_LINK}

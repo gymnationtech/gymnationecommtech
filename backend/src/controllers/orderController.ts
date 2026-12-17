@@ -854,8 +854,8 @@ export const generateOrderInvoiceHtml = async (
         <div>
           <div class="brand-title">GYMNATION <span class="brand-accent">|</span> TAX INVOICE</div>
           <div style="color: #475569; font-size: 12px; font-weight: 600; margin-top: 4px;">The Fitness Hub &amp; Supplement Store</div>
-          <div style="color: #64748B; font-size: 12px; margin-top: 2px;">${settings?.address || 'Adajan, Surat, Gujarat 395009, India'}</div>
-          <div style="color: #0F172A; font-size: 12px; font-weight: 700; margin-top: 4px;">GSTIN: ${settings?.gstNumber || '24AAAAA0000A1Z5'}</div>
+          <div style="color: #64748B; font-size: 12px; margin-top: 2px;">${settings?.address || '2nd floor, Sheetal Shopping Centre, Bhatar Rd, Surat, Gujarat 395001'}</div>
+          ${settings?.gstNumber && settings.gstNumber !== '24AAAAA0000A1Z5' ? `<div style="color: #0F172A; font-size: 12px; font-weight: 700; margin-top: 4px;">GSTIN: ${settings.gstNumber}</div>` : ''}
         </div>
       </div>
       <div style="text-align: right;">
