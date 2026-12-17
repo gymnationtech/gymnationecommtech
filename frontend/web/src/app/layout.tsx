@@ -41,6 +41,11 @@ export const metadata: Metadata = {
   description:
     "Surat's premier fitness hub located at Bhatar. High performance training floor, international strength equipment, certified trainers, and authentic nutritional supplements.",
   keywords: ['Gym in Surat', 'Bhatar Gym', 'Supplements Surat', 'Whey Protein', 'Fitness Hub'],
+  icons: {
+    icon: '/favicon.png',
+    shortcut: '/favicon.png',
+    apple: '/favicon.png',
+  },
   robots: allowSearchIndexing
     ? { index: true, follow: true }
     : { index: false, follow: false, nocache: true },

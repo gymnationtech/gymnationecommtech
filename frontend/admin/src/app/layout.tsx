@@ -22,6 +22,11 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: 'GymNation Management Console | The Fitness Hub',
   description: 'Production administration portal for GymNation fitness center and supplements e-commerce.',
+  icons: {
+    icon: '/favicon.png',
+    shortcut: '/favicon.png',
+    apple: '/favicon.png',
+  },
 };
 
 export const viewport = {
