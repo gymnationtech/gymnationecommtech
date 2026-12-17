@@ -20,7 +20,7 @@ export const env = {
   SMTP_PORT: parseInt(process.env.SMTP_PORT || '587', 10),
   SMTP_USER: process.env.SMTP_USER || '',
   SMTP_PASS: process.env.SMTP_PASS || '',
-  SMTP_FROM: process.env.SMTP_FROM || 'GymNation <info@gymnation.in>',
+  SMTP_FROM: process.env.SMTP_FROM || 'GymNation <gymnationsurat09@gmail.com>',
   EMAIL_WEBHOOK_URL: process.env.EMAIL_WEBHOOK_URL || '',
   EMAIL_WEBHOOK_SECRET: process.env.EMAIL_WEBHOOK_SECRET || '',
   BREVO_API_KEY: process.env.BREVO_API_KEY || '',

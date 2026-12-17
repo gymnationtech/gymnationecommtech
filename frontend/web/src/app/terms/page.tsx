@@ -70,7 +70,7 @@ export default function TermsPage() {
               5. Governing Law &amp; Support
             </h2>
             <p className="text-zinc-600">
-              These terms are governed by the laws of India, with exclusive jurisdiction vested in the courts of Surat, Gujarat. For queries, email <a href="mailto:info@gymnation.in" className="text-[#841716] font-semibold hover:underline">info@gymnation.in</a> or call +91 85110 31349.
+              These terms are governed by the laws of India, with exclusive jurisdiction vested in the courts of Surat, Gujarat. For queries, email <a href="mailto:gymnationsurat09@gmail.com" className="text-[#841716] font-semibold hover:underline">gymnationsurat09@gmail.com</a> or call +91 85110 31349.
             </p>
           </section>
 

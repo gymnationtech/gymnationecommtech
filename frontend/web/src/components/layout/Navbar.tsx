@@ -102,9 +102,9 @@ export const Navbar: React.FC = () => {
             <PhoneIcon className="w-3.5 h-3.5 text-[#B91C1C]" />
             <span className="text-zinc-900">+91 85110 31349</span>
           </a>
-          <a href="mailto:info@gymnation.in" className="flex items-center gap-1.5 hover:text-[#B91C1C] transition-colors">
+          <a href="mailto:gymnationsurat09@gmail.com" className="flex items-center gap-1.5 hover:text-[#B91C1C] transition-colors">
             <MailIcon className="w-3.5 h-3.5 text-[#B91C1C]" />
-            <span>info@gymnation.in</span>
+            <span>gymnationsurat09@gmail.com</span>
           </a>
         </div>
         <div className="flex items-center gap-4">

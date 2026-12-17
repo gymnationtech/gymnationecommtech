@@ -88,7 +88,7 @@ export const Footer: React.FC = () => {
             </div>
 
             <p className="text-zinc-600 leading-relaxed">
-              <strong className="text-zinc-900 font-semibold">GymNation</strong> is Surat&apos;s flagship
+              <strong className="text-zinc-900 font-semibold">GymNation The Fitness Hub</strong> is Surat&apos;s flagship
               fitness training floor and authorized performance nutrition store.
             </p>
 
@@ -261,8 +261,8 @@ export const Footer: React.FC = () => {
               {/* Email */}
               <div className="flex items-center gap-2.5 pt-0.5">
                 <MailIcon className="w-4 h-4 text-zinc-800 shrink-0" />
-                <a href="mailto:info@gymnation.in" className="text-zinc-800 hover:text-[#B91C1C] transition-colors">
-                  info@gymnation.in
+                <a href="mailto:gymnationsurat09@gmail.com" className="text-zinc-800 hover:text-[#B91C1C] transition-colors">
+                  gymnationsurat09@gmail.com
                 </a>
               </div>
 

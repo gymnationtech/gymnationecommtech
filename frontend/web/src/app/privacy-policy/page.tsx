@@ -83,7 +83,7 @@ export default function PrivacyPolicyPage() {
               <p><strong>Entity:</strong> GymNation &ndash; The Fitness Hub</p>
               <p><strong>Address:</strong> 2nd floor, Sheetal Shopping Centre, Shop No. 1 to 7, Bhatar Rd, beside Turning Point Complex, IOC Colony, Subhash Nagar, Athwa, Surat, Gujarat 395001</p>
               <p><strong>Phone:</strong> +91 85110 31349 / +91 99049 99037 / +91 99049 99091</p>
-              <p><strong>Email:</strong> info@gymnation.in</p>
+              <p><strong>Email:</strong> gymnationsurat09@gmail.com</p>
             </div>
           </section>
 

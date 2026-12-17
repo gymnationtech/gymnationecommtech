@@ -32,7 +32,7 @@ export default function RefundPolicyPage() {
               1. Order Cancellations
             </h2>
             <p className="text-zinc-600">
-              You may request cancellation of a supplement order before it is packed and handed over to our courier partner. To cancel immediately, please call <a href="tel:+918511031349" className="text-[#841716] font-semibold hover:underline">+91 85110 31349</a> or email <a href="mailto:info@gymnation.in" className="text-[#841716] font-semibold hover:underline">info@gymnation.in</a> with your Order Number. Once dispatched, orders cannot be cancelled prior to delivery.
+              You may request cancellation of a supplement order before it is packed and handed over to our courier partner. To cancel immediately, please call <a href="tel:+918511031349" className="text-[#841716] font-semibold hover:underline">+91 85110 31349</a> or email <a href="mailto:gymnationsurat09@gmail.com" className="text-[#841716] font-semibold hover:underline">gymnationsurat09@gmail.com</a> with your Order Number. Once dispatched, orders cannot be cancelled prior to delivery.
             </p>
           </section>
 

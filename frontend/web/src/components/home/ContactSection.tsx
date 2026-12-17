@@ -145,8 +145,8 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ showHeader = tru
                   <MailIcon className="w-4 h-4 text-gn-maroon mt-1 shrink-0" />
                   <div>
                     <div className="text-[11px] text-zinc-500 uppercase tracking-wider font-bold">EMAIL SUPPORT</div>
-                    <a href="mailto:info@gymnation.in" className="font-medium text-zinc-900 hover:text-gn-maroon transition-colors block mt-1 text-xs sm:text-sm">
-                      info@gymnation.in
+                    <a href="mailto:gymnationsurat09@gmail.com" className="font-medium text-zinc-900 hover:text-gn-maroon transition-colors block mt-1 text-xs sm:text-sm">
+                      gymnationsurat09@gmail.com
                     </a>
                   </div>
                 </div>

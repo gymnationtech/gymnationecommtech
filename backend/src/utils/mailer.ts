@@ -20,7 +20,7 @@ const parseFromHeader = (rawFrom: string): { name: string; email: string } => {
   if (match) {
     return { name: match[1].trim() || 'GymNation', email: match[2].trim() };
   }
-  return { name: 'GymNation', email: rawFrom.trim() || env.SMTP_USER || 'info@gymnation.in' };
+  return { name: 'GymNation', email: rawFrom.trim() || env.SMTP_USER || 'gymnationsurat09@gmail.com' };
 };
 
 const escapeHtml = (str: string): string =>
@@ -347,7 +347,7 @@ export const sendOrderDispatchedEmail = async (
     `Track live status on GymNation: ${trackOrderUrl}`,
     ...(params.trackingUrl ? [`Track directly on Courier: ${params.trackingUrl}`] : []),
     '',
-    'For any assistance, reach us at +91 85110 31349 or info@gymnation.in.',
+    'For any assistance, reach us at +91 85110 31349 or gymnationsurat09@gmail.com.',
     '',
     'Thanks,',
     'Team GymNation, Surat',
