@@ -61,16 +61,24 @@ export const GallerySection: React.FC = () => {
   useEffect(() => {
     const fetchGallery = async () => {
       try {
-        const res = await apiClient.get('/home');
-        const apiGallery = res.data?.data?.galleryItems;
+        const res = await apiClient.get('/gallery');
+        const apiGallery = res.data?.data;
         if (Array.isArray(apiGallery) && apiGallery.length > 0) {
           setItems(
-            apiGallery.map((g: any) => ({
-              id: g.id,
-              category: (g.category || 'EQUIPMENT').toUpperCase(),
-              title: g.title || 'GymNation Facility',
-              image: g.imageUrl || g.url || '',
-            }))
+            apiGallery
+              .filter((g: any) => Boolean(g.media?.url || g.imageUrl || g.url))
+              .map((g: any, idx: number) => ({
+                id: g.id,
+                category: String(g.category || 'EQUIPMENT').toUpperCase() as GalleryItem['category'],
+                title: g.caption || g.title || 'GymNation Facility',
+                image: g.media?.url || g.imageUrl || g.url || '',
+                span:
+                  idx === 0
+                    ? 'col-span-1 md:col-span-2 row-span-2'
+                    : idx % 4 === 3
+                    ? 'col-span-1 md:col-span-2 row-span-1'
+                    : 'col-span-1 md:col-span-1 row-span-1',
+              }))
           );
         } else {
           setItems([]);
@@ -133,14 +141,14 @@ export const GallerySection: React.FC = () => {
             >
               <div
                 onClick={() => setLightboxItem(item)}
-                className="relative overflow-hidden group cursor-pointer bg-gn-black border border-gn-border h-full w-full"
+                className="relative overflow-hidden group cursor-pointer bg-gn-black border border-gn-border rounded-lg h-full w-full"
               >
                 <img
                   src={item.image}
                   alt={item.title}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-gn-black/90 via-gn-black/30 to-transparent opacity-80 group-hover:opacity-95 transition-opacity" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent opacity-80 group-hover:opacity-95 transition-opacity" />
                 <div className="absolute bottom-4 left-4 right-4 space-y-1">
                   <span className="text-xs font-mono font-bold uppercase text-gn-gold tracking-widest block">
                     {item.category}

@@ -40,3 +40,6 @@ Thumbs.db
 *.sublime-workspace
 .agents/
 .gemini/
+
+# Raw local DSLR gallery photos (hosted on Cloudinary)
+/gallery/
