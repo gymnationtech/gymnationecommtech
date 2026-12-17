@@ -488,6 +488,14 @@ function ProductsPageContent() {
         bgImage="/protein_tub.jpg"
         breadcrumbLabel="Products"
         imageFit="contain"
+        slides={products
+          .filter((p) => Boolean(p.image))
+          .map((p) => ({
+            image: p.image,
+            label: p.name,
+            href: `/products/${p.slug}`,
+          }))}
+        slideIntervalMs={2000}
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-10">
