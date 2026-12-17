@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { prisma } from '../config/db.js';
 import { logger } from '../utils/logger.js';
+import { sendOrderDispatchedEmail } from '../utils/mailer.js';
 import { recordAuditLog } from '../services/auditService.js';
 import { refundRazorpayPayment } from '../services/razorpay/razorpayService.js';
 import {
@@ -421,6 +422,20 @@ export const dispatchShiprocketOrder = async (
         status: shipmentResult.status,
       },
     });
+
+    const dispatchRecipientEmail = order.guestEmail || order.customer?.email || shippingAddr.email;
+    if (dispatchRecipientEmail && dispatchRecipientEmail !== 'customer@gymnation.in') {
+      void sendOrderDispatchedEmail({
+        toEmail: dispatchRecipientEmail,
+        customerName,
+        orderNumber: order.orderNumber,
+        courierName: shipmentResult.courierName,
+        awb: shipmentResult.awb,
+        trackingUrl: shipmentResult.trackingUrl,
+      }).catch((mailErr: any) =>
+        logger.warn({ error: mailErr?.message, orderNumber: order.orderNumber }, 'Dispatch tracking email failed')
+      );
+    }
 
     res.json({
       success: true,

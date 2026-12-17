@@ -9,6 +9,7 @@ import {
 } from '../../services/razorpay/razorpayService.js';
 import { env } from '../../config/env.js';
 import { logger } from '../../utils/logger.js';
+import { sendOrderConfirmationEmail } from '../../utils/mailer.js';
 import { AuthenticatedCustomerRequest } from '../../middlewares/authMiddleware.js';
 import { OrderStatus, PaymentStatus, PaymentMethod } from '@prisma/client';
 
@@ -160,6 +161,30 @@ export const createOrderEndpoint = async (req: AuthenticatedCustomerRequest, res
       }).catch(() => {});
     }
 
+    // Send Order Confirmation email immediately for non-online (COD / Store Pickup) orders
+    if (paymentMethod !== PaymentMethod.ONLINE) {
+      const recipientEmail = guestEmail || req.customer?.email || shippingAddress.email;
+      if (recipientEmail) {
+        void sendOrderConfirmationEmail({
+          toEmail: recipientEmail,
+          customerName: shippingAddress.name || req.customer?.name || 'Athlete',
+          orderNumber: createdOrder.orderNumber,
+          paymentMethod: String(paymentMethod),
+          subtotalPaise: createdOrder.subtotal,
+          discountPaise: createdOrder.discount,
+          shippingFeePaise: createdOrder.shippingFee,
+          totalPaise: createdOrder.total,
+          items: calculation.items.map((i) => ({
+            name: `${i.productName} - ${i.variantLabel}`,
+            qty: i.qty,
+            pricePaise: i.unitPrice,
+          })),
+        }).catch((mailErr: any) =>
+          logger.warn({ error: mailErr?.message, orderNumber: createdOrder.orderNumber }, 'Order confirmation email failed')
+        );
+      }
+    }
+
     return sendSuccess(
       res,
       {
@@ -181,7 +206,7 @@ export const verifyPaymentEndpoint = async (req: Request, res: Response, next: N
 
     const order = await prisma.order.findUnique({
       where: { id: orderId },
-      include: { items: true, payments: true },
+      include: { items: true, payments: true, customer: { select: { name: true, email: true } } },
     });
 
     if (!order) throw new AppError('Order not found', 404);
@@ -248,6 +273,27 @@ export const verifyPaymentEndpoint = async (req: Request, res: Response, next: N
 
     logger.info(`Order ${order.orderNumber} successfully marked PAID with payment ID ${razorpayPaymentId}`);
 
+    const verifyRecipientEmail = order.guestEmail || order.customer?.email || (order.shippingAddress as any)?.email;
+    if (verifyRecipientEmail) {
+      void sendOrderConfirmationEmail({
+        toEmail: verifyRecipientEmail,
+        customerName: (order.shippingAddress as any)?.name || order.customer?.name || 'Athlete',
+        orderNumber: updatedOrder.orderNumber,
+        paymentMethod: String(updatedOrder.paymentMethod),
+        subtotalPaise: updatedOrder.subtotal,
+        discountPaise: updatedOrder.discount,
+        shippingFeePaise: updatedOrder.shippingFee,
+        totalPaise: updatedOrder.total,
+        items: order.items.map((it) => ({
+          name: it.nameSnapshot,
+          qty: it.qty,
+          pricePaise: it.priceSnapshot,
+        })),
+      }).catch((mailErr: any) =>
+        logger.warn({ error: mailErr?.message, orderNumber: updatedOrder.orderNumber }, 'Order confirmation email failed')
+      );
+    }
+
     return sendSuccess(
       res,
       {
@@ -285,7 +331,14 @@ export const razorpayWebhookEndpoint = async (req: Request, res: Response) => {
 
       const payment = await prisma.payment.findFirst({
         where: { razorpayOrderId: rzpOrderId },
-        include: { order: { include: { items: true } } },
+        include: {
+          order: {
+            include: {
+              items: true,
+              customer: { select: { name: true, email: true } },
+            },
+          },
+        },
       });
 
       if (payment && payment.order && payment.order.status !== OrderStatus.PAID) {
@@ -318,6 +371,34 @@ export const razorpayWebhookEndpoint = async (req: Request, res: Response) => {
           });
         });
         logger.info(`Webhook successfully processed payment.captured for order ${payment.order.orderNumber}`);
+
+        const webhookRecipientEmail =
+          payment.order.guestEmail ||
+          payment.order.customer?.email ||
+          (payment.order.shippingAddress as any)?.email;
+        if (webhookRecipientEmail) {
+          void sendOrderConfirmationEmail({
+            toEmail: webhookRecipientEmail,
+            customerName:
+              (payment.order.shippingAddress as any)?.name || payment.order.customer?.name || 'Athlete',
+            orderNumber: payment.order.orderNumber,
+            paymentMethod: String(payment.order.paymentMethod),
+            subtotalPaise: payment.order.subtotal,
+            discountPaise: payment.order.discount,
+            shippingFeePaise: payment.order.shippingFee,
+            totalPaise: payment.order.total,
+            items: payment.order.items.map((it) => ({
+              name: it.nameSnapshot,
+              qty: it.qty,
+              pricePaise: it.priceSnapshot,
+            })),
+          }).catch((mailErr: any) =>
+            logger.warn(
+              { error: mailErr?.message, orderNumber: payment.order.orderNumber },
+              'Webhook order confirmation email failed'
+            )
+          );
+        }
       }
     } else if (event === 'payment.failed') {
       const paymentObj = payload.payment.entity;
