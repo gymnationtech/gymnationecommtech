@@ -109,22 +109,24 @@ export const ProductSpotlightSlider: React.FC<ProductSpotlightSliderProps> = ({ 
       className="bg-white border-b border-zinc-200 py-12 sm:py-16 px-4 sm:px-6 lg:px-16 overflow-hidden"
     >
       <div className="max-w-7xl mx-auto space-y-8 sm:space-y-12">
-        {/* Top Interactive Product Selector Strip (Wraps cleanly on mobile with no clipping) */}
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:gap-x-8 sm:gap-y-2 pb-2 border-b border-zinc-200">
+        {/* Top Interactive Product Selector Strip (Clean single-row pills, scrollable on small screens) */}
+        <div className="flex items-center justify-start lg:justify-center gap-2.5 overflow-x-auto pb-4 border-b border-zinc-200">
           {products.map((prod, idx) => {
             const isSelected = idx === activeIndex;
+            const shortLabel = prod.name.split('|')[0].trim();
             return (
               <button
                 key={prod.id}
                 type="button"
+                title={prod.name}
                 onClick={() => setActiveIndex(idx)}
-                className={`font-heading text-xs sm:text-base text-center pb-1.5 transition-all cursor-pointer border-b-2 ${
+                className={`font-heading text-xs sm:text-sm px-4 py-2 rounded-full whitespace-nowrap shrink-0 max-w-[230px] sm:max-w-[280px] truncate transition-all cursor-pointer border ${
                   isSelected
-                    ? 'text-zinc-900 font-bold border-[#841716]'
-                    : 'text-zinc-400 hover:text-zinc-700 font-medium border-transparent'
+                    ? 'bg-[#841716] text-white font-semibold border-[#841716] shadow-sm'
+                    : 'bg-zinc-50 text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 font-medium border-zinc-200'
                 }`}
               >
-                {prod.name}
+                {shortLabel}
               </button>
             );
           })}
