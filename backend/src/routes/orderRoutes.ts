@@ -34,6 +34,7 @@ orderRouter.post(
 
 // ================= SHIPROCKET WEBHOOK =================
 orderRouter.post('/webhooks/shiprocket', shiprocketWebhook);
+orderRouter.post('/webhooks/logistics', shiprocketWebhook);
 
 // ================= ADMIN ORDER MANAGEMENT =================
 const staffGuard = [requireAdminAuth, requireRole(AdminRole.SUPER_ADMIN, AdminRole.MANAGER, AdminRole.STAFF)];
