@@ -227,7 +227,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ showHeader = tru
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="E.G. HARSHIL PATEL"
+                      placeholder="E.G. HARSHAL PATIL"
                       className="w-full bg-gn-surface border border-gn-border px-3.5 py-2.5 text-gn-ivory placeholder-zinc-600 focus:outline-none focus:border-gn-gold"
                     />
                   </div>

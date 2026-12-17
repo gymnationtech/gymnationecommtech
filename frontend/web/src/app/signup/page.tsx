@@ -135,7 +135,7 @@ export default function CustomerSignupPage() {
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Harshil Patel"
+                placeholder="e.g. Harshal Patil"
                 required
                 className="w-full bg-[#F8FAFC] border border-zinc-200 px-3 py-2.5 text-sm text-zinc-900 focus:outline-none focus:border-[#B91C1C] font-sans"
               />

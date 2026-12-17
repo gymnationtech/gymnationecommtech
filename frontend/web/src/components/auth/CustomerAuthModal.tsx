@@ -274,7 +274,7 @@ export const CustomerAuthModal: React.FC = () => {
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Harshil Patel"
+                placeholder="e.g. Harshal Patil"
                 className="w-full bg-[#F8FAFC] border border-zinc-300 rounded-md px-3.5 py-2.5 text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#841716] font-mono text-xs"
               />
             </div>

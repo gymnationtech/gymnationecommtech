@@ -329,7 +329,7 @@ export default function TrainersPage() {
                     type="text"
                     required
                     {...register('name')}
-                    placeholder="Harshil Patil"
+                    placeholder="Harshal Patil"
                     className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-ivory focus:border-gn-maroon focus:outline-none"
                   />
                 </div>

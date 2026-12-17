@@ -278,7 +278,7 @@ export const CheckoutModal: React.FC = () => {
                   <input
                     type="text"
                     required
-                    placeholder="E.G. HARSHIL PATEL"
+                    placeholder="E.G. HARSHAL PATIL"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     className="w-full bg-gn-black border border-gn-border p-2.5 uppercase text-gn-ivory focus:outline-none focus:border-gn-gold"
@@ -301,7 +301,7 @@ export const CheckoutModal: React.FC = () => {
                   <input
                     type="email"
                     required
-                    placeholder="harshil@gmail.com"
+                    placeholder="harshal@gmail.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="w-full bg-gn-black border border-gn-border p-2.5 text-gn-ivory focus:outline-none focus:border-gn-gold"
