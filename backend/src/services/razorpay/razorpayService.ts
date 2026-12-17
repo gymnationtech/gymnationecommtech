@@ -61,9 +61,17 @@ export const verifyRazorpaySignature = (params: {
   razorpaySignature: string;
 }): boolean => {
   const { razorpayOrderId, razorpayPaymentId, razorpaySignature } = params;
+  if (!razorpayOrderId || !razorpayPaymentId || !razorpaySignature) {
+    return false;
+  }
 
-  // Simulator check for development
-  if (razorpayOrderId.startsWith('order_sim_') && razorpaySignature.startsWith('sig_sim_')) {
+  // Simulator check strictly restricted to non-production when live keys are absent
+  if (
+    env.NODE_ENV !== 'production' &&
+    !razorpayClient &&
+    razorpayOrderId.startsWith('order_sim_') &&
+    razorpaySignature.startsWith('sig_sim_')
+  ) {
     return true;
   }
 

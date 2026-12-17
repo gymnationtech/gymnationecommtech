@@ -105,13 +105,16 @@ export const createOrderEndpoint = async (req: AuthenticatedCustomerRequest, res
         },
       });
 
-      // If COD, decrement stock immediately
+      // If COD, decrement stock atomically (prevents negative-stock race condition)
       if (paymentMethod === PaymentMethod.COD) {
         for (const i of calculation.items) {
-          await tx.productVariant.update({
-            where: { id: i.variantId },
+          const updatedStock = await tx.productVariant.updateMany({
+            where: { id: i.variantId, stock: { gte: i.qty } },
             data: { stock: { decrement: i.qty } },
           });
+          if (updatedStock.count === 0) {
+            throw new AppError(`Stock for "${i.productName} - ${i.variantLabel}" is no longer available`, 400);
+          }
         }
       }
 
@@ -216,6 +219,14 @@ export const verifyPaymentEndpoint = async (req: Request, res: Response, next: N
       return sendSuccess(res, { orderNumber: order.orderNumber, status: 'PAID' }, 'Payment already verified');
     }
 
+    // Bind verification to the exact Razorpay Order ID & amount created by our server
+    const matchingPayment = order.payments.find(
+      (p) => p.razorpayOrderId === razorpayOrderId && p.amount === order.total
+    );
+    if (!matchingPayment) {
+      throw new AppError('Razorpay order mismatch. Possible tampering attempt.', 400);
+    }
+
     // Verify HMAC SHA256 signature
     const isValid = verifyRazorpaySignature({
       razorpayOrderId,
@@ -227,21 +238,11 @@ export const verifyPaymentEndpoint = async (req: Request, res: Response, next: N
       throw new AppError('Payment signature verification failed. Possible fraud attempt.', 400);
     }
 
-    // Atomic stock decrement and order marking
-    const updatedOrder = await prisma.$transaction(async (tx) => {
-      // 1. Decrement stock for each item
-      for (const item of order.items) {
-        if (item.variantId) {
-          await tx.productVariant.update({
-            where: { id: item.variantId },
-            data: { stock: { decrement: item.qty } },
-          });
-        }
-      }
-
-      // 2. Mark order as PAID & clear lock
-      const ord = await tx.order.update({
-        where: { id: order.id },
+    // Atomic claim + stock decrement (prevents concurrent double-verify race condition)
+    const txResult = await prisma.$transaction(async (tx) => {
+      // 1. Atomically claim order as PAID only if not already PAID
+      const claimed = await tx.order.updateMany({
+        where: { id: order.id, paymentStatus: { not: PaymentStatus.PAID } },
         data: {
           status: OrderStatus.PAID,
           paymentStatus: PaymentStatus.PAID,
@@ -249,9 +250,23 @@ export const verifyPaymentEndpoint = async (req: Request, res: Response, next: N
         },
       });
 
+      if (claimed.count === 0) {
+        return { alreadyProcessed: true as const, ord: order };
+      }
+
+      // 2. Decrement stock atomically for each item
+      for (const item of order.items) {
+        if (item.variantId) {
+          await tx.productVariant.updateMany({
+            where: { id: item.variantId, stock: { gte: item.qty } },
+            data: { stock: { decrement: item.qty } },
+          });
+        }
+      }
+
       // 3. Update payment record
       await tx.payment.updateMany({
-        where: { orderId: order.id },
+        where: { orderId: order.id, razorpayOrderId },
         data: {
           status: 'CAPTURED',
           razorpayPaymentId,
@@ -268,8 +283,14 @@ export const verifyPaymentEndpoint = async (req: Request, res: Response, next: N
         });
       }
 
-      return ord;
+      const ord = await tx.order.findUniqueOrThrow({ where: { id: order.id } });
+      return { alreadyProcessed: false as const, ord };
     });
+
+    if (txResult.alreadyProcessed) {
+      return sendSuccess(res, { orderNumber: order.orderNumber, status: 'PAID' }, 'Payment already verified');
+    }
+    const updatedOrder = txResult.ord;
 
     logger.info(`Order ${order.orderNumber} successfully marked PAID with payment ID ${razorpayPaymentId}`);
 

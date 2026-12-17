@@ -94,6 +94,20 @@ export const verifyMembershipPayment = async (
       return;
     }
 
+    if (purchase.paymentId && purchase.paymentId.startsWith('pay_')) {
+      res.json({
+        success: true,
+        message: 'Membership already verified.',
+        data: purchase,
+      });
+      return;
+    }
+
+    if (!purchase.paymentId || purchase.paymentId !== razorpayOrderId) {
+      res.status(400).json({ success: false, message: 'Razorpay order mismatch. Possible tampering attempt.' });
+      return;
+    }
+
     const isValid = verifyRazorpaySignature({
       razorpayOrderId,
       razorpayPaymentId,
