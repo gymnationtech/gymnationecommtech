@@ -18,11 +18,13 @@ interface Trainer {
 interface AboutSectionProps {
   showMilestones?: boolean;
   showCoaches?: boolean;
+  compactTop?: boolean;
 }
 
 export const AboutSection: React.FC<AboutSectionProps> = ({
   showMilestones = false,
   showCoaches = true,
+  compactTop = false,
 }) => {
   const milestones = [
     { year: '2016', title: 'FOUNDATION', desc: 'First training floor launched in Adajan, Surat.' },
@@ -47,8 +49,13 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
   }, [showCoaches]);
 
   return (
-    <section id="about" className="py-20 px-6 lg:px-16 bg-gn-surface border-b border-gn-border overflow-hidden">
-      <div className="max-w-7xl mx-auto space-y-16">
+    <section
+      id="about"
+      className={`px-4 sm:px-6 lg:px-16 bg-gn-surface border-b border-gn-border overflow-hidden ${
+        compactTop ? 'pt-5 pb-12 sm:pb-16' : 'py-16 sm:py-20'
+      }`}
+    >
+      <div className={`max-w-7xl mx-auto ${compactTop ? 'space-y-10 sm:space-y-14' : 'space-y-16'}`}>
         {/* Header */}
         <ScrollReveal effect="fade-up">
           <div className="max-w-3xl space-y-3">

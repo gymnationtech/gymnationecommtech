@@ -57,7 +57,7 @@ export const TestimonialSection: React.FC<TestimonialSectionProps> = ({
   if (testimonials.length === 0) return null;
 
   return (
-    <section id="testimonials" className={`px-6 lg:px-16 bg-gn-surface border-b border-gn-border overflow-hidden ${showHeader ? 'py-20' : 'pt-4 pb-20'}`}>
+    <section id="testimonials" className={`px-4 sm:px-6 lg:px-16 bg-gn-surface border-b border-gn-border overflow-hidden ${showHeader ? 'py-16 sm:py-20' : 'pt-4 pb-12 sm:pb-16'}`}>
       <div className="max-w-7xl mx-auto space-y-12">
         {/* Header - Hidden when showHeader is false to avoid duplicate heading below overlay banner */}
         {showHeader && (

@@ -19,7 +19,7 @@ export default function TestimonialsPage() {
         breadcrumbLabel="Athlete Testimonials"
       />
 
-      <div className="pb-8 pt-2">
+      <div>
         <TestimonialSection showHeader={false} />
       </div>
     </div>

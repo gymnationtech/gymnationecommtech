@@ -73,10 +73,10 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ showHeader = true, initi
   return (
     <section
       id="faq"
-      className={`px-6 lg:px-16 bg-gn-black border-b border-gn-border overflow-hidden ${showHeader ? 'py-20' : 'pt-4 pb-20'
+      className={`px-4 sm:px-6 lg:px-16 bg-gn-black border-b border-gn-border overflow-hidden ${showHeader ? 'py-16 sm:py-20' : 'pt-4 pb-12 sm:pb-16'
         }`}
     >
-      <div className="max-w-4xl mx-auto space-y-10">
+      <div className="max-w-4xl mx-auto space-y-8 sm:space-y-10">
         {/* Header */}
         {showHeader && (
           <ScrollReveal effect="fade-up">

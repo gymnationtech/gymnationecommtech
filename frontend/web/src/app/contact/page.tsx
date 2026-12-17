@@ -20,7 +20,7 @@ export default function ContactPage() {
         breadcrumbLabel="Contact Desk"
       />
 
-      <div className="pb-8 pt-2">
+      <div>
         <ContactSection showHeader={false} />
       </div>
     </div>

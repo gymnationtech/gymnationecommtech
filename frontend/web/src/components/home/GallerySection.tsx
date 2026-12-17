@@ -53,7 +53,11 @@ const GALLERY_ITEMS: GalleryItem[] = [
 
 const CATEGORIES = ['ALL', 'EQUIPMENT', 'WORKOUTS', 'MEMBERS', 'EVENTS'] as const;
 
-export const GallerySection: React.FC = () => {
+interface GallerySectionProps {
+  showHeader?: boolean;
+}
+
+export const GallerySection: React.FC<GallerySectionProps> = ({ showHeader = true }) => {
   const [items, setItems] = useState<GalleryItem[]>([]);
   const [activeTab, setActiveTab] = useState<(typeof CATEGORIES)[number]>('ALL');
   const [lightboxItem, setLightboxItem] = useState<GalleryItem | null>(null);
@@ -97,19 +101,30 @@ export const GallerySection: React.FC = () => {
     : items.filter((item) => item.category === activeTab);
 
   return (
-    <section id="gallery" className="py-20 px-6 lg:px-16 bg-gn-surface border-b border-gn-border overflow-hidden">
-      <div className="max-w-7xl mx-auto space-y-10">
+    <section
+      id="gallery"
+      className={`px-4 sm:px-6 lg:px-16 bg-gn-surface border-b border-gn-border overflow-hidden ${
+        showHeader ? 'py-16 sm:py-20' : 'pt-5 pb-12 sm:pb-16'
+      }`}
+    >
+      <div className={`max-w-7xl mx-auto ${showHeader ? 'space-y-10' : 'space-y-6'}`}>
         {/* Header with Category Filter Buttons */}
         <ScrollReveal effect="fade-up">
-          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 border-b border-gn-border pb-6">
-            <div>
-              <div className="text-xs font-mono uppercase tracking-widest text-gn-gold">
-                FACILITY & TRAINING ATMOSPHERE
+          <div
+            className={`flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-6 border-b border-gn-border pb-5 ${
+              showHeader ? 'sm:justify-between' : 'sm:justify-center'
+            }`}
+          >
+            {showHeader && (
+              <div>
+                <div className="text-xs font-mono uppercase tracking-widest text-gn-gold">
+                  FACILITY & TRAINING ATMOSPHERE
+                </div>
+                <h2 className="font-heading text-4xl sm:text-6xl font-bold uppercase tracking-wide text-gn-ivory mt-1">
+                  OUR <span className="font-accent text-5xl sm:text-7xl text-gn-gold lowercase select-none">Gallery</span>
+                </h2>
               </div>
-              <h2 className="font-heading text-4xl sm:text-6xl font-bold uppercase tracking-wide text-gn-ivory mt-1">
-                OUR <span className="font-accent text-5xl sm:text-7xl text-gn-gold lowercase select-none">Gallery</span>
-              </h2>
-            </div>
+            )}
 
             {/* Filter Tabs */}
             <div className="flex flex-wrap items-center gap-1.5">

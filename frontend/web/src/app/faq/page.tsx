@@ -19,7 +19,7 @@ export default function FaqPage() {
         breadcrumbLabel="FAQ Desk"
       />
 
-      <div className="pb-8 pt-2">
+      <div>
         <FaqSection showHeader={false} />
       </div>
     </div>

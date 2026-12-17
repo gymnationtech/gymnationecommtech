@@ -210,7 +210,7 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({
   }
 
   return (
-    <section id="membership" className={`px-6 lg:px-16 bg-gn-black border-b border-gn-border ${showHeader ? 'py-20' : 'pt-4 pb-8'}`}>
+    <section id="membership" className={`px-4 sm:px-6 lg:px-16 bg-gn-black border-b border-gn-border ${showHeader ? 'py-16 sm:py-20' : 'pt-4 pb-10 sm:pb-12'}`}>
       <div className={`max-w-7xl mx-auto ${showHeader ? 'space-y-12' : 'space-y-8'}`}>
         {/* Header (Omitted when showHeader is false to avoid duplicate heading below overlay banner) */}
         {showHeader && (

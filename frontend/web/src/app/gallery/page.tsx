@@ -19,8 +19,8 @@ export default function GalleryPage() {
         breadcrumbLabel="Facility Gallery"
       />
 
-      <div className="py-6">
-        <GallerySection />
+      <div>
+        <GallerySection showHeader={false} />
       </div>
     </div>
   );

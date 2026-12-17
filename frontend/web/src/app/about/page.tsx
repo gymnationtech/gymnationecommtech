@@ -19,8 +19,8 @@ export default function AboutPage() {
         breadcrumbLabel="About Us"
       />
 
-      <div className="py-6">
-        <AboutSection showMilestones={true} />
+      <div>
+        <AboutSection showMilestones={true} compactTop={true} />
       </div>
     </div>
   );

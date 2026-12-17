@@ -86,10 +86,10 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ showHeader = tru
   return (
     <section
       id="contact"
-      className={`px-6 lg:px-16 bg-gn-surface border-b border-gn-border ${showHeader ? 'py-16 sm:py-20' : 'pt-4 pb-16 sm:pb-20'
+      className={`px-4 sm:px-6 lg:px-16 bg-gn-surface border-b border-gn-border ${showHeader ? 'py-16 sm:py-20' : 'pt-4 pb-12 sm:pb-16'
         }`}
     >
-      <div className="max-w-7xl mx-auto space-y-12">
+      <div className="max-w-7xl mx-auto space-y-8 sm:space-y-12">
         {/* Header */}
         {showHeader && (
           <ScrollReveal effect="fade-up">
