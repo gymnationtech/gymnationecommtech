@@ -397,18 +397,18 @@ export default function OrdersPage() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 bg-gn-surface p-4 border border-gn-border">
-        <form onSubmit={handleSearchSubmit} className="md:col-span-3 flex gap-2">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-3 bg-gn-surface p-3.5 border border-gn-border">
+        <form onSubmit={handleSearchSubmit} className="md:col-span-8 flex gap-2">
           <input
             type="text"
             placeholder="SEARCH BY ORDER #, CUSTOMER NAME, EMAIL, PHONE..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="flex-1 bg-gn-black border border-gn-border px-3 py-2 text-xs font-mono uppercase text-gn-ivory placeholder-zinc-600 focus:outline-none focus:border-gn-gold"
+            className="flex-1 min-w-0 bg-gn-black border border-gn-border px-3 py-2 text-xs font-mono uppercase text-gn-ivory placeholder-zinc-600 focus:outline-none focus:border-gn-gold"
           />
           <button
             type="submit"
-            className="px-5 py-2 bg-gn-maroon hover:bg-gn-maroon/80 text-gn-ivory font-heading font-bold text-sm tracking-wider uppercase transition-colors"
+            className="px-4 py-2 bg-gn-maroon hover:bg-gn-maroon/80 text-gn-ivory font-heading font-bold text-xs tracking-wider uppercase transition-colors shrink-0"
           >
             SEARCH
           </button>
@@ -420,14 +420,14 @@ export default function OrdersPage() {
                 setPage(1);
                 fetchOrders();
               }}
-              className="px-3 py-2 border border-gn-border text-xs font-mono uppercase text-gn-muted hover:text-white"
+              className="px-3 py-2 border border-gn-border text-xs font-mono uppercase text-gn-muted hover:text-white shrink-0"
             >
               CLEAR
             </button>
           )}
         </form>
 
-        <div>
+        <div className="md:col-span-4">
           <select
             value={paymentMethodFilter}
             onChange={(e) => {
@@ -444,168 +444,240 @@ export default function OrdersPage() {
         </div>
       </div>
 
-      {/* Orders Table - Fits cleanly within screen on desktop, scrollable on small viewports */}
-      <div className="border border-gn-border bg-gn-surface overflow-x-auto">
-        <table className="w-full table-fixed min-w-[780px] xl:min-w-0 text-left border-collapse">
-          <thead>
-            <tr className="border-b border-gn-border bg-gn-black/80 text-[10px] font-mono uppercase tracking-wider text-gn-muted">
-              <th className="px-2.5 py-3 w-[13%]">ORDER #</th>
-              <th className="px-2 py-3 w-[11%]">DATE & TIME</th>
-              <th className="px-2 py-3 w-[15%]">CUSTOMER</th>
-              <th className="px-2 py-3 w-[17%]">ITEMS</th>
-              <th className="px-2 py-3 text-right w-[9%]">TOTAL</th>
-              <th className="px-2 py-3 text-center w-[9%]">PAYMENT</th>
-              <th className="px-2 py-3 text-center w-[10%]">FULFILLMENT</th>
-              <th className="px-2 py-3 text-center w-[16%]">ACTIONS</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gn-border text-xs">
-            {loading ? (
-              <tr>
-                <td colSpan={8} className="p-12 text-center text-gn-muted font-mono uppercase tracking-widest">
-                  FETCHING ORDERS FROM DATABASE...
-                </td>
-              </tr>
-            ) : orders.length === 0 ? (
-              <tr>
-                <td colSpan={8} className="p-12 text-center text-gn-muted font-mono uppercase tracking-widest">
-                  NO ORDERS MATCHING THE CURRENT FILTERS.
-                </td>
-              </tr>
-            ) : (
-              orders.map((o) => {
-                const customerName = o.shippingAddress?.name || o.customer?.name || 'Guest Customer';
-                const customerContact = o.shippingAddress?.phone || o.customer?.phone || o.guestPhone || o.guestEmail || '-';
-                const d = new Date(o.createdAt);
-                const datePart = d.toLocaleDateString('en-IN', {
-                  day: '2-digit',
-                  month: 'short',
-                  year: 'numeric',
-                });
-                const timePart = d.toLocaleTimeString('en-IN', {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                  hour12: true,
-                });
-                const firstItem = o.items[0]?.nameSnapshot || 'Item';
-                const moreCount = o.items.length - 1;
-
-                return (
-                  <tr key={o.id} className="hover:bg-gn-black/40 transition-colors">
-                    {/* Order Number & AWB */}
-                    <td className="px-3 py-3 overflow-hidden">
-                      <Link
-                        href={`/orders/${o.id}`}
-                        className="font-mono font-bold text-xs text-gn-ivory hover:text-gn-gold transition-colors tracking-wider truncate block"
-                        title={o.orderNumber}
-                      >
+      {/* Orders Container (Mobile Cards + Clean Fit-to-Page Desktop Table) */}
+      <div className="border border-gn-border bg-gn-surface">
+        {/* Mobile / Tablet Card View */}
+        <div className="lg:hidden divide-y divide-gn-border">
+          {loading ? (
+            <div className="p-8 text-center text-gn-muted font-mono uppercase text-xs tracking-widest">
+              FETCHING ORDERS FROM DATABASE...
+            </div>
+          ) : orders.length === 0 ? (
+            <div className="p-8 text-center text-gn-muted font-mono uppercase text-xs tracking-widest">
+              NO ORDERS MATCHING THE CURRENT FILTERS.
+            </div>
+          ) : (
+            orders.map((o) => {
+              const customerName = o.shippingAddress?.name || o.customer?.name || 'Guest Customer';
+              const customerContact = o.shippingAddress?.phone || o.customer?.phone || o.guestPhone || o.guestEmail || '-';
+              const d = new Date(o.createdAt);
+              const datePart = d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+              const firstItem = o.items[0]?.nameSnapshot || 'Item';
+              const moreCount = o.items.length - 1;
+              return (
+                <div key={o.id} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <Link href={`/orders/${o.id}`} className="font-mono font-bold text-xs text-gn-ivory hover:text-gn-gold">
                         {o.orderNumber}
                       </Link>
-                      {o.shipment?.awb && (
-                        <div className="text-[10px] font-mono text-gn-gold truncate mt-0.5" title={`AWB: ${o.shipment.awb}`}>
-                          AWB: {o.shipment.awb}
-                        </div>
-                      )}
-                    </td>
-
-                    {/* Date & Time (Stacked to save width) */}
-                    <td className="px-2.5 py-3 font-mono text-[11px] overflow-hidden">
-                      <div className="text-zinc-300 font-medium whitespace-nowrap">{datePart}</div>
-                      <div className="text-[10px] text-zinc-500 mt-0.5 whitespace-nowrap">{timePart}</div>
-                    </td>
-
-                    {/* Customer */}
-                    <td className="px-2.5 py-3 overflow-hidden">
-                      <div className="font-bold text-gn-ivory uppercase truncate text-xs" title={customerName}>
-                        {customerName}
-                      </div>
-                      <div className="text-[11px] font-mono text-zinc-400 truncate mt-0.5" title={customerContact}>
-                        {customerContact}
-                      </div>
-                      {o.shippingAddress?.city && (
-                        <div className="text-[10px] font-mono text-zinc-500 uppercase truncate mt-0.5">
-                          {o.shippingAddress.city}, {o.shippingAddress.state}
-                        </div>
-                      )}
-                    </td>
-
-                    {/* Items */}
-                    <td className="px-2.5 py-3 overflow-hidden">
-                      <div className="text-gn-ivory truncate font-medium text-xs" title={firstItem}>
-                        {firstItem}
-                      </div>
-                      <div className="text-[10px] font-mono text-zinc-400 truncate mt-0.5">
-                        Qty: {o.items[0]?.qty || 1}
-                        {moreCount > 0 && <span className="text-gn-gold ml-1">+{moreCount} more</span>}
-                      </div>
-                    </td>
-
-                    {/* Total */}
-                    <td className="px-2.5 py-3 text-right overflow-hidden">
-                      <div className="font-heading font-extrabold text-sm text-gn-gold tracking-wider whitespace-nowrap">
+                      <div className="text-[11px] font-mono text-zinc-400 mt-0.5">{datePart}</div>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <div className="font-heading font-extrabold text-sm text-gn-gold">
                         ₹{(o.total / 100).toLocaleString('en-IN')}
                       </div>
-                      <div className="text-[10px] font-mono text-zinc-400 uppercase truncate mt-0.5">
-                        {o.paymentMethod}
-                      </div>
-                    </td>
-
-                    {/* Payment Badge */}
-                    <td className="px-2 py-3 text-center overflow-hidden">
-                      <span className={`inline-block px-2 py-0.5 text-[9px] font-mono uppercase tracking-wider border whitespace-nowrap ${getPaymentStatusBadge(o.paymentStatus)}`}>
-                        {o.paymentStatus}
-                      </span>
-                    </td>
-
-                    {/* Fulfillment Badge */}
-                    <td className="px-2 py-3 text-center overflow-hidden">
-                      <span className={`inline-block px-2 py-0.5 text-[9px] font-mono uppercase tracking-wider border whitespace-nowrap ${getStatusBadge(o.status)}`}>
+                      <div className="text-[10px] font-mono text-zinc-400 uppercase">{o.paymentMethod}</div>
+                    </div>
+                  </div>
+                  <div className="text-xs text-gn-ivory font-semibold uppercase truncate">
+                    {customerName} <span className="text-zinc-400 font-mono font-normal">({customerContact})</span>
+                  </div>
+                  <div className="text-xs text-zinc-300 truncate">
+                    {firstItem} {moreCount > 0 && <span className="text-gn-gold">+{moreCount} more</span>}
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className={`px-2 py-0.5 text-[9px] font-mono uppercase border ${getStatusBadge(o.status)}`}>
                         {o.status.replace(/_/g, ' ')}
                       </span>
-                      {o.shipment?.courierName && (
-                        <div className="text-[9px] font-mono text-zinc-500 truncate mt-0.5" title={o.shipment.courierName}>
-                          {o.shipment.courierName.split(' ')[0]}
-                        </div>
+                      <span className={`px-2 py-0.5 text-[9px] font-mono uppercase border ${getPaymentStatusBadge(o.paymentStatus)}`}>
+                        PAY: {o.paymentStatus}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      {!o.shipment?.awb && o.status !== 'CANCELLED' && o.paymentMethod !== 'STORE_PICKUP' && (
+                        <button
+                          type="button"
+                          disabled={dispatchingId === o.id}
+                          onClick={() => handleQuickDispatch(o.id, o.orderNumber)}
+                          className="px-2.5 py-1 bg-gn-gold text-gn-black text-[10px] font-mono uppercase font-bold"
+                        >
+                          {dispatchingId === o.id ? '...' : 'SHIP'}
+                        </button>
                       )}
-                    </td>
+                      <Link
+                        href={`/orders/${o.id}`}
+                        className="px-2.5 py-1 bg-gn-black border border-gn-border text-[10px] font-mono uppercase text-gn-ivory font-bold"
+                      >
+                        VIEW
+                      </Link>
+                      <a
+                        href={`${API_BASE_URL}/admin/orders/${o.id}/invoice`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-2.5 py-1 bg-gn-black border border-gn-border text-[10px] font-mono uppercase text-zinc-300 font-bold"
+                      >
+                        BILL
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
 
-                    {/* Actions */}
-                    <td className="px-2 py-3 text-center">
-                      <div className="flex items-center justify-center gap-1 whitespace-nowrap">
-                        {!o.shipment?.awb && o.status !== 'CANCELLED' && o.paymentMethod !== 'STORE_PICKUP' && (
-                          <button
-                            type="button"
-                            disabled={dispatchingId === o.id}
-                            onClick={() => handleQuickDispatch(o.id, o.orderNumber)}
-                            className="px-2 py-1 bg-gn-gold text-gn-black text-[10px] font-mono uppercase tracking-wider hover:bg-gn-ivory transition-colors font-bold disabled:opacity-50"
-                            title="Create Shiprocket Order & Dispatch"
-                          >
-                            {dispatchingId === o.id ? '...' : 'SHIP'}
-                          </button>
-                        )}
+        {/* Desktop Fit-to-Page 6-Column Table (Zero Horizontal Overflow or Overlap) */}
+        <div className="hidden lg:block w-full overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-gn-border bg-gn-black/80 text-[10px] font-mono uppercase tracking-wider text-gn-muted">
+                <th className="px-3 py-3 whitespace-nowrap">ORDER &amp; DATE</th>
+                <th className="px-3 py-3">CUSTOMER</th>
+                <th className="px-3 py-3">ITEMS</th>
+                <th className="px-3 py-3 text-right whitespace-nowrap">TOTAL</th>
+                <th className="px-3 py-3 text-center whitespace-nowrap">STATUS</th>
+                <th className="px-3 py-3 text-right whitespace-nowrap">ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gn-border text-xs">
+              {loading ? (
+                <tr>
+                  <td colSpan={6} className="p-12 text-center text-gn-muted font-mono uppercase tracking-widest">
+                    FETCHING ORDERS FROM DATABASE...
+                  </td>
+                </tr>
+              ) : orders.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="p-12 text-center text-gn-muted font-mono uppercase tracking-widest">
+                    NO ORDERS MATCHING THE CURRENT FILTERS.
+                  </td>
+                </tr>
+              ) : (
+                orders.map((o) => {
+                  const customerName = o.shippingAddress?.name || o.customer?.name || 'Guest Customer';
+                  const customerContact = o.shippingAddress?.phone || o.customer?.phone || o.guestPhone || o.guestEmail || '-';
+                  const d = new Date(o.createdAt);
+                  const datePart = d.toLocaleDateString('en-IN', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                  });
+                  const timePart = d.toLocaleTimeString('en-IN', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: true,
+                  });
+                  const firstItem = o.items[0]?.nameSnapshot || 'Item';
+                  const moreCount = o.items.length - 1;
+
+                  return (
+                    <tr key={o.id} className="hover:bg-gn-black/40 transition-colors align-middle">
+                      {/* Order Number, Date & AWB */}
+                      <td className="px-3 py-3 whitespace-nowrap">
                         <Link
                           href={`/orders/${o.id}`}
-                          className="px-2 py-1 bg-gn-black border border-gn-border text-[10px] font-mono uppercase tracking-wider text-gn-ivory hover:border-gn-gold hover:text-gn-gold transition-colors font-bold inline-block"
+                          className="font-mono font-bold text-xs text-gn-ivory hover:text-gn-gold transition-colors tracking-wide block"
                         >
-                          VIEW
+                          {o.orderNumber}
                         </Link>
-                        <a
-                          href={`${API_BASE_URL}/admin/orders/${o.id}/invoice`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="px-2 py-1 bg-gn-black border border-gn-border text-[10px] font-mono uppercase tracking-wider text-zinc-300 hover:text-white hover:border-gn-gold transition-colors inline-flex items-center font-bold"
-                          title="View / Print Tax Invoice Bill"
-                        >
-                          BILL
-                        </a>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
+                        <div className="text-[10px] font-mono text-zinc-400 mt-0.5">
+                          {datePart} &bull; {timePart}
+                        </div>
+                        {o.shipment?.awb && (
+                          <div className="text-[10px] font-mono text-gn-gold mt-0.5">
+                            AWB: {o.shipment.awb}
+                          </div>
+                        )}
+                      </td>
+
+                      {/* Customer */}
+                      <td className="px-3 py-3 max-w-[170px]">
+                        <div className="font-bold text-gn-ivory uppercase truncate text-xs" title={customerName}>
+                          {customerName}
+                        </div>
+                        <div className="text-[11px] font-mono text-zinc-400 truncate mt-0.5" title={customerContact}>
+                          {customerContact}
+                        </div>
+                        {o.shippingAddress?.city && (
+                          <div className="text-[10px] font-mono text-zinc-500 uppercase truncate mt-0.5">
+                            {o.shippingAddress.city}, {o.shippingAddress.state}
+                          </div>
+                        )}
+                      </td>
+
+                      {/* Items */}
+                      <td className="px-3 py-3 max-w-[200px]">
+                        <div className="text-gn-ivory truncate font-medium text-xs" title={firstItem}>
+                          {firstItem}
+                        </div>
+                        <div className="text-[10px] font-mono text-zinc-400 mt-0.5">
+                          Qty: {o.items[0]?.qty || 1}
+                          {moreCount > 0 && <span className="text-gn-gold ml-1">+{moreCount} more</span>}
+                        </div>
+                      </td>
+
+                      {/* Total */}
+                      <td className="px-3 py-3 text-right whitespace-nowrap">
+                        <div className="font-heading font-extrabold text-sm text-gn-gold tracking-wider">
+                          ₹{(o.total / 100).toLocaleString('en-IN')}
+                        </div>
+                        <div className="text-[10px] font-mono text-zinc-400 uppercase mt-0.5">
+                          {o.paymentMethod}
+                        </div>
+                      </td>
+
+                      {/* Combined Fulfillment & Payment Status */}
+                      <td className="px-3 py-3 text-center whitespace-nowrap">
+                        <div className="flex flex-col items-center gap-1">
+                          <span className={`inline-block px-2 py-0.5 text-[9px] font-mono uppercase tracking-wider border ${getStatusBadge(o.status)}`}>
+                            {o.status.replace(/_/g, ' ')}
+                          </span>
+                          <span className={`inline-block px-2 py-0.5 text-[9px] font-mono uppercase tracking-wider border ${getPaymentStatusBadge(o.paymentStatus)}`}>
+                            PAY: {o.paymentStatus}
+                          </span>
+                        </div>
+                      </td>
+
+                      {/* Main Actions (SHIP / VIEW / BILL) */}
+                      <td className="px-3 py-3 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          {!o.shipment?.awb && o.status !== 'CANCELLED' && o.paymentMethod !== 'STORE_PICKUP' && (
+                            <button
+                              type="button"
+                              disabled={dispatchingId === o.id}
+                              onClick={() => handleQuickDispatch(o.id, o.orderNumber)}
+                              className="px-2.5 py-1 bg-gn-gold text-gn-black text-[10px] font-mono uppercase tracking-wider hover:bg-gn-ivory transition-colors font-bold disabled:opacity-50"
+                              title="Create Shiprocket Order & Dispatch"
+                            >
+                              {dispatchingId === o.id ? '...' : 'SHIP'}
+                            </button>
+                          )}
+                          <Link
+                            href={`/orders/${o.id}`}
+                            className="px-2.5 py-1 bg-gn-black border border-gn-border text-[10px] font-mono uppercase tracking-wider text-gn-ivory hover:border-gn-gold hover:text-gn-gold transition-colors font-bold inline-block"
+                          >
+                            VIEW
+                          </Link>
+                          <a
+                            href={`${API_BASE_URL}/admin/orders/${o.id}/invoice`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-2.5 py-1 bg-gn-black border border-gn-border text-[10px] font-mono uppercase tracking-wider text-zinc-300 hover:text-white hover:border-gn-gold transition-colors inline-flex items-center font-bold"
+                            title="View / Print Tax Invoice Bill"
+                          >
+                            BILL
+                          </a>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
 
         {/* Pagination Bar */}
         {totalPages > 1 && (
