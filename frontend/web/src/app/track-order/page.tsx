@@ -52,6 +52,11 @@ interface TrackedOrder {
     trackingUrl?: string;
     status?: string;
   } | null;
+  liveTracking?: {
+    etd?: string | null;
+    currentStatus?: string | null;
+    activities?: Array<{ date?: string; activity?: string; location?: string }>;
+  } | null;
   timeline?: TimelineStage[];
 }
 
@@ -220,30 +225,56 @@ function TrackOrderContent() {
               </div>
             )}
 
-            {/* Courier & AWB Banner */}
+            {/* Courier, ETD & AWB Banner */}
             {(trackedOrder.shipment?.awb || trackedOrder.shipment?.awbCode) ? (
-              <div className="p-4 rounded-lg bg-[#F8FAFC] border border-zinc-200 flex flex-wrap items-center justify-between gap-3">
-                <div className="text-xs space-y-1">
-                  <div>
-                    <span className="text-zinc-500">Courier Partner: </span>
-                    <strong className="text-zinc-900">{trackedOrder.shipment.courierName || 'Express Courier'}</strong>
+              <div className="space-y-4">
+                <div className="p-4 rounded-lg bg-[#F8FAFC] border border-zinc-200 flex flex-wrap items-center justify-between gap-3">
+                  <div className="text-xs space-y-1">
+                    <div>
+                      <span className="text-zinc-500">Courier Partner: </span>
+                      <strong className="text-zinc-900">{trackedOrder.shipment.courierName || 'Express Courier'}</strong>
+                    </div>
+                    <div>
+                      <span className="text-zinc-500">AWB Tracking No: </span>
+                      <strong className="text-[#841716]">
+                        {trackedOrder.shipment.awb || trackedOrder.shipment.awbCode}
+                      </strong>
+                    </div>
+                    {trackedOrder.liveTracking?.etd && (
+                      <div>
+                        <span className="text-zinc-500">Estimated Delivery Date: </span>
+                        <strong className="text-emerald-700">{trackedOrder.liveTracking.etd}</strong>
+                      </div>
+                    )}
                   </div>
-                  <div>
-                    <span className="text-zinc-500">AWB Tracking No: </span>
-                    <strong className="text-[#841716]">
-                      {trackedOrder.shipment.awb || trackedOrder.shipment.awbCode}
-                    </strong>
-                  </div>
+                  {trackedOrder.shipment.trackingUrl && (
+                    <a
+                      href={trackedOrder.shipment.trackingUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-4 py-2 rounded-md bg-[#841716] hover:bg-[#6B1211] text-white text-xs font-bold uppercase tracking-wider transition-colors"
+                    >
+                      Live Courier Tracking &rarr;
+                    </a>
+                  )}
                 </div>
-                {trackedOrder.shipment.trackingUrl && (
-                  <a
-                    href={trackedOrder.shipment.trackingUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-4 py-2 rounded-md bg-[#841716] hover:bg-[#6B1211] text-white text-xs font-bold uppercase tracking-wider transition-colors"
-                  >
-                    Live Courier Tracking &rarr;
-                  </a>
+
+                {trackedOrder.liveTracking?.activities && trackedOrder.liveTracking.activities.length > 0 && (
+                  <div className="p-4 rounded-lg border border-zinc-200 bg-white space-y-2.5">
+                    <div className="text-xs font-bold uppercase tracking-wider text-zinc-700">
+                      Live Courier Scan History
+                    </div>
+                    <div className="space-y-2 border-l-2 border-[#841716]/30 pl-3.5">
+                      {trackedOrder.liveTracking.activities.map((act, idx) => (
+                        <div key={idx} className="text-xs space-y-0.5">
+                          <div className="font-semibold text-zinc-900">{act.activity}</div>
+                          <div className="text-[11px] text-zinc-500">
+                            {[act.location, act.date].filter(Boolean).join(' • ')}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 )}
               </div>
             ) : (

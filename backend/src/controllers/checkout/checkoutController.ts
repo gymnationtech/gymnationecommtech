@@ -7,6 +7,7 @@ import {
   verifyRazorpaySignature,
   verifyRazorpayWebhookSignature,
 } from '../../services/razorpay/razorpayService.js';
+import { trackShiprocketAwb } from '../../services/shipping/shiprocketService.js';
 import { env } from '../../config/env.js';
 import { logger } from '../../utils/logger.js';
 import { sendOrderConfirmationEmail } from '../../utils/mailer.js';
@@ -491,6 +492,44 @@ export const trackOrderEndpoint = async (req: Request, res: Response, next: Next
       },
     ];
 
+    // Fetch live Shiprocket ETD & scan activities if real AWB exists
+    let liveTracking: {
+      etd: string | null;
+      currentStatus: string | null;
+      activities: Array<{ date?: string; activity?: string; location?: string }>;
+    } | null = null;
+
+    if (order.shipment?.awb && !order.shipment.awb.startsWith('AWB')) {
+      try {
+        const trackingData = await trackShiprocketAwb(order.shipment.awb);
+        if (trackingData) {
+          const trackList = Array.isArray(trackingData.shipment_track_activities)
+            ? trackingData.shipment_track_activities
+            : Array.isArray(trackingData.shipment_track)
+              ? trackingData.shipment_track
+              : [];
+          const etdRaw =
+            trackingData.etd ||
+            trackingData.shipment_track?.[0]?.edd ||
+            null;
+          liveTracking = {
+            etd: etdRaw ? String(etdRaw) : null,
+            currentStatus:
+              trackingData.shipment_track?.[0]?.current_status ||
+              order.shipment.status ||
+              null,
+            activities: trackList.slice(0, 8).map((a: any) => ({
+              date: a.date || a['sr-status-label'] || undefined,
+              activity: a.activity || a.current_status || '',
+              location: a.location || '',
+            })),
+          };
+        }
+      } catch {
+        // Non-blocking: return order tracking even if Shiprocket live API times out
+      }
+    }
+
     return sendSuccess(
       res,
       {
@@ -505,6 +544,7 @@ export const trackOrderEndpoint = async (req: Request, res: Response, next: Next
         items: order.items,
         shippingAddress: order.shippingAddress,
         shipment: order.shipment,
+        liveTracking,
         timeline: stages,
       },
       'Order tracking details retrieved'
