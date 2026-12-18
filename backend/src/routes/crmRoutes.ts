@@ -24,6 +24,7 @@ import {
 } from '../controllers/crm/membershipController.js';
 import { listAdminAuditLogs } from '../controllers/admin/auditLogController.js';
 import { getAdminDashboardMetrics } from '../controllers/admin/dashboardController.js';
+import { listAdminCustomers } from '../controllers/crm/customerAdminController.js';
 import { requireAdminAuth, requireRole } from '../middlewares/authMiddleware.js';
 import { validateBody } from '../middlewares/validate.js';
 import { sensitiveOpsRateLimiter } from '../middlewares/security.js';
@@ -53,6 +54,9 @@ const managerGuard = [requireAdminAuth, requireRole(AdminRole.SUPER_ADMIN, Admin
 
 // Dashboard Metrics
 crmRouter.get('/admin/dashboard', ...staffGuard, getAdminDashboardMetrics);
+
+// Registered Customers
+crmRouter.get('/admin/customers', ...staffGuard, listAdminCustomers);
 
 // Leads Management
 crmRouter.get('/admin/leads', ...staffGuard, listAdminLeads);
