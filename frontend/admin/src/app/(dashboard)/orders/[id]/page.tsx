@@ -324,7 +324,7 @@ export default function OrderDetailPage() {
         {/* Action Buttons Toolbar */}
         <div className="flex flex-wrap items-center gap-2">
           <a
-            href={`http://localhost:5000/api/v1/admin/orders/${order.id}/invoice`}
+            href={`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1'}/admin/orders/${order.id}/invoice`}
             target="_blank"
             rel="noopener noreferrer"
             className="px-4 py-2 bg-gn-black border border-gn-border text-xs font-mono uppercase tracking-wider text-gn-ivory hover:border-gn-gold hover:text-gn-gold transition-colors"

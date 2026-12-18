@@ -743,6 +743,14 @@ export const generateOrderInvoiceHtml = async (
     const shippingFee = (order.shippingFee / 100).toFixed(2);
     const total = (order.total / 100).toFixed(2);
 
+    const escapeHtml = (val: unknown): string =>
+      String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
     const itemsRows = order.items
       .map((item: any, idx: number) => {
         const itemTaxable = (item.priceSnapshot * item.qty) / (1 + item.gstRate / 100);
@@ -756,8 +764,8 @@ export const generateOrderInvoiceHtml = async (
           <tr style="border-bottom: 1px solid #E2E8F0;">
             <td style="padding: 12px 10px; text-align: center; color: #64748B;">${idx + 1}</td>
             <td style="padding: 12px 10px; color: #0F172A; font-weight: 600;">
-              ${item.nameSnapshot}
-              <div style="font-size: 11px; color: #64748B; font-family: monospace; margin-top: 2px;">SKU: ${item.skuSnapshot}</div>
+              ${escapeHtml(item.nameSnapshot)}
+              <div style="font-size: 11px; color: #64748B; font-family: monospace; margin-top: 2px;">SKU: ${escapeHtml(item.skuSnapshot)}</div>
             </td>
             <td style="padding: 12px 10px; text-align: center; color: #475569; font-family: monospace;">21069099</td>
             <td style="padding: 12px 10px; text-align: center; color: #0F172A; font-weight: 600;">${item.qty}</td>

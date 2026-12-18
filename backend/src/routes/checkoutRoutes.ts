@@ -50,6 +50,7 @@ checkoutRouter.post(
 
 checkoutRouter.post(
   '/checkout/verify-payment',
+  sensitiveOpsRateLimiter,
   validateBody(verifyPaymentSchema),
   verifyPaymentEndpoint
 );
@@ -58,7 +59,7 @@ checkoutRouter.post(
 checkoutRouter.post('/webhooks/razorpay', razorpayWebhookEndpoint);
 
 // Public Order Tracking & Customer Orders
-checkoutRouter.get('/orders/track', trackOrderEndpoint);
+checkoutRouter.get('/orders/track', sensitiveOpsRateLimiter, trackOrderEndpoint);
 checkoutRouter.get('/orders/my-orders', requireCustomerAuth, getMyOrdersEndpoint);
 
 // ================= LOGGED-IN CUSTOMER CART ROUTES =================

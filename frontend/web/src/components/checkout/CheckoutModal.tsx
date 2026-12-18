@@ -241,7 +241,7 @@ export const CheckoutModal: React.FC = () => {
             </p>
             <div className="pt-4 flex justify-center gap-3">
               <a
-                href={`http://localhost:5000/api/v1/admin/orders/${confirmedOrder.id}/invoice`}
+                href={`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1'}/orders/${confirmedOrder.id}/invoice`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-5 py-2.5 bg-gn-black border border-gn-border text-xs text-gn-ivory hover:border-gn-gold uppercase"

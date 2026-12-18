@@ -87,7 +87,7 @@ export const createApp = (): Express => {
   // Keep raw body for webhook signature verification; limit JSON payload to 2mb to block memory DoS
   app.use(
     express.json({
-      limit: '15mb',
+      limit: '2mb',
       verify: (req: any, res, buf) => {
         if (req.originalUrl?.includes('/webhooks')) {
           req.rawBody = buf;
@@ -95,15 +95,11 @@ export const createApp = (): Express => {
       },
     })
   );
-  app.use(express.urlencoded({ extended: true, limit: '15mb' }));
+  app.use(express.urlencoded({ extended: true, limit: '2mb' }));
   app.use(cookieParser());
 
   // Deep recursive sanitization against XSS, script injection, and Prototype Pollution
   app.use(sanitizeInputs);
-
-  // 6. Static files (logo and videos in workspace root)
-  const workspaceRoot = path.resolve(process.cwd(), '..');
-  app.use(express.static(workspaceRoot));
 
   // 7. Root Welcome & Health Check
   app.get('/', (_req, res) => {
