@@ -3,8 +3,8 @@ import { PageHeaderBanner } from '../../components/common/PageHeaderBanner';
 import { TestimonialSection } from '../../components/home/TestimonialSection';
 
 export const metadata = {
-  title: 'Real People Real Results – Testimonials | GymNation Surat',
-  description: 'Verified transformations and athlete reviews from GymNation Surat members across Bhatar, Vesu, and Adajan.',
+  title: 'Real People Real Results – Testimonials | Gymnation Surat',
+  description: 'Verified transformations and athlete reviews from Gymnation Surat members across Bhatar, Vesu, and Adajan.',
 };
 
 export default function TestimonialsPage() {

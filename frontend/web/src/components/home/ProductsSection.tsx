@@ -25,7 +25,7 @@ interface ProductItem {
 const FEATURED_PRODUCTS: ProductItem[] = [
   {
     id: 'prod_1',
-    name: 'GymNation 100% Whey Isolate 10 LB (4.5 KG Mega Tub)',
+    name: 'Gymnation 100% Whey Isolate 10 LB (4.5 KG Mega Tub)',
     slug: 'gold-standard-100-whey-protein',
     pricePaise: 749900,
     mrpPaise: 999900,
@@ -37,7 +37,7 @@ const FEATURED_PRODUCTS: ProductItem[] = [
   },
   {
     id: 'prod_2',
-    name: 'GymNation Micronized Creatine Monohydrate 500g',
+    name: 'Gymnation Micronized Creatine Monohydrate 500g',
     slug: 'micronized-creatine-monohydrate',
     pricePaise: 129900,
     mrpPaise: 179900,
@@ -49,7 +49,7 @@ const FEATURED_PRODUCTS: ProductItem[] = [
   },
   {
     id: 'prod_3',
-    name: 'GymNation 100% Whey Isolate 1 KG (Double Rich Chocolate)',
+    name: 'Gymnation 100% Whey Isolate 1 KG (Double Rich Chocolate)',
     slug: 'gold-standard-100-whey-protein',
     pricePaise: 349900,
     mrpPaise: 449900,
@@ -61,7 +61,7 @@ const FEATURED_PRODUCTS: ProductItem[] = [
   },
   {
     id: 'prod_4',
-    name: 'GymNation 200 Mesh Micronized Creatine 250g',
+    name: 'Gymnation 200 Mesh Micronized Creatine 250g',
     slug: 'micronized-creatine-monohydrate',
     pricePaise: 79900,
     mrpPaise: 119900,

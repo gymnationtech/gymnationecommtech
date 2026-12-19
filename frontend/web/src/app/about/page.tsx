@@ -3,8 +3,8 @@ import { PageHeaderBanner } from '../../components/common/PageHeaderBanner';
 import { AboutSection } from '../../components/home/AboutSection';
 
 export const metadata = {
-  title: 'Our Story – About Us | GymNation Bhatar, Surat',
-  description: 'Learn about GymNation Surat – established in 2016 at Bhatar. Our vision, mission, coaching philosophy, and elite bodybuilding coaches.',
+  title: 'Our Story – About Us | Gymnation Bhatar, Surat',
+  description: 'Learn about Gymnation Surat – established in 2016 at Bhatar. Our vision, mission, coaching philosophy, and elite bodybuilding coaches.',
 };
 
 export default function AboutPage() {

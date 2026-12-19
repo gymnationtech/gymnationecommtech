@@ -3,9 +3,9 @@ import Link from 'next/link';
 import { PageHeaderBanner } from '../../components/common/PageHeaderBanner';
 
 export const metadata = {
-  title: 'Refund & Cancellation Policy | GymNation – The Fitness Hub',
+  title: 'Refund & Cancellation Policy | Gymnation – The Fitness Hub',
   description:
-    'Learn about order cancellation, unopened supplement returns, damaged item replacements, and Razorpay refund timelines at GymNation.',
+    'Learn about order cancellation, unopened supplement returns, damaged item replacements, and Razorpay refund timelines at Gymnation.',
 };
 
 export default function RefundPolicyPage() {

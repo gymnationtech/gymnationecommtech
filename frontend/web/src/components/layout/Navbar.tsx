@@ -142,8 +142,8 @@ export const Navbar: React.FC = () => {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/gymnationlogo.png"
-                alt="GymNation"
-                className="h-10 sm:h-11 md:h-12 w-auto object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
+                alt="Gymnation"
+                className="h-12 sm:h-14 md:h-[58px] w-auto object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
               />
             </Link>
           </div>

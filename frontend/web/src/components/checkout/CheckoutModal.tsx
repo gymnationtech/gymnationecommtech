@@ -174,7 +174,7 @@ export const CheckoutModal: React.FC = () => {
         key: keyId,
         amount: razorpayOrder.amount,
         currency: 'INR',
-        name: 'GymNation – The Fitness Hub',
+        name: 'Gymnation – The Fitness Hub',
         description: `Order: ${order.orderNumber}`,
         image: '/gymnationlogo.png',
         order_id: razorpayOrder.id,

@@ -21,7 +21,7 @@ const mapHeroSlides = (raw?: any[]): HeroBannerSlide[] =>
     ? raw
       .map((s: any, idx: number) => ({
         id: s.id || `slide-${idx}`,
-        title: s.heading || 'GymNation Banner',
+        title: s.heading || 'Gymnation Banner',
         href: s.ctaPrimaryHref || '/products',
         imageUrl: s.bgMedia?.url || '',
       }))
@@ -88,7 +88,7 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ initialSlides }) => {
 
   if (loadingSlides) {
     return (
-      <section className="w-full bg-[#F8FAFC] border-b border-zinc-200 aspect-[16/6] max-h-[430px] xl:max-h-[470px] flex items-center justify-center animate-pulse">
+      <section className="w-full bg-[#F8FAFC] border-b border-zinc-200 aspect-[16/6] max-h-[415px] xl:max-h-[455px] flex items-center justify-center animate-pulse">
         <span className="text-xs font-sans text-zinc-400 tracking-wider uppercase">
           Loading Banners...
         </span>
@@ -140,7 +140,7 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ initialSlides }) => {
           <Link
             key={slide.id}
             href={slide.href}
-            className="block w-full shrink-0 relative overflow-hidden aspect-[16/7] sm:aspect-[16/6] max-h-[430px] xl:max-h-[470px] bg-white"
+            className="block w-full shrink-0 relative overflow-hidden aspect-[16/7] sm:aspect-[16/6] max-h-[415px] xl:max-h-[455px] bg-white"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img

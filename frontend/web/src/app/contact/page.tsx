@@ -3,9 +3,9 @@ import { PageHeaderBanner } from '../../components/common/PageHeaderBanner';
 import { ContactSection } from '../../components/home/ContactSection';
 
 export const metadata = {
-  title: 'Contact Us & Free Trial Pass | GymNation Bhatar, Surat',
+  title: 'Contact Us & Free Trial Pass | Gymnation Bhatar, Surat',
   description:
-    'Visit GymNation at 2nd floor, Sheetal Shopping Centre, Shop No. 1 to 7, Bhatar Rd, Athwa, Surat 395001. Call +91 85110 31349, +91 99049 99037, or +91 99049 99091.',
+    'Visit Gymnation at 2nd floor, Sheetal Shopping Centre, Shop No. 1 to 7, Bhatar Rd, Athwa, Surat 395001. Call +91 85110 31349, +91 99049 99037, or +91 99049 99091.',
 };
 
 export default function ContactPage() {

@@ -50,10 +50,10 @@ export const WhyUsSection: React.FC<WhyUsSectionProps> = ({ showHeader = true })
         setRows(
           Array.isArray(list)
             ? list.map((r: any, i: number) => ({
-                num: String(i + 1).padStart(2, '0'),
-                title: r.title,
-                desc: r.description || r.desc || '',
-              }))
+              num: String(i + 1).padStart(2, '0'),
+              title: r.title,
+              desc: r.description || r.desc || '',
+            }))
             : []
         );
       } catch {

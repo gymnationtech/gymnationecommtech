@@ -10,7 +10,7 @@ const TESTIMONIALS = [
   {
     name: 'Jaydeep Parmar',
     role: 'Fat Loss: 18kg in 6 Months',
-    quote: 'The coaches at GymNation changed my entire approach to nutrition and heavy compound lifting. Equipment quality in Surat is unmatched.',
+    quote: 'The coaches at Gymnation changed my entire approach to nutrition and heavy compound lifting. Equipment quality in Surat is unmatched.',
     rating: 5,
   },
   {

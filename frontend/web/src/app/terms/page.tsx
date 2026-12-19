@@ -3,9 +3,9 @@ import Link from 'next/link';
 import { PageHeaderBanner } from '../../components/common/PageHeaderBanner';
 
 export const metadata = {
-  title: 'Terms & Conditions | GymNation – The Fitness Hub',
+  title: 'Terms & Conditions | Gymnation – The Fitness Hub',
   description:
-    'Terms and Conditions governing supplement purchases, memberships, pricing, and usage of the GymNation website.',
+    'Terms and Conditions governing supplement purchases, memberships, pricing, and usage of the Gymnation website.',
 };
 
 export default function TermsPage() {
@@ -15,7 +15,7 @@ export default function TermsPage() {
         title="TERMS &"
         accentWord="Conditions"
         eyebrow="USER AGREEMENT"
-        subtitle="Please read these terms carefully before placing a supplement order or registering for a membership at GymNation."
+        subtitle="Please read these terms carefully before placing a supplement order or registering for a membership at Gymnation."
         bgImage="/why_us_header.jpg"
         breadcrumbLabel="Terms & Conditions"
       />
@@ -32,7 +32,7 @@ export default function TermsPage() {
               1. Acceptance of Terms
             </h2>
             <p className="text-zinc-600">
-              By accessing or using the GymNation website, purchasing supplements, or enrolling in gym memberships or Personal Training programs, you agree to be bound by these Terms &amp; Conditions and our related store policies.
+              By accessing or using the Gymnation website, purchasing supplements, or enrolling in gym memberships or Personal Training programs, you agree to be bound by these Terms &amp; Conditions and our related store policies.
             </p>
           </section>
 
@@ -41,7 +41,7 @@ export default function TermsPage() {
               2. Product Authenticity &amp; Health Advisory
             </h2>
             <p className="text-zinc-600">
-              All nutritional supplements sold through GymNation are 100% genuine, sealed products sourced from authorized distributors and brand partners. Nutritional supplements are intended for healthy adults (18+) as part of a balanced diet and exercise regimen and are not intended to diagnose, treat, cure, or prevent any medical condition. Consult a certified physician or nutritionist before starting any supplement if you have pre-existing medical conditions, allergies, or are pregnant/nursing.
+              All nutritional supplements sold through Gymnation are 100% genuine, sealed products sourced from authorized distributors and brand partners. Nutritional supplements are intended for healthy adults (18+) as part of a balanced diet and exercise regimen and are not intended to diagnose, treat, cure, or prevent any medical condition. Consult a certified physician or nutritionist before starting any supplement if you have pre-existing medical conditions, allergies, or are pregnant/nursing.
             </p>
           </section>
 
@@ -52,7 +52,7 @@ export default function TermsPage() {
             <ul className="list-disc pl-5 space-y-1.5 text-zinc-600">
               <li>All prices are listed in Indian Rupees (INR) and are inclusive of applicable GST unless stated otherwise.</li>
               <li>We offer Online Payments (UPI, Cards, Netbanking via Razorpay) and Cash on Delivery (COD) subject to PIN code serviceability and order limits.</li>
-              <li>GymNation reserves the right to cancel or refuse an order in case of pricing errors, suspected fraud, or stock unavailability; any prepaid amount for a cancelled order is refunded in full.</li>
+              <li>Gymnation reserves the right to cancel or refuse an order in case of pricing errors, suspected fraud, or stock unavailability; any prepaid amount for a cancelled order is refunded in full.</li>
             </ul>
           </section>
 

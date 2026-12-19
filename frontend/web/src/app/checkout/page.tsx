@@ -282,7 +282,7 @@ export default function CheckoutPage() {
         key: razorpay.key,
         amount: razorpay.amount,
         currency: razorpay.currency || 'INR',
-        name: 'GymNation – The Fitness Hub',
+        name: 'Gymnation – The Fitness Hub',
         description: `Order: ${order.orderNumber}`,
         image: '/gymnationlogo.png',
         order_id: razorpay.razorpayOrderId,
@@ -379,7 +379,7 @@ export default function CheckoutPage() {
               ORDER CONFIRMED
             </h2>
             <p className="text-xs font-mono text-zinc-700 leading-relaxed">
-              Thank you for ordering from GymNation. Your order{' '}
+              Thank you for ordering from Gymnation. Your order{' '}
               <strong className="text-[#B91C1C]">{confirmedOrder.orderNumber}</strong> has been placed
               for <strong className="text-zinc-900">₹{(confirmedOrder.total / 100).toLocaleString('en-IN')}</strong>.
             </p>

@@ -97,7 +97,7 @@ export const ProductSpotlightSlider: React.FC<ProductSpotlightSliderProps> = ({ 
     sectionBullets.length > 0
       ? sectionBullets.slice(0, 5)
       : [
-          activeProduct.brand ? `Brand: ${activeProduct.brand}` : 'GymNation Authorized Nutrition',
+          activeProduct.brand ? `Brand: ${activeProduct.brand}` : 'Gymnation Authorized Nutrition',
           flavours.length > 0 ? `Flavours: ${flavours.join(', ')}` : 'Lab-Tested Clean Formulation',
           sizes.length > 0 ? `Available Packs: ${sizes.join(', ')}` : 'Direct Store Dispatch',
           '100% Authentic & QR Sealed',

@@ -3,8 +3,8 @@ import { PageHeaderBanner } from '../../components/common/PageHeaderBanner';
 import { FaqSection } from '../../components/home/FaqSection';
 
 export const metadata = {
-  title: 'Frequently Asked Questions | GymNation Surat',
-  description: 'Find answers to common questions about GymNation memberships, locker access, personal training, trial passes, and supplement delivery in Surat.',
+  title: 'Frequently Asked Questions | Gymnation Surat',
+  description: 'Find answers to common questions about Gymnation memberships, locker access, personal training, trial passes, and supplement delivery in Surat.',
 };
 
 export default function FaqPage() {

@@ -163,7 +163,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ showHeader = tru
               <div className="border border-gn-border bg-white overflow-hidden shadow-sm">
                 <div className="h-64 w-full relative">
                   <iframe
-                    title="GymNation Sheetal Shopping Centre Bhatar Surat Location Map"
+                    title="Gymnation Sheetal Shopping Centre Bhatar Surat Location Map"
                     src="https://maps.google.com/maps?q=2nd+floor,+sheetal+shopping+centre,+shop+no,+1+to+7,+Bhatar+Rd,+beside+Turning+Point+Complex,+IOC+Colony,+Subhash+Nagar,+Athwa,+Surat,+Gujarat+395001&t=&z=16&ie=UTF8&iwloc=&output=embed"
                     className="w-full h-full border-0"
                     loading="lazy"

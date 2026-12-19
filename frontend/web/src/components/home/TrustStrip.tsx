@@ -51,7 +51,7 @@ const TRUST_ITEMS = [
 export const TrustStrip: React.FC = () => {
   return (
     <section
-      aria-label="GymNation Trust Guarantees"
+      aria-label="Gymnation Trust Guarantees"
       className="bg-white border-y border-zinc-200 shadow-sm"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-2.5 sm:py-3">

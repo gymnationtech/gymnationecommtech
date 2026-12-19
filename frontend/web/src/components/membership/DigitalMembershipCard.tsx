@@ -77,7 +77,7 @@ export const DigitalMembershipCard: React.FC<DigitalMembershipCardProps> = ({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/gymnationlogo.png"
-              alt="GymNation"
+              alt="Gymnation"
               className="w-12 h-12 object-contain filter drop-shadow-md"
             />
             <div>

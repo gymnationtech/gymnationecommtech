@@ -3,9 +3,9 @@ import Link from 'next/link';
 import { PageHeaderBanner } from '../../components/common/PageHeaderBanner';
 
 export const metadata = {
-  title: 'Shipping & Delivery Policy | GymNation – The Fitness Hub',
+  title: 'Shipping & Delivery Policy | Gymnation – The Fitness Hub',
   description:
-    'Free Pan-India Delivery on every order from GymNation Surat. View dispatch timelines, COD availability, and tracking instructions.',
+    'Free Pan-India Delivery on every order from Gymnation Surat. View dispatch timelines, COD availability, and tracking instructions.',
 };
 
 export default function ShippingPolicyPage() {
@@ -28,7 +28,7 @@ export default function ShippingPolicyPage() {
                 Free Delivery Pan-India
               </div>
               <p className="text-xs text-emerald-700">
-                Every supplement order placed on GymNation qualifies for FREE standard shipping across India — no minimum cart value required.
+                Every supplement order placed on Gymnation qualifies for FREE standard shipping across India — no minimum cart value required.
               </p>
             </div>
             <Link

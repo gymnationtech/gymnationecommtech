@@ -55,7 +55,7 @@ export const Footer: React.FC = () => {
         setEmail('');
       }
     } catch {
-      setStatus('Thank you for subscribing to GymNation updates!');
+      setStatus('Thank you for subscribing to Gymnation updates!');
       setEmail('');
     }
   };
@@ -81,14 +81,14 @@ export const Footer: React.FC = () => {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/gymnationlogo.png"
-                  alt="GymNation Logo"
+                  alt="Gymnation Logo"
                   className="h-20 sm:h-24 w-auto object-contain"
                 />
               </Link>
             </div>
 
             <p className="text-zinc-600 leading-relaxed">
-              <strong className="text-zinc-900 font-semibold">GymNation The Fitness Hub</strong> is Surat&apos;s flagship
+              <strong className="text-zinc-900 font-semibold">Gymnation The Fitness Hub</strong> is Surat&apos;s flagship
               fitness training floor and authorized performance nutrition store.
             </p>
 
@@ -152,7 +152,7 @@ export const Footer: React.FC = () => {
               <ul className="space-y-1.5 text-[13px] text-zinc-600">
                 <li>
                   <Link href="/about" className="underline underline-offset-4 decoration-zinc-300 hover:text-[#B91C1C]">
-                    GymNation Story
+                    Gymnation Story
                   </Link>
                 </li>
                 <li>
@@ -275,7 +275,7 @@ export const Footer: React.FC = () => {
                   rel="noopener noreferrer"
                   className="text-zinc-700 hover:text-[#B91C1C] underline underline-offset-2 transition-colors"
                 >
-                  View GymNation on Google Maps &rarr;
+                  View Gymnation on Google Maps &rarr;
                 </a>
               </div>
             </div>
@@ -293,7 +293,7 @@ export const Footer: React.FC = () => {
                 href="https://www.facebook.com/profile.php?id=61576813954331"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="GymNation Facebook"
+                aria-label="Gymnation Facebook"
                 style={{ borderRadius: '9999px' }}
                 className="w-10 h-10 bg-zinc-950 hover:bg-[#B91C1C] text-white flex items-center justify-center transition-colors shadow-sm"
               >
@@ -307,7 +307,7 @@ export const Footer: React.FC = () => {
                 href="https://www.instagram.com/gymnationthefitnesshub"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="GymNation Instagram"
+                aria-label="Gymnation Instagram"
                 style={{ borderRadius: '9999px' }}
                 className="w-10 h-10 bg-zinc-950 hover:bg-[#B91C1C] text-white flex items-center justify-center transition-colors shadow-sm"
               >
@@ -365,7 +365,7 @@ export const Footer: React.FC = () => {
           </Link>
         </div>
         <div className="text-xs font-semibold text-zinc-800">
-          &copy; Copyright 2019 - 2026 by GymNation &ndash; The Fitness Hub
+          &copy; Copyright 2019 - 2026 by Gymnation &ndash; The Fitness Hub
         </div>
         <div className="text-[11px] text-zinc-500 tracking-wide uppercase">
           BHATAR ROAD, ATHWA, SURAT, GUJARAT 395001

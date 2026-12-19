@@ -138,7 +138,7 @@ export const PageHeaderBanner: React.FC<PageHeaderBannerProps> = ({
                 <div className="absolute bottom-2.5 left-3 right-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-sm border border-zinc-200 text-[10px] font-sans font-bold uppercase tracking-wider text-[#841716] shadow-sm max-w-[235px] truncate">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
-                    <span className="truncate">{currentSlide?.label || 'GymNation Surat'}</span>
+                    <span className="truncate">{currentSlide?.label || 'Gymnation Surat'}</span>
                   </span>
 
                   {validSlides.length > 1 && (

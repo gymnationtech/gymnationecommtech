@@ -13,7 +13,7 @@ const FAQS = [
   },
   {
     q: 'What are the gym operating timings in Surat?',
-    a: 'GymNation is open Monday through Saturday from 5:30 AM to 10:30 PM. On Sundays, we are open for morning sessions from 6:00 AM to 12:00 PM.',
+    a: 'Gymnation is open Monday through Saturday from 5:30 AM to 10:30 PM. On Sundays, we are open for morning sessions from 6:00 AM to 12:00 PM.',
   },
   {
     q: 'Are your nutritional supplements 100% genuine and verified?',

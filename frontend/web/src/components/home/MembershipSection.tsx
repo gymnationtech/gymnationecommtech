@@ -51,7 +51,7 @@ const PLANS: Plan[] = [
     name: 'YEARLY',
     priceRs: 18999,
     durationLabel: 'for 12 months',
-    features: ['Unlimited Gym access', 'Monthly InBody Scans', 'Full Locker suite', 'Free GymNation T-shirt', 'Steam & Sauna', 'VIP Coach support'],
+    features: ['Unlimited Gym access', 'Monthly InBody Scans', 'Full Locker suite', 'Free Gymnation T-shirt', 'Steam & Sauna', 'VIP Coach support'],
   },
 ];
 
@@ -141,7 +141,7 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({
 
       if (!res.data?.success) throw new Error(res.data?.message || 'Submission failed');
       setMessage(
-        `Thank you! Your inquiry for the ${selectedPlan.name} plan has been saved. Our GymNation team will contact you shortly.`
+        `Thank you! Your inquiry for the ${selectedPlan.name} plan has been saved. Our Gymnation team will contact you shortly.`
       );
       setTimeout(() => {
         setSelectedPlan(null);
@@ -305,7 +305,7 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({
             ) : (
               <form onSubmit={handleInquirySubmit} className="space-y-4 text-xs font-mono">
                 <p className="text-[11px] text-zinc-400">
-                  Submit your contact details below and our GymNation desk team will call you to complete your membership enrollment.
+                  Submit your contact details below and our Gymnation desk team will call you to complete your membership enrollment.
                 </p>
 
                 <div>

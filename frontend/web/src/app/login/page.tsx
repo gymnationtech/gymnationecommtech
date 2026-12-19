@@ -97,7 +97,7 @@ export default function CustomerLoginPage() {
               SIGN IN
             </h2>
             <p className="text-xs text-zinc-500 font-sans mt-1">
-              Enter your GymNation account credentials below.
+              Enter your Gymnation account credentials below.
             </p>
           </div>
 

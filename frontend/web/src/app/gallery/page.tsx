@@ -3,8 +3,8 @@ import { PageHeaderBanner } from '../../components/common/PageHeaderBanner';
 import { GallerySection } from '../../components/home/GallerySection';
 
 export const metadata = {
-  title: 'Facility Gallery & Floor Preview | GymNation Bhatar, Surat',
-  description: 'Explore the high performance training floor, heavy barbell section, cardio zone, recovery suite, and athlete community at GymNation Bhatar, Surat.',
+  title: 'Facility Gallery & Floor Preview | Gymnation Bhatar, Surat',
+  description: 'Explore the high performance training floor, heavy barbell section, cardio zone, recovery suite, and athlete community at Gymnation Bhatar, Surat.',
 };
 
 export default function GalleryPage() {

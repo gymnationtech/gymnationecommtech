@@ -448,7 +448,7 @@ export const CustomerAuthModal: React.FC = () => {
 
         {/* Footer info */}
         <div className="px-6 py-3 bg-[#F8FAFC] border-t border-zinc-200 flex items-center justify-between text-[10px] font-mono text-zinc-500">
-          <span>Surat GymNation Official Hub</span>
+          <span>Surat Gymnation Official Hub</span>
           <span>Bhatar Char Rasta, Surat</span>
         </div>
       </div>

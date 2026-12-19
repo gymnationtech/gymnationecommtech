@@ -46,7 +46,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
   {
     id: 'g5',
     category: 'EVENTS',
-    title: 'Annual GymNation Powerlifting Championship',
+    title: 'Annual Gymnation Powerlifting Championship',
     image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&auto=format&fit=crop&q=80',
     span: 'col-span-1 md:col-span-2 row-span-1',
   },
@@ -76,14 +76,14 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ showHeader = tru
               .map((g: any, idx: number) => ({
                 id: g.id,
                 category: String(g.category || 'EQUIPMENT').toUpperCase() as GalleryItem['category'],
-                title: g.caption || g.title || 'GymNation Facility',
+                title: g.caption || g.title || 'Gymnation Facility',
                 image: g.media?.url || g.imageUrl || g.url || '',
                 span:
                   idx === 0
                     ? 'col-span-1 md:col-span-2 row-span-2'
                     : idx % 4 === 3
-                    ? 'col-span-1 md:col-span-2 row-span-1'
-                    : 'col-span-1 md:col-span-1 row-span-1',
+                      ? 'col-span-1 md:col-span-2 row-span-1'
+                      : 'col-span-1 md:col-span-1 row-span-1',
               }))
           );
         } else {
@@ -105,17 +105,15 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ showHeader = tru
   return (
     <section
       id="gallery"
-      className={`px-4 sm:px-6 lg:px-16 bg-gn-surface border-b border-gn-border overflow-hidden ${
-        showHeader ? 'py-16 sm:py-20' : 'pt-5 pb-12 sm:pb-16'
-      }`}
+      className={`px-4 sm:px-6 lg:px-16 bg-gn-surface border-b border-gn-border overflow-hidden ${showHeader ? 'py-16 sm:py-20' : 'pt-5 pb-12 sm:pb-16'
+        }`}
     >
       <div className={`max-w-7xl mx-auto ${showHeader ? 'space-y-10' : 'space-y-6'}`}>
         {/* Header with Category Filter Buttons */}
         <ScrollReveal effect="fade-up">
           <div
-            className={`flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-6 border-b border-gn-border pb-5 ${
-              showHeader ? 'sm:justify-between' : 'sm:justify-center'
-            }`}
+            className={`flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-6 border-b border-gn-border pb-5 ${showHeader ? 'sm:justify-between' : 'sm:justify-center'
+              }`}
           >
             {showHeader && (
               <div>
@@ -134,11 +132,10 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ showHeader = tru
                 <button
                   key={cat}
                   onClick={() => setActiveTab(cat)}
-                  className={`px-3.5 py-1.5 text-xs font-sans font-semibold uppercase tracking-wider transition-colors ${
-                    activeTab === cat
-                      ? 'bg-gn-maroon text-white border border-gn-maroon shadow-sm'
-                      : 'bg-white border border-gn-border text-zinc-700 hover:text-gn-maroon'
-                  }`}
+                  className={`px-3.5 py-1.5 text-xs font-sans font-semibold uppercase tracking-wider transition-colors ${activeTab === cat
+                    ? 'bg-gn-maroon text-white border border-gn-maroon shadow-sm'
+                    : 'bg-white border border-gn-border text-zinc-700 hover:text-gn-maroon'
+                    }`}
                 >
                   {cat}
                 </button>

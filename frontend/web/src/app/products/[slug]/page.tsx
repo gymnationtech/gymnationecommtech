@@ -57,12 +57,12 @@ interface ProductDetail {
 const CATALOG_DATA: Record<string, ProductDetail> = {
   'gold-standard-100-whey-protein': {
     id: 'prod-whey-10lb',
-    name: 'GymNation 100% Whey Isolate 10 LB (4.5 KG Mega Tub)',
+    name: 'Gymnation 100% Whey Isolate 10 LB (4.5 KG Mega Tub)',
     slug: 'gold-standard-100-whey-protein',
     subtitle: 'Cross-Flow Cold Micro-Filtered Whey Protein Isolate • 27g Protein • Ultra-Low Carb • Zero Added Sugar',
     badge: '10 LB MEGA TUB',
     category: 'WHEY PROTEIN',
-    description: 'Engineered specifically for serious bodybuilders and athletes training in Surat. GymNation Whey Isolate delivers 27 grams of purest ultra-filtered whey protein isolate per serving with 6.2g naturally occurring BCAAs. Sourced from grass-fed dairy, cold-processed to preserve fragile immunoglobulins, and infused with patented DigeZyme® multi-enzyme complex for 100% bloat-free rapid digestion.',
+    description: 'Engineered specifically for serious bodybuilders and athletes training in Surat. Gymnation Whey Isolate delivers 27 grams of purest ultra-filtered whey protein isolate per serving with 6.2g naturally occurring BCAAs. Sourced from grass-fed dairy, cold-processed to preserve fragile immunoglobulins, and infused with patented DigeZyme® multi-enzyme complex for 100% bloat-free rapid digestion.',
     images: ['/protein_tub.jpg'],
     flavors: ['Double Rich Chocolate', 'Belgian Cocoa', 'Vanilla Bean', 'Kesar Pista Badam', 'Mocha Cappuccino'],
     weights: [
@@ -86,16 +86,16 @@ const CATALOG_DATA: Record<string, ProductDetail> = {
       { label: 'DigeZyme® Multi-Enzyme', amount: '50 mg', dailyValue: '-' },
     ],
     ingredients: 'Cross-Flow Cold Micro-Filtered Whey Protein Isolate 90%, Alkalized Dutch Cocoa Powder, DigeZyme® Multi-Enzyme Blend (Amylase, Protease, Cellulase, Lactase, Lipase), Natural & Nature Identical Flavors, Sunflower Lecithin (for instant dispersion), Sucralose (INS 955).',
-    usageInstructions: 'Mix 1 rounded scoop (32g) with 200–250 ml of chilled water or low-fat milk in your GymNation shaker. Shake vigorously for 25–30 seconds. Best consumed within 30 minutes post-workout or first thing in the morning.',
+    usageInstructions: 'Mix 1 rounded scoop (32g) with 200–250 ml of chilled water or low-fat milk in your Gymnation shaker. Shake vigorously for 25–30 seconds. Best consumed within 30 minutes post-workout or first thing in the morning.',
   },
   'micronized-creatine-monohydrate': {
     id: 'prod-creatine-500g',
-    name: 'GymNation Micronized Creatine Monohydrate 500g (200 Mesh)',
+    name: 'Gymnation Micronized Creatine Monohydrate 500g (200 Mesh)',
     slug: 'micronized-creatine-monohydrate',
     subtitle: '100% Pure Creapure® Grade Micronized Creatine • Zero Sugar • Instant ATP Cellular Energy & Volumization',
     badge: '500G PRO TUB',
     category: 'CREATINE',
-    description: 'Unlock maximum explosive strength, heavy bench press numbers, and high sprint power. GymNation Micronized Creatine is ground to an ultra-fine 200 mesh pharmaceutical specification, ensuring zero grittiness, instant solubility in cold water, and rapid intramuscular absorption without stomach discomfort.',
+    description: 'Unlock maximum explosive strength, heavy bench press numbers, and high sprint power. Gymnation Micronized Creatine is ground to an ultra-fine 200 mesh pharmaceutical specification, ensuring zero grittiness, instant solubility in cold water, and rapid intramuscular absorption without stomach discomfort.',
     images: ['/creatine_tub.jpg'],
     flavors: ['Pure Unflavored', 'Tangy Orange Blast', 'Watermelon Rush', 'Blueberry Lemonade'],
     weights: [
@@ -137,7 +137,7 @@ interface SuggestedProduct {
 const ALL_SUGGESTED_PRODUCTS: SuggestedProduct[] = [
   {
     id: 'prod_1',
-    name: 'GymNation 100% Whey Isolate 10 LB (4.5 KG Mega Tub)',
+    name: 'Gymnation 100% Whey Isolate 10 LB (4.5 KG Mega Tub)',
     slug: 'gold-standard-100-whey-protein',
     category: 'WHEY PROTEIN',
     pricePaise: 749900,
@@ -151,7 +151,7 @@ const ALL_SUGGESTED_PRODUCTS: SuggestedProduct[] = [
   },
   {
     id: 'prod_2',
-    name: 'GymNation 100% Pure Micronized Creatine 500g (200 Mesh)',
+    name: 'Gymnation 100% Pure Micronized Creatine 500g (200 Mesh)',
     slug: 'micronized-creatine-monohydrate',
     category: 'CREATINE',
     pricePaise: 129900,
@@ -165,7 +165,7 @@ const ALL_SUGGESTED_PRODUCTS: SuggestedProduct[] = [
   },
   {
     id: 'prod_3',
-    name: 'GymNation 100% Whey Isolate 1 KG (Double Rich Chocolate)',
+    name: 'Gymnation 100% Whey Isolate 1 KG (Double Rich Chocolate)',
     slug: 'gold-standard-100-whey-protein',
     category: 'WHEY PROTEIN',
     pricePaise: 349900,
@@ -179,7 +179,7 @@ const ALL_SUGGESTED_PRODUCTS: SuggestedProduct[] = [
   },
   {
     id: 'prod_4',
-    name: 'GymNation Micronized Creatine 250g (Compact Tub)',
+    name: 'Gymnation Micronized Creatine 250g (Compact Tub)',
     slug: 'micronized-creatine-monohydrate',
     category: 'CREATINE',
     pricePaise: 79900,
@@ -221,7 +221,7 @@ const ALL_SUGGESTED_PRODUCTS: SuggestedProduct[] = [
   },
   {
     id: 'prod_7',
-    name: 'GymNation Heavy-Duty Stainless Steel Shaker Bottle 750ml',
+    name: 'Gymnation Heavy-Duty Stainless Steel Shaker Bottle 750ml',
     slug: 'gold-standard-100-whey-protein',
     category: 'GEAR',
     pricePaise: 59900,
@@ -352,7 +352,7 @@ export default function ProductDetailPage() {
             id: p.id,
             name: p.name,
             slug: p.slug,
-            subtitle: p.shortDescription || p.brand || 'GymNation Authentic Nutrition',
+            subtitle: p.shortDescription || p.brand || 'Gymnation Authentic Nutrition',
             badge: p.badge || 'AUTHENTIC',
             category: p.category?.name || 'Supplements',
             description: p.description?.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() || p.shortDescription || '',
@@ -370,10 +370,10 @@ export default function ProductDetailPage() {
               { label: 'HSN Code', amount: p.hsnCode || '21069099' },
               { label: 'GST Included', amount: `${p.gstRate ?? 18}%` },
             ],
-            ingredients: p.ingredients || p.shortDescription || 'Lab-tested GymNation formulation.',
+            ingredients: p.ingredients || p.shortDescription || 'Lab-tested Gymnation formulation.',
             ingredientsImage: p.ingredientsImage?.url || null,
             usageInstructions: p.recommendedUse || 'Use as directed on the pack or consult your certified fitness coach.',
-            brand: p.brand || 'GymNation Nutrition',
+            brand: p.brand || 'Gymnation Nutrition',
             hsnCode: p.hsnCode || '21069099',
             gstRate: Number(p.gstRate ?? 18),
           };
@@ -1015,7 +1015,7 @@ export default function ProductDetailPage() {
                   <tbody className="divide-y divide-zinc-200">
                     <tr className="bg-[#F8FAFC]">
                       <td className="p-3 font-semibold text-zinc-700 w-48">Brand</td>
-                      <td className="p-3 text-zinc-900">{product.brand || 'GymNation Nutrition'}</td>
+                      <td className="p-3 text-zinc-900">{product.brand || 'Gymnation Nutrition'}</td>
                     </tr>
                     <tr>
                       <td className="p-3 font-semibold text-zinc-700">Category</td>
@@ -1381,7 +1381,7 @@ export default function ProductDetailPage() {
             LOOKING FOR OTHER STACKS?
           </div>
           <h2 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900">
-            Explore Full GymNation Performance Line
+            Explore Full Gymnation Performance Line
           </h2>
           <p className="text-xs sm:text-sm text-zinc-600 max-w-xl mx-auto">
             Browse our full catalog of Protein Isolate, Micronized Creatine, Herbal Blends, and performance essentials.
