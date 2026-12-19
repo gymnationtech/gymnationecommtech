@@ -319,7 +319,7 @@ const computeOrderWeightKg = (items: Array<{ qty: number; variant?: { weightGram
     const grams = item.variant?.weightGrams || 500;
     return sum + grams * (item.qty || 1);
   }, 0);
-  return Math.max(0.5, Number((totalGrams / 1000).toFixed(2)));
+  return Math.max(0.05, Number((totalGrams / 1000).toFixed(3)));
 };
 
 // ================= ADMIN GET AVAILABLE COURIERS FOR ORDER =================
@@ -353,7 +353,7 @@ export const getOrderCourierOptions = async (
     }
 
     const weightKg = Math.max(
-      0.5,
+      0.05,
       Number.isFinite(requestedWeight) && requestedWeight > 0
         ? requestedWeight
         : computeOrderWeightKg(order.items)

@@ -27,7 +27,7 @@ export const ShipCourierModal: React.FC<ShipCourierModalProps> = ({
   onClose,
   onSuccess,
 }) => {
-  const [weightKg, setWeightKg] = useState('0.5');
+  const [weightKg, setWeightKg] = useState('0.125');
   const [couriers, setCouriers] = useState<CourierOption[]>([]);
   const [deliveryPincode, setDeliveryPincode] = useState('');
   const [isCod, setIsCod] = useState(false);
@@ -42,7 +42,7 @@ export const ShipCourierModal: React.FC<ShipCourierModalProps> = ({
       setError(null);
       const parsed = weightVal ? Number(weightVal) : NaN;
       const res = await apiClient.get(`/admin/orders/${orderId}/couriers`, {
-        params: Number.isFinite(parsed) && parsed > 0 ? { weightKg: Math.max(0.5, parsed) } : undefined,
+        params: Number.isFinite(parsed) && parsed > 0 ? { weightKg: Math.max(0.05, parsed) } : undefined,
       });
       if (res.data?.success) {
         const list: CourierOption[] = res.data.data?.couriers || [];
@@ -76,7 +76,7 @@ export const ShipCourierModal: React.FC<ShipCourierModalProps> = ({
       setError(null);
       const selected = couriers.find((c) => c.courierId === selectedCourierId);
       const res = await apiClient.post(`/admin/orders/${orderId}/shiprocket`, {
-        weightKg: Math.max(0.5, Number(weightKg) || 1.2),
+        weightKg: Math.max(0.05, Number(weightKg) || 0.5),
         ...(selectedCourierId ? { courierId: selectedCourierId } : {}),
         ...(selected ? { courierName: selected.courierName } : {}),
       });
@@ -123,12 +123,12 @@ export const ShipCourierModal: React.FC<ShipCourierModalProps> = ({
           <div className="flex flex-wrap items-end gap-3 bg-gn-black/60 border border-gn-border p-3">
             <div className="flex-1 min-w-[140px]">
               <label className="block text-[10px] font-mono uppercase text-zinc-400 mb-1">
-                PACKAGE WEIGHT (KG)
+                PACKAGE WEIGHT (KG) {Number(weightKg) > 0 ? `• ${Math.round(Number(weightKg) * 1000)}g` : ''}
               </label>
               <input
                 type="number"
-                step="0.1"
-                min="0.5"
+                step="0.001"
+                min="0.05"
                 value={weightKg}
                 onChange={(e) => setWeightKg(e.target.value)}
                 className="w-full bg-gn-surface border border-gn-border px-3 py-2 text-xs font-mono text-gn-ivory focus:outline-none focus:border-gn-gold"
