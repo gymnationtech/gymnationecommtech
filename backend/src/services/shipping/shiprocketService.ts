@@ -458,37 +458,22 @@ export const scheduleShipmentPickup = async (shipmentId: string): Promise<{ succ
 /**
  * Fetch tracking details by AWB
  */
-export const trackShiprocketAwb = async (awb: string): Promise<any> => {
-  const token = await getShiprocketToken();
-  if (token) {
-    try {
-      const res = await axios.get(`${SHIPROCKET_BASE_URL}/courier/track/awb/${awb}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      return res.data?.tracking_data;
-    } catch (err: any) {
-      logger.warn({ error: err.response?.data || err.message }, 'Shiprocket live track failed, using simulated data');
-    }
+export const trackShiprocketAwb = async (awb: string): Promise<any | null> => {
+  if (!awb || awb.startsWith('GN') && awb.endsWith('IN') || awb.startsWith('AWB')) {
+    return null;
   }
+  const token = await getShiprocketToken();
+  if (!token) return null;
 
-  return {
-    track_status: 1,
-    shipment_status: 'IN_TRANSIT',
-    shipment_track: [
-      {
-        current_status: 'IN_TRANSIT',
-        location: 'Surat Hub, Gujarat',
-        date: new Date().toISOString(),
-        activity: 'Package dispatched from GymNation Facility via Delhivery',
-      },
-      {
-        current_status: 'MANIFESTED',
-        location: 'Adajan, Surat, Gujarat',
-        date: new Date(Date.now() - 3600000 * 4).toISOString(),
-        activity: 'Shipment created and AWB assigned',
-      },
-    ],
-  };
+  try {
+    const res = await axios.get(`${SHIPROCKET_BASE_URL}/courier/track/awb/${awb}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return res.data?.tracking_data || null;
+  } catch (err: any) {
+    logger.warn({ error: err.response?.data || err.message, awb }, 'Shiprocket live track unavailable');
+    return null;
+  }
 };
 
 /**
