@@ -225,7 +225,7 @@ export function LiveSyncBridge() {
   };
 
   return (
-    <div className="fixed top-3 right-3 sm:top-4 sm:right-6 z-50 flex flex-col items-end gap-2">
+    <div className="fixed bottom-3 right-3 lg:bottom-auto lg:top-4 lg:right-6 z-40 flex flex-col-reverse lg:flex-col items-end gap-2">
       {/* Top-Right Compact Indicator Bar */}
       <div className="flex items-center gap-2 bg-gn-surface/95 backdrop-blur border border-gn-border px-2.5 py-1.5 shadow-xl">
         {desktopPerm === 'default' && (

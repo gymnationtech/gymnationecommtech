@@ -140,13 +140,13 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ initialSlides }) => {
           <Link
             key={slide.id}
             href={slide.href}
-            className="block w-full shrink-0 relative overflow-hidden aspect-[16/7] sm:aspect-[16/6] max-h-[415px] xl:max-h-[455px] bg-white"
+            className="block w-full shrink-0 relative overflow-hidden sm:aspect-[16/6] sm:max-h-[415px] xl:max-h-[455px] bg-white"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={slide.imageUrl}
               alt={slide.title}
-              className="w-full h-full object-cover object-center block"
+              className="w-full h-auto sm:h-full object-contain sm:object-cover object-center block"
             />
           </Link>
         ))}
