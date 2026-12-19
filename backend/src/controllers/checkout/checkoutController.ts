@@ -575,7 +575,13 @@ export const razorpayWebhookEndpoint = async (req: Request, res: Response) => {
   }
 };
 
-export const trackOrderEndpoint = async (req: Request, res: Response, next: NextFunction) => {
+const normalizePhone10 = (val?: string | null): string => {
+  if (!val) return '';
+  const digits = String(val).replace(/\D/g, '');
+  return digits.length >= 10 ? digits.slice(-10) : digits;
+};
+
+export const trackOrderEndpoint = async (req: AuthenticatedCustomerRequest, res: Response, next: NextFunction) => {
   try {
     const orderNumber = req.query.orderNumber as string;
     const phone = req.query.phone as string;
@@ -589,6 +595,7 @@ export const trackOrderEndpoint = async (req: Request, res: Response, next: Next
       include: {
         items: true,
         shipment: true,
+        customer: { select: { phone: true } },
       },
     });
 
@@ -596,8 +603,22 @@ export const trackOrderEndpoint = async (req: Request, res: Response, next: Next
       throw new AppError('No order found with this order number', 404);
     }
 
-    if (phone && !order.guestPhone?.includes(phone) && !(order.shippingAddress as any)?.phone?.includes(phone)) {
-      throw new AppError('Phone number does not match order records', 400);
+    const isOwner = Boolean(req.customer?.id && order.customerId && order.customerId === req.customer.id);
+
+    if (!isOwner) {
+      const providedPhone = normalizePhone10(phone);
+      const orderPhones = [
+        normalizePhone10(order.guestPhone),
+        normalizePhone10((order.shippingAddress as any)?.phone),
+        normalizePhone10(order.customer?.phone),
+      ].filter((p) => p.length === 10);
+
+      if (providedPhone.length !== 10 || !orderPhones.includes(providedPhone)) {
+        if (req.customer?.id && !phone) {
+          throw new AppError('This order does not belong to your account', 403);
+        }
+        throw new AppError('Please enter the exact 10-digit registered phone number for this order', 403);
+      }
     }
 
     // Build timeline stages
