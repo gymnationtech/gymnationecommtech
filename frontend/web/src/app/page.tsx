@@ -11,7 +11,7 @@ import { ContactSection } from '../components/home/ContactSection';
 import { fetchHomePayloadServer, fetchProductsServer } from '../lib/serverData';
 
 // Vercel Edge ISR: Pre-render & cache dynamic Home content every 60 seconds
-export const revalidate = 0;
+export const revalidate = 30;
 
 export default async function HomePage() {
   const [homeData, productsData] = await Promise.all([

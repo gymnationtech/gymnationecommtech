@@ -1,10 +1,10 @@
 const SERVER_API_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
 
-async function fetchJsonWithTimeout<T>(path: string, timeoutMs = 5500): Promise<T | null> {
+async function fetchJsonWithTimeout<T>(path: string, timeoutMs = 3500): Promise<T | null> {
   try {
     const res = await fetch(`${SERVER_API_URL}${path}`, {
-      cache: 'no-store',
+      next: { revalidate: 30 },
       signal: AbortSignal.timeout(timeoutMs),
     });
     if (!res.ok) return null;
