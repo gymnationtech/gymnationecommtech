@@ -96,14 +96,14 @@ export const Navbar: React.FC = () => {
   return (
     <header className="sticky top-0 z-40 w-full bg-white shadow-sm">
       {/* Top Utility Bar */}
-      <div className="hidden md:flex items-center justify-between px-4 xl:px-8 py-1.5 bg-[#F8FAFC] text-[11px] font-sans text-zinc-600 border-b border-zinc-200">
+      <div className="hidden md:flex items-center justify-between px-4 xl:px-8 py-1 bg-[#F8FAFC] text-[11px] font-sans text-zinc-600 border-b border-zinc-200">
         <div className="flex items-center gap-5">
           <a href="tel:+918511031349" className="flex items-center gap-1.5 hover:text-[#B91C1C] transition-colors font-semibold">
-            <PhoneIcon className="w-3.5 h-3.5 text-[#B91C1C]" />
+            <PhoneIcon className="w-3 h-3 text-[#B91C1C]" />
             <span className="text-zinc-900">+91 85110 31349</span>
           </a>
           <a href="mailto:gymnationsurat09@gmail.com" className="flex items-center gap-1.5 hover:text-[#B91C1C] transition-colors">
-            <MailIcon className="w-3.5 h-3.5 text-[#B91C1C]" />
+            <MailIcon className="w-3 h-3 text-[#B91C1C]" />
             <span>gymnationsurat09@gmail.com</span>
           </a>
         </div>
@@ -114,7 +114,7 @@ export const Navbar: React.FC = () => {
             rel="noopener noreferrer"
             className="flex items-center gap-1.5 text-emerald-700 hover:text-emerald-800 font-semibold"
           >
-            <WhatsAppIcon className="w-3.5 h-3.5 text-emerald-600" />
+            <WhatsAppIcon className="w-3 h-3 text-emerald-600" />
             <span>WhatsApp Support</span>
           </a>
           <span className="text-zinc-300">|</span>
@@ -122,171 +122,169 @@ export const Navbar: React.FC = () => {
         </div>
       </div>
 
-      {/* Main White D2C Header (Left Search/Menu + Centered Large Logo + Right Actions) */}
-      <div className="max-w-7xl mx-auto px-4 xl:px-8 py-2.5 grid grid-cols-3 items-center gap-3 border-b border-zinc-100">
-        {/* Column 1: Left Search Bar (Desktop) & Mobile Hamburger */}
-        <div className="flex items-center justify-start">
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 bg-[#F8FAFC] border border-zinc-200 rounded-md text-zinc-900"
-            aria-label="Toggle Menu"
-          >
-            {mobileMenuOpen ? <CloseIcon className="w-5 h-5" /> : <MenuIcon className="w-5 h-5" />}
-          </button>
-
-          {/* Desktop Live Search Bar */}
-          <div ref={searchBoxRef} className="hidden lg:block w-full max-w-xs xl:max-w-sm relative">
-            <form onSubmit={handleSearchSubmit} className="relative flex items-center">
-              <input
-                type="text"
-                value={searchQuery}
-                onFocus={() => setSearchFocused(true)}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setSearchFocused(true);
-                }}
-                placeholder="Search Whey Protein, Creatine..."
-                className="w-full bg-[#F8FAFC] border border-zinc-300 focus:border-[#B91C1C] focus:bg-white rounded-md pl-3.5 pr-9 py-2 text-xs font-sans text-zinc-900 placeholder-zinc-400 focus:outline-none transition-colors"
-              />
-              <button
-                type="submit"
-                aria-label="Search Products"
-                className="absolute right-3 text-zinc-500 hover:text-[#B91C1C]"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                  <circle cx="11" cy="11" r="8" />
-                  <path d="m21 21-4.3-4.3" />
-                </svg>
-              </button>
-            </form>
-
-            {searchFocused && trimmedQuery && (
-              <div className="absolute left-0 right-0 top-full mt-1.5 bg-white border border-zinc-200 rounded-lg shadow-xl z-50 divide-y divide-zinc-100 overflow-hidden">
-                {searchResults.length === 0 ? (
-                  <div className="p-3 text-xs font-sans text-zinc-500 text-center">
-                    No supplements matching &ldquo;{searchQuery}&rdquo;
-                  </div>
-                ) : (
-                  searchResults.map((p) => {
-                    const img = Array.isArray(p.images) && p.images[0]?.url ? p.images[0].url : '';
-                    return (
-                      <Link
-                        key={p.id}
-                        href={`/products/${p.slug}`}
-                        onClick={() => {
-                          setSearchFocused(false);
-                          setSearchQuery('');
-                        }}
-                        className="flex items-center gap-3 p-2.5 hover:bg-[#F8FAFC] transition-colors"
-                      >
-                        {img && (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={img} alt={p.name} className="w-10 h-10 object-contain border border-zinc-200 bg-white shrink-0" />
-                        )}
-                        <div className="min-w-0 flex-1">
-                          <div className="text-xs font-semibold text-zinc-900 truncate">{p.name}</div>
-                          <div className="text-[11px] font-sans font-bold text-[#B91C1C] tabular-nums">
-                            ₹{Math.round(p.price / 100).toLocaleString('en-IN')}
-                          </div>
-                        </div>
-                      </Link>
-                    );
-                  })
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Column 2: Centered Large Brand Logo Only */}
-        <Link href="/" className="justify-self-center flex items-center justify-center group select-none">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/gymnationlogo.png"
-            alt="GymNation"
-            className="h-14 sm:h-16 md:h-[72px] w-auto object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
-          />
-        </Link>
-
-        {/* Column 3: Right Action Pills & Icons */}
-        <div className="justify-self-end flex items-center gap-2 shrink-0">
-          {isAuthenticated && customer ? (
-            <Link
-              href="/profile"
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-[#F8FAFC] border border-zinc-300 hover:border-[#B91C1C] rounded-md text-zinc-900 transition-colors shrink-0"
-              title="My Account & Pass"
-            >
-              <UserIcon className="w-3.5 h-3.5 text-[#B91C1C]" />
-              <span className="text-xs font-semibold max-w-[100px] truncate">{customer.name}</span>
-            </Link>
-          ) : (
-            <button
-              onClick={() => openAuthModal('login')}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-white border border-zinc-300 hover:border-[#B91C1C] rounded-md text-zinc-900 font-sans font-semibold text-[11px] uppercase tracking-wider transition-colors"
-            >
-              <UserIcon className="w-3.5 h-3.5 text-zinc-700" />
-              <span>LOGIN</span>
-            </button>
-          )}
-
-          <button
-            onClick={() => setIsWishlistOpen(true)}
-            className="relative p-2 bg-[#F8FAFC] border border-zinc-200 hover:border-[#B91C1C] rounded-md text-zinc-800 transition-colors shrink-0"
-            aria-label="Wishlist"
-            title="Wishlist"
-          >
-            <HeartIcon className="w-4 h-4 text-[#B91C1C]" filled={totalWishlistCount > 0} />
-            {totalWishlistCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 bg-[#B91C1C] text-white font-mono text-[9px] font-bold px-1.5 rounded-full">
-                {totalWishlistCount}
-              </span>
-            )}
-          </button>
-
-          <button
-            onClick={() => setIsDrawerOpen(true)}
-            className="relative p-2 bg-[#F8FAFC] border border-zinc-200 hover:border-[#B91C1C] rounded-md text-zinc-800 transition-colors shrink-0"
-            aria-label="Shopping Cart"
-            title="Cart"
-          >
-            <CartIcon className="w-4 h-4 text-zinc-900" />
-            {totalCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 bg-zinc-900 text-white font-mono text-[9px] font-bold px-1.5 rounded-full">
-                {totalCount}
-              </span>
-            )}
-          </button>
-        </div>
-      </div>
-
-      {/* Desktop Clean Centered Nav Strip with Hover Mega-Menu (Naturaltein Style) */}
-      <nav
-        className="hidden lg:block bg-white border-b border-zinc-200 relative"
+      {/* Single-Line Main Header: Left Logo + Centered Nav Links + Right Compact Search, Login, Wishlist, Cart */}
+      <div
+        className="relative bg-white border-b border-zinc-200"
         onMouseLeave={() => setShopHoverOpen(false)}
       >
-        <div className="max-w-7xl mx-auto px-4 xl:px-8 flex items-center justify-center gap-5 xl:gap-7 py-2.5">
-          {navLinks.map((link) => {
-            const isActive = pathname === link.href;
-            return (
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-5 xl:px-8 py-1.5 flex items-center justify-between gap-2 lg:gap-4">
+          {/* Left: Mobile Menu + Brand Logo */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="lg:hidden p-2 bg-[#F8FAFC] border border-zinc-200 rounded-md text-zinc-900"
+              aria-label="Toggle Menu"
+            >
+              {mobileMenuOpen ? <CloseIcon className="w-5 h-5" /> : <MenuIcon className="w-5 h-5" />}
+            </button>
+
+            <Link href="/" className="flex items-center group select-none shrink-0">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/gymnationlogo.png"
+                alt="GymNation"
+                className="h-10 sm:h-11 md:h-12 w-auto object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
+              />
+            </Link>
+          </div>
+
+          {/* Center: Single-Row Desktop Nav Links */}
+          <nav className="hidden lg:flex items-center justify-center gap-3 xl:gap-5 min-w-0">
+            {navLinks.map((link) => {
+              const isActive = pathname === link.href;
+              return (
+                <Link
+                  key={link.label}
+                  href={link.href}
+                  onMouseEnter={() => setShopHoverOpen(Boolean(link.hasMegaMenu))}
+                  className={`text-[11px] xl:text-xs font-sans font-semibold tracking-wide transition-colors py-1 whitespace-nowrap ${
+                    isActive || (link.hasMegaMenu && shopHoverOpen)
+                      ? 'text-[#841716] border-b-2 border-[#841716]'
+                      : 'text-zinc-700 hover:text-[#841716]'
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Right: Compact Search Input + Login + Wishlist + Cart */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div ref={searchBoxRef} className="hidden md:block w-32 lg:w-36 xl:w-44 relative">
+              <form onSubmit={handleSearchSubmit} className="relative flex items-center">
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onFocus={() => setSearchFocused(true)}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setSearchFocused(true);
+                  }}
+                  placeholder="Search..."
+                  className="w-full bg-[#F8FAFC] border border-zinc-300 focus:border-[#B91C1C] focus:bg-white rounded-md pl-2.5 pr-7 py-1.5 text-[11px] font-sans text-zinc-900 placeholder-zinc-400 focus:outline-none transition-colors"
+                />
+                <button
+                  type="submit"
+                  aria-label="Search Products"
+                  className="absolute right-2 text-zinc-500 hover:text-[#B91C1C]"
+                >
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                </button>
+              </form>
+
+              {searchFocused && trimmedQuery && (
+                <div className="absolute right-0 w-72 top-full mt-1.5 bg-white border border-zinc-200 rounded-lg shadow-xl z-50 divide-y divide-zinc-100 overflow-hidden">
+                  {searchResults.length === 0 ? (
+                    <div className="p-3 text-xs font-sans text-zinc-500 text-center">
+                      No supplements matching &ldquo;{searchQuery}&rdquo;
+                    </div>
+                  ) : (
+                    searchResults.map((p) => {
+                      const img = Array.isArray(p.images) && p.images[0]?.url ? p.images[0].url : '';
+                      return (
+                        <Link
+                          key={p.id}
+                          href={`/products/${p.slug}`}
+                          onClick={() => {
+                            setSearchFocused(false);
+                            setSearchQuery('');
+                          }}
+                          className="flex items-center gap-3 p-2.5 hover:bg-[#F8FAFC] transition-colors"
+                        >
+                          {img && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={img} alt={p.name} className="w-10 h-10 object-contain border border-zinc-200 bg-white shrink-0" />
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <div className="text-xs font-semibold text-zinc-900 truncate">{p.name}</div>
+                            <div className="text-[11px] font-sans font-bold text-[#B91C1C] tabular-nums">
+                              ₹{Math.round(p.price / 100).toLocaleString('en-IN')}
+                            </div>
+                          </div>
+                        </Link>
+                      );
+                    })
+                  )}
+                </div>
+              )}
+            </div>
+
+            {isAuthenticated && customer ? (
               <Link
-                key={link.label}
-                href={link.href}
-                onMouseEnter={() => setShopHoverOpen(Boolean(link.hasMegaMenu))}
-                className={`text-xs xl:text-[13px] font-sans font-semibold tracking-wide transition-colors py-0.5 whitespace-nowrap ${
-                  isActive || (link.hasMegaMenu && shopHoverOpen)
-                    ? 'text-[#841716] border-b-2 border-[#841716]'
-                    : 'text-zinc-700 hover:text-[#841716]'
-                }`}
+                href="/profile"
+                className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 bg-[#F8FAFC] border border-zinc-300 hover:border-[#B91C1C] rounded-md text-zinc-900 transition-colors shrink-0"
+                title="My Account"
               >
-                {link.label}
+                <UserIcon className="w-3.5 h-3.5 text-[#B91C1C]" />
+                <span className="text-[11px] font-semibold max-w-[88px] truncate">{customer.name}</span>
               </Link>
-            );
-          })}
+            ) : (
+              <button
+                onClick={() => openAuthModal('login')}
+                className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 bg-white border border-zinc-300 hover:border-[#B91C1C] rounded-md text-zinc-900 font-sans font-semibold text-[11px] uppercase tracking-wider transition-colors shrink-0"
+              >
+                <UserIcon className="w-3.5 h-3.5 text-zinc-700" />
+                <span>LOGIN</span>
+              </button>
+            )}
+
+            <button
+              onClick={() => setIsWishlistOpen(true)}
+              className="relative p-1.5 bg-[#F8FAFC] border border-zinc-200 hover:border-[#B91C1C] rounded-md text-zinc-800 transition-colors shrink-0"
+              aria-label="Wishlist"
+              title="Wishlist"
+            >
+              <HeartIcon className="w-4 h-4 text-[#B91C1C]" filled={totalWishlistCount > 0} />
+              {totalWishlistCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 bg-[#B91C1C] text-white font-mono text-[9px] font-bold px-1.5 rounded-full">
+                  {totalWishlistCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              onClick={() => setIsDrawerOpen(true)}
+              className="relative p-1.5 bg-[#F8FAFC] border border-zinc-200 hover:border-[#B91C1C] rounded-md text-zinc-800 transition-colors shrink-0"
+              aria-label="Shopping Cart"
+              title="Cart"
+            >
+              <CartIcon className="w-4 h-4 text-zinc-900" />
+              {totalCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 bg-zinc-900 text-white font-mono text-[9px] font-bold px-1.5 rounded-full">
+                  {totalCount}
+                </span>
+              )}
+            </button>
+          </div>
         </div>
 
         {/* Full-Width Product Showcase Mega-Menu on Hover */}
         {shopHoverOpen && allProducts.length > 0 && (
-          <div className="absolute left-0 right-0 top-full bg-white border-b border-zinc-200 shadow-2xl z-50">
+          <div className="hidden lg:block absolute left-0 right-0 top-full bg-white border-b border-zinc-200 shadow-2xl z-50">
             <div className="max-w-7xl mx-auto px-6 py-7">
               <div className="grid grid-cols-6 gap-6">
                 {allProducts.slice(0, 6).map((p) => {
@@ -327,7 +325,7 @@ export const Navbar: React.FC = () => {
             </div>
           </div>
         )}
-      </nav>
+      </div>
 
       {/* Mobile Dropdown */}
       {mobileMenuOpen && (

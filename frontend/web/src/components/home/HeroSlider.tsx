@@ -19,13 +19,13 @@ interface HeroSliderProps {
 const mapHeroSlides = (raw?: any[]): HeroBannerSlide[] =>
   Array.isArray(raw)
     ? raw
-        .map((s: any, idx: number) => ({
-          id: s.id || `slide-${idx}`,
-          title: s.heading || 'GymNation Banner',
-          href: s.ctaPrimaryHref || '/products',
-          imageUrl: s.bgMedia?.url || '',
-        }))
-        .filter((s: HeroBannerSlide) => Boolean(s.imageUrl))
+      .map((s: any, idx: number) => ({
+        id: s.id || `slide-${idx}`,
+        title: s.heading || 'GymNation Banner',
+        href: s.ctaPrimaryHref || '/products',
+        imageUrl: s.bgMedia?.url || '',
+      }))
+      .filter((s: HeroBannerSlide) => Boolean(s.imageUrl))
     : [];
 
 export const HeroSlider: React.FC<HeroSliderProps> = ({ initialSlides }) => {
@@ -88,7 +88,7 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ initialSlides }) => {
 
   if (loadingSlides) {
     return (
-      <section className="w-full bg-[#F8FAFC] border-b border-zinc-200 aspect-[16/6] max-h-[540px] flex items-center justify-center animate-pulse">
+      <section className="w-full bg-[#F8FAFC] border-b border-zinc-200 aspect-[16/6] max-h-[430px] xl:max-h-[470px] flex items-center justify-center animate-pulse">
         <span className="text-xs font-sans text-zinc-400 tracking-wider uppercase">
           Loading Banners...
         </span>
@@ -140,7 +140,7 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ initialSlides }) => {
           <Link
             key={slide.id}
             href={slide.href}
-            className="block w-full shrink-0 relative overflow-hidden aspect-[16/7] sm:aspect-[16/6] max-h-[540px] bg-white"
+            className="block w-full shrink-0 relative overflow-hidden aspect-[16/7] sm:aspect-[16/6] max-h-[430px] xl:max-h-[470px] bg-white"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -189,9 +189,8 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ initialSlides }) => {
               onClick={() => setCurrentIndex(idx)}
               aria-label={`Slide ${idx + 1}`}
               style={{ borderRadius: '9999px' }}
-              className={`h-1.5 sm:h-2 transition-all ${
-                currentIndex === idx ? 'w-4 sm:w-6 bg-white' : 'w-1.5 sm:w-2 bg-white/50 hover:bg-white/80'
-              }`}
+              className={`h-1.5 sm:h-2 transition-all ${currentIndex === idx ? 'w-4 sm:w-6 bg-white' : 'w-1.5 sm:w-2 bg-white/50 hover:bg-white/80'
+                }`}
             />
           ))}
         </div>
