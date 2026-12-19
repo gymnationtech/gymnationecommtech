@@ -268,6 +268,38 @@ const buildShiprocketOrderData = (payload: CreateShipmentPayload) => {
   };
 };
 
+const postShiprocketAdhocOrder = async (
+  token: string,
+  payload: CreateShipmentPayload
+): Promise<{ shiprocketOrderId: string; shipmentId: string }> => {
+  const orderData = buildShiprocketOrderData(payload);
+  try {
+    const createRes = await axios.post(`${SHIPROCKET_BASE_URL}/orders/create/adhoc`, orderData, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return {
+      shiprocketOrderId: String(createRes.data?.order_id || ''),
+      shipmentId: String(createRes.data?.shipment_id || ''),
+    };
+  } catch (err: any) {
+    const errText = JSON.stringify(err.response?.data || err.message || '').toLowerCase();
+    if (errText.includes('order_id') || errText.includes('already') || errText.includes('duplicate')) {
+      const retryData = {
+        ...orderData,
+        order_id: `${payload.orderNumber}-${Date.now().toString().slice(-4)}`,
+      };
+      const retryRes = await axios.post(`${SHIPROCKET_BASE_URL}/orders/create/adhoc`, retryData, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      return {
+        shiprocketOrderId: String(retryRes.data?.order_id || ''),
+        shipmentId: String(retryRes.data?.shipment_id || ''),
+      };
+    }
+    throw err;
+  }
+};
+
 /**
  * Create order in Shiprocket at checkout without assigning AWB yet
  * so the order appears immediately in Shiprocket's New Orders list.
@@ -285,16 +317,10 @@ export const createShiprocketOrderOnly = async (
   }
 
   try {
-    const orderData = buildShiprocketOrderData(payload);
-    const createRes = await axios.post(`${SHIPROCKET_BASE_URL}/orders/create/adhoc`, orderData, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-
-    const shiprocketOrderId = String(createRes.data?.order_id || '');
-    const shipmentId = String(createRes.data?.shipment_id || '');
+    const { shiprocketOrderId, shipmentId } = await postShiprocketAdhocOrder(token, payload);
 
     if (!shiprocketOrderId || !shipmentId) {
-      logger.warn({ data: createRes.data, orderNumber: payload.orderNumber }, 'Shiprocket order created without IDs');
+      logger.warn({ orderNumber: payload.orderNumber }, 'Shiprocket order created without IDs');
       return null;
     }
 
@@ -325,12 +351,9 @@ export const createShiprocketShipment = async (
       let srShipmentId = hasExistingLiveShipment ? String(payload.existingShipmentId) : '';
 
       if (!srShipmentId) {
-        const orderData = buildShiprocketOrderData(payload);
-        const createRes = await axios.post(`${SHIPROCKET_BASE_URL}/orders/create/adhoc`, orderData, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        srOrderId = String(createRes.data?.order_id || '');
-        srShipmentId = String(createRes.data?.shipment_id || '');
+        const created = await postShiprocketAdhocOrder(token, payload);
+        srOrderId = created.shiprocketOrderId;
+        srShipmentId = created.shipmentId;
       }
 
       let awbCode = '';
