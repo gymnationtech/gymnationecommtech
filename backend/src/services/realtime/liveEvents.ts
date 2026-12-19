@@ -7,6 +7,15 @@ export interface LiveSyncPayload {
   ts: number;
 }
 
+export interface NewOrderEventPayload {
+  orderId: string;
+  orderNumber: string;
+  customerName: string;
+  totalPaise: number;
+  paymentMethod: string;
+  ts: number;
+}
+
 const sseClients = new Set<Response>();
 
 export const registerSseClient = (req: Request, res: Response): void => {
@@ -37,6 +46,18 @@ export const registerSseClient = (req: Request, res: Response): void => {
 export const broadcastLiveEvent = (payload: LiveSyncPayload): void => {
   if (sseClients.size === 0) return;
   const serialized = `event: sync\ndata: ${JSON.stringify(payload)}\n\n`;
+  for (const client of sseClients) {
+    try {
+      client.write(serialized);
+    } catch {
+      sseClients.delete(client);
+    }
+  }
+};
+
+export const broadcastNewOrderEvent = (payload: NewOrderEventPayload): void => {
+  if (sseClients.size === 0) return;
+  const serialized = `event: new-order\ndata: ${JSON.stringify(payload)}\n\n`;
   for (const client of sseClients) {
     try {
       client.write(serialized);

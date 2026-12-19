@@ -11,6 +11,7 @@ import { trackShiprocketAwb, createShiprocketOrderOnly } from '../../services/sh
 import { env } from '../../config/env.js';
 import { logger } from '../../utils/logger.js';
 import { sendOrderConfirmationEmail } from '../../utils/mailer.js';
+import { broadcastNewOrderEvent } from '../../services/realtime/liveEvents.js';
 import { AuthenticatedCustomerRequest } from '../../middlewares/authMiddleware.js';
 import { OrderStatus, PaymentStatus, PaymentMethod } from '@prisma/client';
 
@@ -269,6 +270,17 @@ export const createOrderEndpoint = async (req: AuthenticatedCustomerRequest, res
       );
     }
 
+    if (paymentMethod !== PaymentMethod.ONLINE) {
+      broadcastNewOrderEvent({
+        orderId: createdOrder.id,
+        orderNumber: createdOrder.orderNumber,
+        customerName: shippingAddress.name || req.customer?.name || 'Customer',
+        totalPaise: createdOrder.total,
+        paymentMethod: String(paymentMethod),
+        ts: Date.now(),
+      });
+    }
+
     return sendSuccess(
       res,
       {
@@ -379,6 +391,15 @@ export const verifyPaymentEndpoint = async (req: Request, res: Response, next: N
       logger.warn({ error: err?.message, orderNumber: updatedOrder.orderNumber }, 'Verify Shiprocket sync failed')
     );
 
+    broadcastNewOrderEvent({
+      orderId: updatedOrder.id,
+      orderNumber: updatedOrder.orderNumber,
+      customerName: (order.shippingAddress as any)?.name || order.customer?.name || 'Customer',
+      totalPaise: updatedOrder.total,
+      paymentMethod: String(updatedOrder.paymentMethod),
+      ts: Date.now(),
+    });
+
     const verifyRecipientEmail = order.guestEmail || order.customer?.email || (order.shippingAddress as any)?.email;
     if (verifyRecipientEmail) {
       void sendOrderConfirmationEmail({
@@ -481,6 +502,15 @@ export const razorpayWebhookEndpoint = async (req: Request, res: Response) => {
         void syncConfirmedOrderToShiprocket(payment.order.id).catch((err: any) =>
           logger.warn({ error: err?.message, orderNumber: payment.order.orderNumber }, 'Webhook Shiprocket sync failed')
         );
+
+        broadcastNewOrderEvent({
+          orderId: payment.order.id,
+          orderNumber: payment.order.orderNumber,
+          customerName: (payment.order.shippingAddress as any)?.name || payment.order.customer?.name || 'Customer',
+          totalPaise: payment.order.total,
+          paymentMethod: String(payment.order.paymentMethod),
+          ts: Date.now(),
+        });
 
         const webhookRecipientEmail =
           payment.order.guestEmail ||
