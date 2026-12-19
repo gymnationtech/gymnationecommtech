@@ -87,6 +87,7 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
+  const [enquiryNote, setEnquiryNote] = useState('');
   const [processing, setProcessing] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const syncTick = useLiveSyncTick();
@@ -116,85 +117,39 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({
   }, [customer]);
 
   const handleOpenModal = (plan: Plan) => {
-    // If not authenticated, require registration first
-    if (!isAuthenticated) {
-      openAuthModal('register', () => {
-        setSelectedPlan(plan);
-      });
-      return;
-    }
     setSelectedPlan(plan);
     setMessage(null);
+    setEnquiryNote('');
   };
 
-  const handleCheckout = async (e: React.FormEvent) => {
+  const handleInquirySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isAuthenticated) {
-      openAuthModal('register', () => setSelectedPlan(selectedPlan));
-      return;
-    }
-    if (!selectedPlan || !name || !phone || !email) return;
+    if (!selectedPlan || !name.trim() || !phone.trim()) return;
 
     try {
       setProcessing(true);
-      const res = await apiClient.post('/membership/purchase', {
-        planId: selectedPlan.id,
+      const res = await apiClient.post('/leads', {
         name: name.trim(),
         phone: phone.trim(),
         email: email.trim(),
+        goal: `Membership Plan: ${selectedPlan.name} (₹${selectedPlan.priceRs.toLocaleString('en-IN')})`,
+        message:
+          enquiryNote.trim() ||
+          `Membership inquiry for ${selectedPlan.name} plan (₹${selectedPlan.priceRs.toLocaleString('en-IN')})`,
+        source: 'CTA_BAND',
       });
 
-      if (!res.data?.success) throw new Error(res.data?.message || 'Initiation failed');
-
-      const { purchaseId, razorpayOrderId, amount, keyId } = res.data.data;
-
-      if (!window.Razorpay) {
-        // Fallback simulation for local development
-        const verifyRes = await apiClient.post('/membership/verify-payment', {
-          purchaseId,
-          razorpayOrderId,
-          razorpayPaymentId: `pay_sim_${Date.now()}`,
-          razorpaySignature: 'sig_sim_demo',
-        });
-        if (verifyRes.data?.success) {
-          setMessage('Membership activated successfully! Welcome to GymNation.');
-          setTimeout(() => setSelectedPlan(null), 3000);
-        }
-        return;
-      }
-
-      const options = {
-        key: keyId,
-        amount,
-        currency: 'INR',
-        name: 'GymNation – The Fitness Hub',
-        description: `Enrollment: ${selectedPlan.name} Plan`,
-        image: '/gymnationlogo.png',
-        order_id: razorpayOrderId,
-        handler: async (response: any) => {
-          try {
-            const verifyRes = await apiClient.post('/membership/verify-payment', {
-              purchaseId,
-              razorpayOrderId: response.razorpay_order_id,
-              razorpayPaymentId: response.razorpay_payment_id,
-              razorpaySignature: response.razorpay_signature,
-            });
-            if (verifyRes.data?.success) {
-              setMessage('Membership payment verified! Your gym access is active.');
-              setTimeout(() => setSelectedPlan(null), 3000);
-            }
-          } catch (verr: any) {
-            setMessage('Payment verification error: ' + verr.message);
-          }
-        },
-        prefill: { name, email, contact: phone },
-        theme: { color: '#7A1F25' },
-      };
-
-      const rzp = new window.Razorpay(options);
-      rzp.open();
+      if (!res.data?.success) throw new Error(res.data?.message || 'Submission failed');
+      setMessage(
+        `Thank you! Your inquiry for the ${selectedPlan.name} plan has been saved. Our GymNation team will contact you shortly.`
+      );
+      setTimeout(() => {
+        setSelectedPlan(null);
+        setMessage(null);
+        setEnquiryNote('');
+      }, 3000);
     } catch (err: any) {
-      setMessage(err.message || 'Payment initiation failed');
+      setMessage(err.response?.data?.message || err.message || 'Failed to submit inquiry. Please try again.');
     } finally {
       setProcessing(false);
     }
@@ -325,17 +280,17 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({
         </div>
       </div>
 
-      {/* Online Enrollment Modal */}
+      {/* Membership Inquiry Modal */}
       {selectedPlan && (
         <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
           <div className="bg-gn-surface border border-gn-border p-6 max-w-md w-full space-y-4">
             <div className="flex items-center justify-between border-b border-gn-border pb-3">
               <div>
                 <h3 className="font-heading text-xl font-bold uppercase text-gn-ivory">
-                  ENROLL IN {selectedPlan.name} PLAN
+                  INQUIRE: {selectedPlan.name} PLAN
                 </h3>
                 <span className="text-xs font-mono text-gn-gold">
-                  AMOUNT: ₹{selectedPlan.priceRs.toLocaleString('en-IN')} (INCLUSIVE OF GST)
+                  PLAN FEE: ₹{selectedPlan.priceRs.toLocaleString('en-IN')} ({selectedPlan.durationLabel})
                 </span>
               </div>
               <button onClick={() => setSelectedPlan(null)} className="p-1 text-zinc-400 hover:text-white">
@@ -348,37 +303,10 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({
                 {message}
               </div>
             ) : (
-              <form onSubmit={handleCheckout} className="space-y-4 text-xs font-mono">
-                {isAuthenticated && customer ? (
-                  <div className="p-3 bg-white/5 border border-[#F2B91D]/40 flex items-center justify-between">
-                    <div>
-                      <span className="text-[10px] text-[#F2B91D] font-mono font-bold uppercase block">
-                        ✓ REGISTERED ATHLETE VERIFIED
-                      </span>
-                      <strong className="text-white text-xs">{customer.name}</strong>
-                      <span className="text-zinc-400 text-[11px] block">{customer.email}</span>
-                    </div>
-                    <span className="text-[10px] font-mono px-2 py-1 bg-green-950/60 text-green-400 border border-green-700/50 font-bold uppercase">
-                      ELIGIBLE TO JOIN
-                    </span>
-                  </div>
-                ) : (
-                  <div className="p-4 bg-red-950/40 border border-red-500/50 space-y-2 text-center">
-                    <p className="text-red-300 font-bold uppercase text-xs">
-                      REGISTRATION REQUIRED BEFORE PURCHASE
-                    </p>
-                    <p className="text-[11px] text-zinc-300">
-                      Please register or sign in to your athlete profile first to activate and bind your membership pass.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => openAuthModal('register', () => setSelectedPlan(selectedPlan))}
-                      className="px-4 py-2 bg-[#F2B91D] text-black font-sans font-bold text-xs uppercase tracking-wider hover:bg-yellow-400 transition-colors"
-                    >
-                      REGISTER ACCOUNT NOW →
-                    </button>
-                  </div>
-                )}
+              <form onSubmit={handleInquirySubmit} className="space-y-4 text-xs font-mono">
+                <p className="text-[11px] text-zinc-400">
+                  Submit your contact details below and our GymNation desk team will call you to complete your membership enrollment.
+                </p>
 
                 <div>
                   <label className="uppercase text-zinc-300 font-medium block mb-1">FULL NAME *</label>
@@ -406,13 +334,23 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({
                 </div>
 
                 <div>
-                  <label className="uppercase text-zinc-300 font-medium block mb-1">EMAIL ADDRESS *</label>
+                  <label className="uppercase text-zinc-300 font-medium block mb-1">EMAIL ADDRESS (OPTIONAL)</label>
                   <input
                     type="email"
-                    required
                     placeholder="harshal@gmail.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
+                    className="w-full bg-gn-black border border-gn-border p-2.5 text-gn-ivory font-medium focus:outline-none focus:border-gn-gold"
+                  />
+                </div>
+
+                <div>
+                  <label className="uppercase text-zinc-300 font-medium block mb-1">PREFERRED CALL TIME / NOTE (OPTIONAL)</label>
+                  <input
+                    type="text"
+                    placeholder="E.G. CALL AFTER 5 PM / WANT GYM TOUR"
+                    value={enquiryNote}
+                    onChange={(e) => setEnquiryNote(e.target.value)}
                     className="w-full bg-gn-black border border-gn-border p-2.5 text-gn-ivory font-medium focus:outline-none focus:border-gn-gold"
                   />
                 </div>
@@ -422,7 +360,7 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({
                   disabled={processing}
                   className="w-full py-3.5 bg-gn-gold hover:bg-gn-maroon-dark text-gn-black font-sans font-bold text-sm uppercase tracking-wider transition-colors disabled:opacity-50 mt-2 shadow-lg"
                 >
-                  {processing ? 'OPENING PAYMENT GATEWAY...' : 'PAY & ACTIVATE MEMBERSHIP'}
+                  {processing ? 'SUBMITTING INQUIRY...' : 'SUBMIT MEMBERSHIP INQUIRY'}
                 </button>
               </form>
             )}

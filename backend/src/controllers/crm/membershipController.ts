@@ -257,7 +257,7 @@ export const createWalkInMember = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    const { planId, name, phone, email, startDate, customDurationDays, notes } = req.body;
+    const { planId, name, phone, email, paymentMode = 'CASH', startDate, customDurationDays, notes } = req.body;
     const admin = (req as any).adminUser;
 
     const plan = await prisma.membershipPlan.findUnique({
@@ -278,12 +278,12 @@ export const createWalkInMember = async (
         planId: plan.id,
         name,
         phone,
-        email,
+        email: email?.trim() || `${phone}@walkin.gymnation.in`,
         startDate: start,
         endDate: end,
         status: MembershipStatus.ACTIVE,
         source: MembershipSource.WALK_IN,
-        paymentId: `WALKIN-${Date.now()}`,
+        paymentId: `${String(paymentMode).toUpperCase()}-${Date.now()}`,
       },
       include: { plan: true },
     });

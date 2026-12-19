@@ -15,7 +15,7 @@ export default function MembershipPage() {
       <PageHeaderBanner
         title="MEMBERSHIP"
         accentWord="Plans"
-        subtitle="Choose the pass that fits your personal ambition. Zero hidden fees, locker facility included, and instant online pass activation."
+        subtitle="Choose the plan that fits your personal ambition. Zero hidden fees, locker facility included — submit an inquiry and our desk team will assist you."
         bgImage="/membership_header.jpg"
         breadcrumbLabel="Membership Plans"
       />

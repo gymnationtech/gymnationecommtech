@@ -5,15 +5,12 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCustomerAuth } from '../../context/CustomerAuthContext';
 import { PageHeaderBanner } from '../../components/common/PageHeaderBanner';
-import { DigitalMembershipCard, DigitalCardData } from '../../components/membership/DigitalMembershipCard';
 import { apiClient, API_BASE_URL } from '../../lib/api';
 import { validateIndianPhone, validateName } from '../../lib/validation';
 
 export default function CustomerProfilePage() {
   const router = useRouter();
   const { customer, isAuthenticated, logout, openAuthModal, updateProfile } = useCustomerAuth();
-  const [membershipCard, setMembershipCard] = useState<DigitalCardData | null>(null);
-  const [loading, setLoading] = useState(true);
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [editName, setEditName] = useState('');
   const [editPhone, setEditPhone] = useState('');
@@ -34,37 +31,6 @@ export default function CustomerProfilePage() {
   }, [customer]);
 
   useEffect(() => {
-    const fetchMemberCard = async () => {
-      if (!customer) {
-        setLoading(false);
-        return;
-      }
-
-      try {
-        setLoading(true);
-        // Fetch official active/expired membership pass from backend DB
-        const res = await apiClient.get('/membership/my-card', {
-          params: {
-            email: customer.email,
-            phone: customer.phone,
-          },
-        });
-
-        if (res.data?.success && res.data.data && res.data.data.status !== 'CANCELLED') {
-          setMembershipCard(res.data.data);
-          return;
-        }
-        setMembershipCard(null);
-      } catch {
-        // No active/purchased membership pass in DB
-        setMembershipCard(null);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchMemberCard();
-
     const fetchMyOrders = async () => {
       if (!customer) {
         setOrdersLoading(false);
@@ -140,12 +106,12 @@ export default function CustomerProfilePage() {
     return (
       <div className="min-h-screen bg-[#F8FAFC] text-zinc-900 pb-24">
         <PageHeaderBanner
-          title="ATHLETE"
+          title="MY"
           accentWord="Profile"
-          eyebrow="GYMNATION DIGITAL MEMBERSHIP DESK • SURAT"
-          subtitle="Sign in or register your account to access your official digital gym pass, scan QR code at turnstile, and download PDF pass."
+          eyebrow="GYMNATION ACCOUNT & ORDER DESK • SURAT"
+          subtitle="Sign in or register your account to edit your profile, view order history, and track Shiprocket deliveries."
           bgImage="/membership_header.jpg"
-          breadcrumbLabel="Athlete Profile"
+          breadcrumbLabel="Profile"
         />
 
         <div className="max-w-md mx-auto px-6 -mt-8 relative z-10 text-center">
@@ -157,7 +123,7 @@ export default function CustomerProfilePage() {
               ACCOUNT SIGN-IN REQUIRED
             </h2>
             <p className="text-xs font-mono text-zinc-700 leading-relaxed">
-              Please sign in or create an account to view and download your Digital Membership Card.
+              Please sign in or create an account to manage your profile and track your orders.
             </p>
             <div className="pt-2 flex flex-col gap-2.5">
               <button
@@ -183,14 +149,12 @@ export default function CustomerProfilePage() {
     <div className="min-h-screen bg-[#F8FAFC] text-zinc-900 pb-24">
       {/* Cinematic Banner */}
       <PageHeaderBanner
-        title="ATHLETE"
-        accentWord="Pass"
-        eyebrow="GYMNATION DIGITAL MEMBERSHIP DESK • SURAT"
-        subtitle={`Welcome back, ${customer.name}. Your active membership pass, valid till ${
-          membershipCard ? new Date(membershipCard.endDate).toLocaleDateString('en-IN') : 'active period'
-        }, is ready for turnstile scan and PDF download.`}
+        title="MY"
+        accentWord="Profile"
+        eyebrow="GYMNATION ACCOUNT & ORDER DESK • SURAT"
+        subtitle={`Welcome back, ${customer.name}. Manage your profile details, view supplement orders, and track deliveries.`}
         bgImage="/membership_header.jpg"
-        breadcrumbLabel="Digital Pass"
+        breadcrumbLabel="My Profile"
       />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-12 -mt-6 relative z-10 space-y-10">
@@ -205,19 +169,9 @@ export default function CustomerProfilePage() {
                 <h1 className="font-sans font-bold text-xl text-zinc-900">
                   {customer.name}
                 </h1>
-                {membershipCard ? (
-                  <span className={`px-2 py-0.5 font-mono text-[10px] font-semibold uppercase border ${
-                    membershipCard.status === 'ACTIVE'
-                      ? 'bg-emerald-950/80 text-emerald-400 border-emerald-600'
-                      : 'bg-red-950/80 text-red-400 border-red-600'
-                  }`}>
-                    {membershipCard.status === 'ACTIVE' ? 'ACTIVE MEMBER' : 'EXPIRED PASS'}
-                  </span>
-                ) : (
-                  <span className="px-2 py-0.5 bg-zinc-900 text-zinc-500 border border-zinc-700 font-mono text-[10px] font-semibold uppercase">
-                    REGISTERED USER
-                  </span>
-                )}
+                <span className="px-2 py-0.5 bg-zinc-100 text-zinc-700 border border-zinc-300 font-mono text-[10px] font-semibold uppercase">
+                  REGISTERED USER
+                </span>
               </div>
               <p className="text-xs font-mono text-zinc-500 mt-0.5">
                 {customer.email} {customer.phone ? `• ${customer.phone}` : '• Phone not added'}
@@ -236,12 +190,6 @@ export default function CustomerProfilePage() {
             >
               {isEditingProfile ? 'CLOSE EDIT' : '✎ EDIT PROFILE'}
             </button>
-            <Link
-              href="/membership"
-              className="px-4 py-2.5 bg-[#F2B91D] hover:bg-yellow-400 text-black font-sans font-bold text-xs uppercase tracking-wider transition-colors flex items-center gap-1.5"
-            >
-              <span>{membershipCard ? '⚡ UPGRADE PLAN' : '🏋️ PURCHASE GYM MEMBERSHIP'}</span>
-            </Link>
             <button
               onClick={logout}
               className="px-5 py-2.5 bg-red-600 hover:bg-red-700 active:scale-95 text-white font-sans font-bold text-xs uppercase tracking-wider transition-all shadow-md flex items-center gap-2 border border-red-500 cursor-pointer"
@@ -314,45 +262,6 @@ export default function CustomerProfilePage() {
             </div>
           </form>
         )}
-
-        {/* Digital Membership Card Display Area */}
-        <div className="space-y-6">
-          <div className="text-center max-w-xl mx-auto space-y-1">
-            <span className="text-xs font-mono font-medium uppercase text-[#B91C1C] tracking-widest">
-              OFFICIAL GYMNATION IDENTIFICATION
-            </span>
-            <h2 className="font-heading text-3xl font-bold uppercase text-zinc-900 tracking-wide">
-              DIGITAL MEMBERSHIP CARD
-            </h2>
-            <p className="text-xs font-mono text-zinc-500">
-              Present this card on your smartphone at Bhatar turnstiles or print out the physical card using the button below.
-            </p>
-          </div>
-
-          {loading ? (
-            <div className="p-12 text-center bg-white border border-zinc-200 max-w-lg mx-auto font-mono text-xs text-zinc-500 uppercase">
-              CHECKING MEMBERSHIP STATUS...
-            </div>
-          ) : membershipCard ? (
-            <DigitalMembershipCard card={membershipCard} showPrintButton={true} />
-          ) : (
-            <div className="p-12 text-center bg-white border border-zinc-200 space-y-4 max-w-lg mx-auto">
-              <span className="text-4xl block">🏋️</span>
-              <h3 className="font-heading text-xl font-bold uppercase text-zinc-900">
-                NO ACTIVE MEMBERSHIP PASS
-              </h3>
-              <p className="text-xs font-mono text-zinc-500">
-                You have not purchased a gym membership yet. Purchase a plan to activate your official GymNation Digital Pass.
-              </p>
-              <Link
-                href="/membership"
-                className="inline-block px-6 py-3 bg-[#F2B91D] text-black font-sans font-semibold text-xs uppercase tracking-widest hover:bg-yellow-400 transition-colors"
-              >
-                PURCHASE GYM MEMBERSHIP →
-              </Link>
-            </div>
-          )}
-        </div>
 
         {/* My Orders & Shiprocket Live Tracking Section */}
         <div className="space-y-6 pt-4">

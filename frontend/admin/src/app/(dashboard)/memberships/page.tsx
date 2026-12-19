@@ -54,8 +54,8 @@ export default function MembershipsPage() {
   // Available plans for dropdown
   const [plans, setPlans] = useState<PlanOption[]>([]);
 
-  // Digital Card modal target
-  const [cardTarget, setCardTarget] = useState<MembershipItem | null>(null);
+  // Membership Bill modal target
+  const [billTarget, setBillTarget] = useState<MembershipItem | null>(null);
 
   // Walk-in modal
   const [showWalkInModal, setShowWalkInModal] = useState(false);
@@ -63,6 +63,7 @@ export default function MembershipsPage() {
   const [walkInName, setWalkInName] = useState('');
   const [walkInPhone, setWalkInPhone] = useState('');
   const [walkInEmail, setWalkInEmail] = useState('');
+  const [walkInPaymentMode, setWalkInPaymentMode] = useState<'CASH' | 'UPI' | 'CARD' | 'BANK_TRANSFER'>('CASH');
   const [walkInDurationDays, setWalkInDurationDays] = useState('30');
   const [walkInNotes, setWalkInNotes] = useState('');
   const [savingWalkIn, setSavingWalkIn] = useState(false);
@@ -148,6 +149,7 @@ export default function MembershipsPage() {
         name: walkInName.trim(),
         phone: walkInPhone.trim(),
         email: walkInEmail.trim() || `${walkInPhone.trim()}@walkin.gymnation.in`,
+        paymentMode: walkInPaymentMode,
         customDurationDays: parseInt(walkInDurationDays, 10) || 30,
         notes: walkInNotes.trim(),
       });
@@ -158,6 +160,7 @@ export default function MembershipsPage() {
         setWalkInName('');
         setWalkInPhone('');
         setWalkInEmail('');
+        setWalkInPaymentMode('CASH');
         setWalkInNotes('');
         fetchMemberships();
       }
@@ -208,6 +211,106 @@ export default function MembershipsPage() {
     } finally {
       setCancelling(false);
     }
+  };
+
+  const getPaymentModeLabel = (paymentId?: string | null, source?: string) => {
+    const raw = (paymentId || '').toUpperCase();
+    if (raw.startsWith('CASH')) return 'CASH';
+    if (raw.startsWith('UPI')) return 'UPI';
+    if (raw.startsWith('CARD')) return 'CARD';
+    if (raw.startsWith('BANK_TRANSFER')) return 'BANK TRANSFER';
+    if (raw.startsWith('PAY_')) return 'ONLINE (RAZORPAY)';
+    if (raw.startsWith('WALKIN')) return 'DESK / CASH';
+    return source === 'ONLINE' ? 'ONLINE' : 'FRONT DESK';
+  };
+
+  const handlePrintMembershipBill = (m: MembershipItem) => {
+    const totalRs = Math.round((m.plan?.price || 0) / 100);
+    const receiptNo = `GN-MEM-${m.id.replace(/[^a-zA-Z0-9]/g, '').slice(-6).toUpperCase()}`;
+    const paymentMode = getPaymentModeLabel(m.paymentId, m.source);
+    const startStr = new Date(m.startDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    const endStr = new Date(m.endDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    const win = window.open('', '_blank', 'width=800,height=900');
+    if (!win) {
+      window.print();
+      return;
+    }
+    win.document.write(`<!DOCTYPE html>
+<html>
+<head>
+  <title>GymNation Membership Bill - ${receiptNo}</title>
+  <style>
+    body { font-family: Arial, sans-serif; color: #111; padding: 32px; max-width: 720px; margin: 0 auto; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #7A1F25; padding-bottom: 16px; margin-bottom: 24px; }
+    .brand { font-size: 26px; font-weight: 900; color: #7A1F25; letter-spacing: 1px; }
+    .sub { font-size: 12px; color: #555; margin-top: 4px; line-height: 1.5; }
+    .meta { text-align: right; font-size: 12px; line-height: 1.6; }
+    .box { border: 1px solid #ddd; padding: 16px; margin-bottom: 20px; background: #fafafa; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+    th, td { border: 1px solid #ddd; padding: 10px 12px; text-align: left; }
+    th { background: #18181b; color: #fff; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; }
+    .total-row td { font-weight: bold; font-size: 15px; background: #fff8e1; }
+    .footer { margin-top: 32px; font-size: 11px; color: #666; border-top: 1px dashed #ccc; padding-top: 12px; text-align: center; }
+    @media print { body { padding: 12px; } }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <div class="brand">GYMNATION — THE FITNESS HUB</div>
+      <div class="sub">
+        2nd Floor, Sheetal Shopping Centre, Shop No 1 to 7,<br/>
+        Bhatar Rd, beside Turning Point Complex, Surat, Gujarat 395001<br/>
+        Phone: +91 85110 31349 | Email: gymnationsurat09@gmail.com
+      </div>
+    </div>
+    <div class="meta">
+      <div><strong>MEMBERSHIP RECEIPT</strong></div>
+      <div>Receipt #: <strong>${receiptNo}</strong></div>
+      <div>Date: ${new Date().toLocaleDateString('en-IN')}</div>
+      <div>Status: <strong>${m.status}</strong></div>
+    </div>
+  </div>
+  <div class="box">
+    <div class="grid">
+      <div><strong>Member Name:</strong> ${m.name}</div>
+      <div><strong>Mobile:</strong> ${m.phone}</div>
+      <div><strong>Email:</strong> ${m.email && !m.email.endsWith('@walkin.gymnation.in') ? m.email : '—'}</div>
+      <div><strong>Payment Mode:</strong> ${paymentMode}</div>
+      <div><strong>Valid From:</strong> ${startStr}</div>
+      <div><strong>Valid Till:</strong> ${endStr}</div>
+    </div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Membership Plan</th>
+        <th>Duration</th>
+        <th>Payment Mode</th>
+        <th style="text-align:right;">Amount (INR)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>${m.plan?.name || 'Membership Plan'}</td>
+        <td>${m.plan?.durationDays || 30} Days</td>
+        <td>${paymentMode}</td>
+        <td style="text-align:right;">₹${totalRs.toLocaleString('en-IN')}</td>
+      </tr>
+      <tr class="total-row">
+        <td colspan="3" style="text-align:right;">TOTAL PAID (INCL. TAXES)</td>
+        <td style="text-align:right;">₹${totalRs.toLocaleString('en-IN')}</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="footer">
+    Thank you for training with GymNation Surat! This is a computer-generated membership fee receipt.
+  </div>
+  <script>window.onload = function() { window.print(); };</script>
+</body>
+</html>`);
+    win.document.close();
   };
 
   const getStatusBadge = (status: string) => {
@@ -396,8 +499,11 @@ export default function MembershipsPage() {
                           ? 'border-amber-800 text-amber-300 bg-amber-950/40'
                           : 'border-blue-800 text-blue-300 bg-blue-950/40'
                       }`}>
-                        {m.source === 'WALK_IN' ? 'WALK-IN (FRONT DESK)' : 'ONLINE'}
+                        {getPaymentModeLabel(m.paymentId, m.source)}
                       </span>
+                      <div className="text-[9px] font-mono text-zinc-500 mt-1">
+                        {m.source === 'WALK_IN' ? 'FRONT DESK' : 'ONLINE'}
+                      </div>
                     </td>
 
                     <td className="p-4 font-mono text-zinc-300 text-[11px] whitespace-nowrap">
@@ -430,11 +536,11 @@ export default function MembershipsPage() {
                     <td className="p-4 text-center">
                       <div className="flex items-center justify-center gap-2">
                         <button
-                          onClick={() => setCardTarget(m)}
+                          onClick={() => setBillTarget(m)}
                           className="px-2.5 py-1.5 bg-gn-gold/15 border border-gn-gold/60 text-[11px] font-mono uppercase tracking-wider text-gn-gold hover:bg-gn-gold hover:text-black transition-colors font-bold"
-                          title="View Digital Membership Card & Print"
+                          title="View & Download Membership Bill PDF"
                         >
-                          CARD / PASS
+                          BILL
                         </button>
                         <button
                           onClick={() => setExtendTarget(m)}
@@ -555,7 +661,23 @@ export default function MembershipsPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="text-[10px] font-mono uppercase text-zinc-400 block mb-1">
+                    PAYMENT MODE *
+                  </label>
+                  <select
+                    value={walkInPaymentMode}
+                    onChange={(e) => setWalkInPaymentMode(e.target.value as any)}
+                    className="w-full bg-gn-black border border-gn-border p-2.5 text-xs font-mono uppercase text-gn-ivory focus:outline-none focus:border-gn-gold"
+                  >
+                    <option value="CASH">CASH</option>
+                    <option value="UPI">UPI / G-PAY / PHONEPE</option>
+                    <option value="CARD">DEBIT / CREDIT CARD</option>
+                    <option value="BANK_TRANSFER">BANK TRANSFER</option>
+                  </select>
+                </div>
+
                 <div>
                   <label className="text-[10px] font-mono uppercase text-zinc-400 block mb-1">
                     EMAIL ADDRESS
@@ -571,7 +693,7 @@ export default function MembershipsPage() {
 
                 <div>
                   <label className="text-[10px] font-mono uppercase text-zinc-400 block mb-1">
-                    VALIDITY DURATION (DAYS)
+                    VALIDITY (DAYS)
                   </label>
                   <input
                     type="number"
@@ -713,178 +835,81 @@ export default function MembershipsPage() {
         </div>
       )}
 
-      {/* MODAL 4: DIGITAL MEMBERSHIP CARD VIEWER & PDF PRINT */}
-      {cardTarget && (
+      {/* MODAL 4: MEMBERSHIP BILL / RECEIPT */}
+      {billTarget && (
         <div className="fixed inset-0 bg-black/85 z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 backdrop-blur-sm overflow-y-auto">
           <div className="bg-gn-surface border border-gn-border p-5 sm:p-6 max-w-xl w-full max-h-[90vh] overflow-y-auto space-y-5 my-auto">
             <div className="flex items-center justify-between border-b border-gn-border pb-3">
               <div>
                 <h3 className="font-heading text-xl font-bold uppercase text-gn-ivory">
-                  OFFICIAL ATHLETE PASS &bull; {cardTarget.name}
+                  MEMBERSHIP BILL &bull; {billTarget.name}
                 </h3>
                 <span className="text-[10px] font-mono text-gn-gold uppercase">
-                  SOURCE: {cardTarget.source === 'ONLINE' ? 'ONLINE ENROLLMENT' : 'WALK-IN (FRONT DESK)'}
+                  RECEIPT #GN-MEM-{billTarget.id.replace(/[^a-zA-Z0-9]/g, '').slice(-6).toUpperCase()}
                 </span>
               </div>
               <button
-                onClick={() => setCardTarget(null)}
+                onClick={() => setBillTarget(null)}
                 className="p-1 text-zinc-400 hover:text-white font-mono font-bold text-sm"
               >
                 ✕ CLOSE
               </button>
             </div>
 
-            {/* Official Digital Membership Card Preview */}
-            <div className="bg-gradient-to-br from-[#1A1616] via-[#100D0D] to-[#0A0808] border-2 border-[#F2B91D] p-6 shadow-2xl relative overflow-hidden text-white">
-              <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#7A1F25] via-[#F2B91D] to-[#7A1F25]" />
-
-              {/* Card Header */}
-              <div className="flex items-center justify-between pb-3 border-b border-white/15">
-                <div className="flex items-center gap-3">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/gymnationlogo.png" alt="GymNation" className="w-10 h-10 object-contain" />
-                  <div>
-                    <div className="font-heading text-xl font-black tracking-widest text-white uppercase leading-none">
-                      GYMNATION
-                    </div>
-                    <div className="text-[9px] font-mono text-[#F2B91D] font-bold tracking-widest uppercase mt-0.5">
-                      THE FITNESS HUB &bull; ATHLETE PASS
-                    </div>
+            <div className="bg-white text-zinc-900 p-6 border border-zinc-300 space-y-4">
+              <div className="flex items-start justify-between border-b-2 border-[#7A1F25] pb-3">
+                <div>
+                  <div className="font-heading text-xl font-black text-[#7A1F25] uppercase">
+                    GYMNATION — THE FITNESS HUB
+                  </div>
+                  <div className="text-[10px] text-zinc-600 mt-0.5">
+                    Bhatar Rd, Surat, Gujarat 395001 &bull; +91 85110 31349
                   </div>
                 </div>
-
-                <div className="text-right">
-                  <span className={`inline-block px-2.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-widest border ${
-                    cardTarget.status === 'ACTIVE'
-                      ? 'bg-emerald-950/80 text-emerald-300 border-emerald-600'
-                      : 'bg-red-950/80 text-red-300 border-red-600'
-                  }`}>
-                    {cardTarget.status}
-                  </span>
-                  <div className="text-[9px] font-mono text-zinc-400 uppercase mt-0.5">
-                    {cardTarget.source === 'ONLINE' ? 'ONLINE VERIFIED' : 'WALK-IN DESK'}
-                  </div>
+                <div className="text-right text-[11px] font-mono">
+                  <div className="font-bold">MEMBERSHIP RECEIPT</div>
+                  <div className="text-zinc-600">{new Date().toLocaleDateString('en-IN')}</div>
                 </div>
               </div>
 
-              {/* Member Details & QR */}
-              <div className="py-4 grid grid-cols-12 gap-3 items-center">
-                <div className="col-span-8 space-y-1">
-                  <span className="text-[9px] font-mono uppercase text-zinc-400 font-bold block">
-                    REGISTERED ATHLETE
-                  </span>
-                  <div className="font-heading text-2xl font-black uppercase text-white tracking-wide truncate">
-                    {cardTarget.name}
-                  </div>
-                  <div className="flex items-center gap-2 pt-0.5">
-                    <span className="px-2 py-0.5 bg-[#7A1F25] text-white font-heading font-black text-[11px] uppercase tracking-wider">
-                      {cardTarget.plan?.name || 'OFFICIAL GYM PASS'}
-                    </span>
-                    <span className="text-[11px] font-mono font-bold text-[#F2B91D]">
-                      {cardTarget.plan?.durationDays || 30} DAYS PASS
-                    </span>
-                  </div>
-                  <div className="pt-2 text-[10px] font-mono text-zinc-300 space-y-0.5">
-                    <div>PHONE: <strong className="text-white">{cardTarget.phone}</strong></div>
-                    {cardTarget.email && <div className="truncate">EMAIL: {cardTarget.email}</div>}
-                  </div>
+              <div className="grid grid-cols-2 gap-2 text-xs font-mono bg-zinc-50 p-3 border border-zinc-200">
+                <div><strong>MEMBER:</strong> {billTarget.name}</div>
+                <div><strong>PHONE:</strong> {billTarget.phone}</div>
+                <div><strong>PLAN:</strong> {billTarget.plan?.name || 'CUSTOM'}</div>
+                <div><strong>PAYMENT:</strong> {getPaymentModeLabel(billTarget.paymentId, billTarget.source)}</div>
+                <div>
+                  <strong>START:</strong>{' '}
+                  {new Date(billTarget.startDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
                 </div>
-
-                {/* QR Vector Graphic */}
-                <div className="col-span-4 flex flex-col items-center justify-center space-y-1.5">
-                  <div className="p-1.5 bg-white border border-white/20 rounded shadow">
-                    <svg className="w-16 h-16" viewBox="0 0 100 100" fill="black">
-                      <rect x="0" y="0" width="30" height="30" fill="black" />
-                      <rect x="5" y="5" width="20" height="20" fill="white" />
-                      <rect x="10" y="10" width="10" height="10" fill="black" />
-                      <rect x="70" y="0" width="30" height="30" fill="black" />
-                      <rect x="75" y="5" width="20" height="20" fill="white" />
-                      <rect x="80" y="10" width="10" height="10" fill="black" />
-                      <rect x="0" y="70" width="30" height="30" fill="black" />
-                      <rect x="5" y="75" width="20" height="20" fill="white" />
-                      <rect x="10" y="80" width="10" height="10" fill="black" />
-                      <rect x="36" y="8" width="6" height="6" />
-                      <rect x="48" y="8" width="6" height="6" />
-                      <rect x="36" y="20" width="6" height="6" />
-                      <rect x="52" y="20" width="6" height="6" />
-                      <rect x="40" y="32" width="6" height="6" />
-                      <rect x="20" y="44" width="6" height="6" />
-                      <rect x="32" y="44" width="6" height="6" />
-                      <rect x="48" y="44" width="6" height="6" />
-                      <rect x="64" y="44" width="6" height="6" />
-                      <rect x="8" y="56" width="6" height="6" />
-                      <rect x="40" y="56" width="6" height="6" />
-                      <rect x="72" y="56" width="6" height="6" />
-                    </svg>
-                  </div>
-                  <span className="text-[8px] font-mono text-zinc-400 uppercase tracking-widest text-center">
-                    TURNSTILE PASS
-                  </span>
+                <div>
+                  <strong>END:</strong>{' '}
+                  {new Date(billTarget.endDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
                 </div>
               </div>
 
-              {/* Start Date & End Date Validity */}
-              <div className="p-3 bg-black/60 border border-white/10 rounded-sm grid grid-cols-2 gap-3 text-xs font-mono">
-                <div>
-                  <span className="text-[9px] text-[#F2B91D] uppercase font-bold tracking-wider block">
-                    START DATE
-                  </span>
-                  <strong className="text-white text-xs block mt-0.5">
-                    {new Date(cardTarget.startDate).toLocaleDateString('en-IN', {
-                      day: '2-digit',
-                      month: 'short',
-                      year: 'numeric',
-                    })}
-                  </strong>
-                </div>
-
-                <div>
-                  <span className="text-[9px] text-[#F2B91D] uppercase font-bold tracking-wider block">
-                    EXPIRY / END DATE
-                  </span>
-                  <strong className="text-white text-xs block mt-0.5">
-                    {new Date(cardTarget.endDate).toLocaleDateString('en-IN', {
-                      day: '2-digit',
-                      month: 'short',
-                      year: 'numeric',
-                    })}
-                  </strong>
-                </div>
-              </div>
-
-              {/* Card Footer Strip - Unique Pass ID */}
-              <div className="pt-3 mt-3 border-t border-white/15 flex items-center justify-between">
-                <div>
-                  <span className="text-[9px] font-mono uppercase text-zinc-400 font-semibold tracking-wider block">
-                    UNIQUE PASS ID
-                  </span>
-                  <span className="font-mono text-base font-bold text-[#F2B91D] tracking-widest block mt-0.5">
-                    GN-{cardTarget.source === 'ONLINE' ? 'ONL' : 'WLK'}-{cardTarget.id.replace(/[^a-zA-Z0-9]/g, '').slice(-8).toUpperCase()}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5 px-2.5 py-1 bg-white/5 border border-[#F2B91D]/30 text-zinc-300 font-mono text-[9px] tracking-wider uppercase">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  <span>VERIFIED PASS</span>
-                </div>
+              <div className="flex items-center justify-between border-t border-zinc-300 pt-3 font-mono">
+                <span className="text-xs font-bold uppercase text-zinc-600">TOTAL AMOUNT PAID</span>
+                <span className="text-xl font-black text-[#7A1F25]">
+                  ₹{Math.round((billTarget.plan?.price || 0) / 100).toLocaleString('en-IN')}
+                </span>
               </div>
             </div>
 
-            {/* Print & Action Controls */}
             <div className="flex items-center justify-between gap-3 pt-2">
               <span className="text-xs font-mono text-zinc-400">
-                Ready to print member pass or save as PDF
+                Download as PDF or print to share with member
               </span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => window.print()}
+                  onClick={() => handlePrintMembershipBill(billTarget)}
                   className="px-5 py-2.5 bg-[#F2B91D] hover:bg-white text-black font-heading font-black text-xs uppercase tracking-widest transition-colors flex items-center gap-2 shadow-lg"
                 >
-                  <span>🖨️ PRINT / SAVE PDF</span>
+                  <span>🖨️ PRINT / DOWNLOAD PDF</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => setCardTarget(null)}
+                  onClick={() => setBillTarget(null)}
                   className="px-4 py-2.5 border border-gn-border text-xs font-mono uppercase text-zinc-300 hover:text-white"
                 >
                   DONE
