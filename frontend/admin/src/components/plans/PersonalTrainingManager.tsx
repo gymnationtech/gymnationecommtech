@@ -146,8 +146,27 @@ export const PersonalTrainingManager: React.FC = () => {
       )}
 
       {showForm && (
-        <form onSubmit={handleSave} className="p-6 bg-gn-surface border border-gn-border space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-gn-surface border border-gn-border max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl relative my-auto">
+            <form onSubmit={handleSave} className="space-y-4">
+              <div className="flex items-center justify-between border-b border-gn-border pb-3">
+                <div>
+                  <span className="font-heading text-xl font-bold text-gn-ivory uppercase">
+                    {editing ? `EDIT PT PACKAGE: ${editing.tier} — ${editing.trainerName}` : 'CREATE NEW PT PACKAGE'}
+                  </span>
+                  <p className="text-[11px] font-mono text-gn-muted mt-0.5">
+                    Configure tier, assigned trainer, and 1/3/6/12-month pricing
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowForm(false)}
+                  className="px-4 py-2 border border-gn-border hover:border-gn-ivory text-xs font-mono uppercase tracking-wider text-gn-muted hover:text-gn-ivory transition-colors"
+                >
+                  Cancel
+                </button>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-mono uppercase text-gn-ivory mb-1">Tier *</label>
               <select
@@ -169,6 +188,9 @@ export const PersonalTrainingManager: React.FC = () => {
                 className="w-full bg-gn-black border border-gn-border px-3 py-2 text-sm text-gn-ivory"
               >
                 <option value="">-- Select Trainer --</option>
+                {trainerName && !trainerNames.includes(trainerName) && (
+                  <option value={trainerName}>{trainerName}</option>
+                )}
                 {trainerNames.map((n) => (
                   <option key={n} value={n}>{n}</option>
                 ))}
@@ -215,15 +237,17 @@ export const PersonalTrainingManager: React.FC = () => {
             </label>
           </div>
 
-          <div className="flex gap-3">
-            <button type="submit" className="px-5 py-2 bg-gn-maroon text-white text-xs font-mono uppercase font-bold">
-              {editing ? 'Update PT Package' : 'Save PT Package'}
-            </button>
-            <button type="button" onClick={() => setShowForm(false)} className="px-4 py-2 border border-gn-border text-xs font-mono uppercase text-gn-muted">
-              Cancel
-            </button>
+              <div className="flex gap-3 pt-2 border-t border-gn-border">
+                <button type="submit" className="px-5 py-2 bg-gn-maroon text-white text-xs font-mono uppercase font-bold">
+                  {editing ? 'Update PT Package' : 'Save PT Package'}
+                </button>
+                <button type="button" onClick={() => setShowForm(false)} className="px-4 py-2 border border-gn-border text-xs font-mono uppercase text-gn-muted">
+                  Cancel
+                </button>
+              </div>
+            </form>
           </div>
-        </form>
+        </div>
       )}
 
       <div className="space-y-6">
