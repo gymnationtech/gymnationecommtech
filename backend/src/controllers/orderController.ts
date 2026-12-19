@@ -314,6 +314,14 @@ export const updateAdminOrderStatus = async (
   }
 };
 
+const computeOrderWeightKg = (items: Array<{ qty: number; variant?: { weightGrams?: number | null } | null }>): number => {
+  const totalGrams = items.reduce((sum, item) => {
+    const grams = item.variant?.weightGrams || 500;
+    return sum + grams * (item.qty || 1);
+  }, 0);
+  return Math.max(0.5, Number((totalGrams / 1000).toFixed(2)));
+};
+
 // ================= ADMIN GET AVAILABLE COURIERS FOR ORDER =================
 export const getOrderCourierOptions = async (
   req: Request,
@@ -322,7 +330,7 @@ export const getOrderCourierOptions = async (
 ): Promise<void> => {
   try {
     const id = req.params.id as string;
-    const weightKg = Math.max(0.5, Number(req.query.weightKg) || 1.2);
+    const requestedWeight = Number(req.query.weightKg);
 
     const order = await prisma.order.findUnique({
       where: { id },
@@ -331,6 +339,11 @@ export const getOrderCourierOptions = async (
         orderNumber: true,
         paymentMethod: true,
         shippingAddress: true,
+        items: {
+          include: {
+            variant: { select: { weightGrams: true } },
+          },
+        },
       },
     });
 
@@ -338,6 +351,13 @@ export const getOrderCourierOptions = async (
       res.status(404).json({ success: false, message: 'Order not found' });
       return;
     }
+
+    const weightKg = Math.max(
+      0.5,
+      Number.isFinite(requestedWeight) && requestedWeight > 0
+        ? requestedWeight
+        : computeOrderWeightKg(order.items)
+    );
 
     const shippingAddr: any = order.shippingAddress || {};
     const deliveryPincode = String(shippingAddr.pincode || '395009');
@@ -380,7 +400,11 @@ export const dispatchShiprocketOrder = async (
       where: { id },
       include: {
         customer: true,
-        items: true,
+        items: {
+          include: {
+            variant: { select: { weightGrams: true } },
+          },
+        },
         shipment: true,
       },
     });
@@ -425,7 +449,7 @@ export const dispatchShiprocketOrder = async (
       discountPaise: order.discount,
       shippingFeePaise: order.shippingFee,
       totalPaise: order.total,
-      weightKg,
+      weightKg: weightKg ? Number(weightKg) : computeOrderWeightKg(order.items),
       courierId: courierId ? Number(courierId) : undefined,
       existingShiprocketOrderId: order.shipment?.shiprocketOrderId,
       existingShipmentId: order.shipment?.shipmentId,

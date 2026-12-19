@@ -38,7 +38,11 @@ const generateOrderNumber = async (): Promise<string> => {
 const syncConfirmedOrderToShiprocket = async (orderId: string): Promise<void> => {
   const order = await prisma.order.findUnique({
     where: { id: orderId },
-    include: { customer: true, items: true, shipment: true },
+    include: {
+      customer: true,
+      items: { include: { variant: { select: { weightGrams: true } } } },
+      shipment: true,
+    },
   });
 
   if (!order || order.paymentMethod === PaymentMethod.STORE_PICKUP || order.shipment?.shiprocketOrderId) {
@@ -71,6 +75,17 @@ const syncConfirmedOrderToShiprocket = async (orderId: string): Promise<void> =>
     discountPaise: order.discount,
     shippingFeePaise: order.shippingFee,
     totalPaise: order.total,
+    weightKg: Math.max(
+      0.5,
+      Number(
+        (
+          order.items.reduce(
+            (sum, it) => sum + (it.variant?.weightGrams || 500) * (it.qty || 1),
+            0
+          ) / 1000
+        ).toFixed(2)
+      )
+    ),
   });
 
   if (!result) return;

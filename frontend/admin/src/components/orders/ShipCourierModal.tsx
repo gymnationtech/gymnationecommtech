@@ -27,7 +27,7 @@ export const ShipCourierModal: React.FC<ShipCourierModalProps> = ({
   onClose,
   onSuccess,
 }) => {
-  const [weightKg, setWeightKg] = useState('1.2');
+  const [weightKg, setWeightKg] = useState('0.5');
   const [couriers, setCouriers] = useState<CourierOption[]>([]);
   const [deliveryPincode, setDeliveryPincode] = useState('');
   const [isCod, setIsCod] = useState(false);
@@ -36,19 +36,22 @@ export const ShipCourierModal: React.FC<ShipCourierModalProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const loadCouriers = async (weightVal: string) => {
+  const loadCouriers = async (weightVal?: string) => {
     try {
       setLoadingCouriers(true);
       setError(null);
-      const w = Math.max(0.5, Number(weightVal) || 1.2);
+      const parsed = weightVal ? Number(weightVal) : NaN;
       const res = await apiClient.get(`/admin/orders/${orderId}/couriers`, {
-        params: { weightKg: w },
+        params: Number.isFinite(parsed) && parsed > 0 ? { weightKg: Math.max(0.5, parsed) } : undefined,
       });
       if (res.data?.success) {
         const list: CourierOption[] = res.data.data?.couriers || [];
         setCouriers(list);
         setDeliveryPincode(res.data.data?.deliveryPincode || '');
         setIsCod(Boolean(res.data.data?.isCod));
+        if (res.data.data?.weightKg) {
+          setWeightKg(String(res.data.data.weightKg));
+        }
         if (list.length > 0) {
           const rec = list.find((c) => c.isRecommended) || list[0];
           setSelectedCourierId(rec.courierId);
@@ -62,7 +65,7 @@ export const ShipCourierModal: React.FC<ShipCourierModalProps> = ({
   };
 
   useEffect(() => {
-    loadCouriers(weightKg);
+    loadCouriers();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orderId]);
 
