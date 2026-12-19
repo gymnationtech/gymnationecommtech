@@ -9,6 +9,7 @@ import { CartIcon, FilterIcon, SearchIcon, HeartIcon, CloseIcon, CheckIcon, Star
 import { PageHeaderBanner } from '../../components/common/PageHeaderBanner';
 import { ProductCard, CardVariantItem } from '../../components/products/ProductCard';
 import { apiClient } from '../../lib/api';
+import { useLiveSyncTick } from '../../components/LiveSyncBridge';
 
 interface ProductItem {
   id: string;
@@ -100,6 +101,7 @@ function ProductsPageContent() {
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [catalogLoaded, setCatalogLoaded] = useState(false);
   const [categoriesList, setCategoriesList] = useState<string[]>(['ALL']);
+  const syncTick = useLiveSyncTick();
 
   useEffect(() => {
     const fetchCatalog = async () => {
@@ -158,7 +160,7 @@ function ProductsPageContent() {
       }
     };
     fetchCatalog();
-  }, []);
+  }, [syncTick]);
 
   // Filter state
   const [selectedCat, setSelectedCat] = useState<string>('ALL');

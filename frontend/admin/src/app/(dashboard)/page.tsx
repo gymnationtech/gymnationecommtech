@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { apiClient } from '../../lib/api';
+import { useLiveSyncTick } from '../../components/LiveSyncBridge';
 import {
   ChartIcon,
   OrderIcon,
@@ -140,7 +141,7 @@ export default function DashboardPage() {
         setActiveTab('STATS');
       }
     }
-  }, []);
+  }, [useLiveSyncTick()]);
 
   useEffect(() => {
     if (activeTab === 'STATS') {

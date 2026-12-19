@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { ChevronDownIcon } from '../common/Icons';
 import { ScrollReveal } from '../common/ScrollReveal';
 import { apiClient } from '../../lib/api';
+import { useLiveSyncTick } from '../LiveSyncBridge';
 
 const FAQS = [
   {
@@ -48,6 +49,7 @@ const mapFaqsList = (raw?: any[]): Array<{ q: string; a: string }> =>
 export const FaqSection: React.FC<FaqSectionProps> = ({ showHeader = true, initialFaqs }) => {
   const [faqs, setFaqs] = useState<Array<{ q: string; a: string }>>(() => mapFaqsList(initialFaqs));
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const syncTick = useLiveSyncTick();
 
   useEffect(() => {
     const fetchFaqs = async () => {
@@ -62,7 +64,7 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ showHeader = true, initi
       }
     };
     fetchFaqs();
-  }, []);
+  }, [syncTick]);
 
   if (faqs.length === 0) return null;
 

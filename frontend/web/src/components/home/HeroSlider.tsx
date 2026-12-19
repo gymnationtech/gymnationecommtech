@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { apiClient } from '../../lib/api';
+import { useLiveSyncTick } from '../LiveSyncBridge';
 
 interface HeroBannerSlide {
   id: string;
@@ -34,6 +35,7 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ initialSlides }) => {
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [isPaused, setIsPaused] = useState<boolean>(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const syncTick = useLiveSyncTick();
 
   useEffect(() => {
     let cancelled = false;
@@ -60,7 +62,7 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ initialSlides }) => {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [syncTick]);
 
   useEffect(() => {
     if (isPaused || slides.length <= 1) return;

@@ -3,6 +3,7 @@
 import React from 'react';
 import { Sidebar } from '../../components/layout/Sidebar';
 import { useAuth } from '../../context/AuthContext';
+import { LiveSyncBridge } from '../../components/LiveSyncBridge';
 
 export default function DashboardLayout({
   children,
@@ -30,6 +31,7 @@ export default function DashboardLayout({
 
   return (
     <div className="min-h-screen bg-gn-black text-gn-ivory flex flex-col lg:flex-row w-full">
+      <LiveSyncBridge />
       <Sidebar />
       <div className="flex-1 flex flex-col min-w-0 w-full">
         <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">

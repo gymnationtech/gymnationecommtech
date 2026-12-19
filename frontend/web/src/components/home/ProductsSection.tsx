@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { apiClient } from '../../lib/api';
+import { useLiveSyncTick } from '../LiveSyncBridge';
 import { ScrollReveal } from '../common/ScrollReveal';
 import { ProductCard, ProductCardData } from '../products/ProductCard';
 
@@ -104,6 +105,7 @@ interface ProductsSectionProps {
 
 export const ProductsSection: React.FC<ProductsSectionProps> = ({ initialProducts }) => {
   const [products, setProducts] = useState<ProductCardData[]>(() => mapApiProducts(initialProducts));
+  const syncTick = useLiveSyncTick();
 
   useEffect(() => {
     const fetchLiveProducts = async () => {
@@ -117,7 +119,7 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({ initialProduct
       }
     };
     fetchLiveProducts();
-  }, []);
+  }, [syncTick]);
 
   return (
     <section className="py-8 sm:py-16 px-4 sm:px-6 lg:px-16 bg-gn-black border-b border-gn-border">

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { StarIcon } from '../common/Icons';
 import { ScrollReveal } from '../common/ScrollReveal';
 import { apiClient } from '../../lib/api';
+import { useLiveSyncTick } from '../LiveSyncBridge';
 
 const TESTIMONIALS = [
   {
@@ -38,6 +39,7 @@ export const TestimonialSection: React.FC<TestimonialSectionProps> = ({
   const [testimonials, setTestimonials] = useState<any[]>(() =>
     Array.isArray(initialTestimonials) ? initialTestimonials : []
   );
+  const syncTick = useLiveSyncTick();
 
   useEffect(() => {
     const fetchTestimonials = async () => {
@@ -52,7 +54,7 @@ export const TestimonialSection: React.FC<TestimonialSectionProps> = ({
       }
     };
     fetchTestimonials();
-  }, []);
+  }, [syncTick]);
 
   if (testimonials.length === 0) return null;
 

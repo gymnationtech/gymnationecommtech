@@ -8,6 +8,7 @@ import { CartDrawer } from '../components/cart/CartDrawer';
 import { WishlistDrawer } from '../components/wishlist/WishlistDrawer';
 import { CustomerAuthModal } from '../components/auth/CustomerAuthModal';
 import { CheckoutModal } from '../components/checkout/CheckoutModal';
+import { LiveSyncBridge } from '../components/LiveSyncBridge';
 import { Navbar } from '../components/layout/Navbar';
 import { OfferMarquee } from '../components/layout/OfferMarquee';
 import { Footer } from '../components/layout/Footer';
@@ -75,6 +76,7 @@ export default function RootLayout({
           <CartProvider>
             <WishlistProvider>
               {/* Global Header Navigation */}
+              <LiveSyncBridge />
               <Navbar />
               {/* Running Promo Marquee */}
               <OfferMarquee />

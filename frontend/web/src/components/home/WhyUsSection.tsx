@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ScrollReveal } from '../common/ScrollReveal';
 import { apiClient } from '../../lib/api';
+import { useLiveSyncTick } from '../LiveSyncBridge';
 
 const ROWS = [
   {
@@ -39,6 +40,7 @@ interface WhyUsSectionProps {
 
 export const WhyUsSection: React.FC<WhyUsSectionProps> = ({ showHeader = true }) => {
   const [rows, setRows] = useState<any[]>([]);
+  const syncTick = useLiveSyncTick();
 
   useEffect(() => {
     const fetchWhyUs = async () => {
@@ -59,7 +61,7 @@ export const WhyUsSection: React.FC<WhyUsSectionProps> = ({ showHeader = true })
       }
     };
     fetchWhyUs();
-  }, []);
+  }, [syncTick]);
 
   if (rows.length === 0) return null;
 

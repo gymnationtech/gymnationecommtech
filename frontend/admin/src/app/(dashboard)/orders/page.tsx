@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { apiClient, API_BASE_URL } from '../../../lib/api';
+import { useLiveSyncTick } from '../../../components/LiveSyncBridge';
 
 interface OrderSummary {
   id: string;
@@ -261,7 +262,7 @@ export default function OrdersPage() {
 
   useEffect(() => {
     fetchOrders();
-  }, [statusFilter, paymentMethodFilter, page]);
+  }, [statusFilter, paymentMethodFilter, page, useLiveSyncTick()]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();

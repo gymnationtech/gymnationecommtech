@@ -10,6 +10,7 @@ import orderRoutes from './orderRoutes.js';
 import crmRoutes from './crmRoutes.js';
 import trainerRoutes from './trainerRoutes.js';
 import personalTrainingRoutes from './personalTrainingRoutes.js';
+import { registerSseClient } from '../services/realtime/liveEvents.js';
 
 const router = Router();
 
@@ -52,5 +53,8 @@ router.use('/', trainerRoutes);
 
 // Personal Training Packages
 router.use('/', personalTrainingRoutes);
+
+// Real-time SSE stream for Admin <-> Store live updates
+router.get('/events/stream', registerSseClient);
 
 export default router;

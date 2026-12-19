@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { apiClient } from '../../../lib/api';
+import { useLiveSyncTick } from '../../../components/LiveSyncBridge';
 
 interface LeadItem {
   id: string;
@@ -73,7 +74,7 @@ export default function LeadsPage() {
 
   useEffect(() => {
     fetchLeads();
-  }, [statusFilter, sourceFilter, page]);
+  }, [statusFilter, sourceFilter, page, useLiveSyncTick()]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();

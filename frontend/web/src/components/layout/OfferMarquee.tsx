@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { apiClient } from '../../lib/api';
+import { useLiveSyncTick } from '../LiveSyncBridge';
 
 const DEFAULT_OFFERS = [
   'FLAT 25% OFF ON WHEY PROTEIN & ISOLATES',
@@ -14,6 +15,7 @@ const DEFAULT_OFFERS = [
 
 export const OfferMarquee: React.FC = () => {
   const [offers, setOffers] = useState<string[]>([]);
+  const syncTick = useLiveSyncTick();
 
   useEffect(() => {
     const fetchOffers = async () => {
@@ -33,7 +35,7 @@ export const OfferMarquee: React.FC = () => {
     };
 
     fetchOffers();
-  }, []);
+  }, [syncTick]);
 
   if (offers.length === 0) return null;
 

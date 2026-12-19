@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { apiClient } from '../../../lib/api';
+import { useLiveSyncTick } from '../../../components/LiveSyncBridge';
 
 interface MembershipItem {
   id: string;
@@ -128,7 +129,7 @@ export default function MembershipsPage() {
 
   useEffect(() => {
     fetchMemberships();
-  }, [statusFilter, page]);
+  }, [statusFilter, page, useLiveSyncTick()]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();

@@ -4,7 +4,7 @@ const SERVER_API_URL =
 async function fetchJsonWithTimeout<T>(path: string, timeoutMs = 5500): Promise<T | null> {
   try {
     const res = await fetch(`${SERVER_API_URL}${path}`, {
-      next: { revalidate: 60 },
+      cache: 'no-store',
       signal: AbortSignal.timeout(timeoutMs),
     });
     if (!res.ok) return null;

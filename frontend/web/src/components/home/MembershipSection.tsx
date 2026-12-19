@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { apiClient } from '../../lib/api';
+import { useLiveSyncTick } from '../LiveSyncBridge';
 import { CheckIcon, CloseIcon } from '../common/Icons';
 import { ScrollReveal } from '../common/ScrollReveal';
 import { useCustomerAuth } from '../../context/CustomerAuthContext';
@@ -88,6 +89,7 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({
   const [email, setEmail] = useState('');
   const [processing, setProcessing] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const syncTick = useLiveSyncTick();
 
   useEffect(() => {
     const fetchPlans = async () => {
@@ -102,7 +104,7 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({
       }
     };
     fetchPlans();
-  }, []);
+  }, [syncTick]);
 
   // Auto-fill customer details when available
   useEffect(() => {

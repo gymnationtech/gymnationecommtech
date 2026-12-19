@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { CloseIcon } from '../common/Icons';
 import { ScrollReveal } from '../common/ScrollReveal';
 import { apiClient } from '../../lib/api';
+import { useLiveSyncTick } from '../LiveSyncBridge';
 
 interface GalleryItem {
   id: string;
@@ -61,6 +62,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ showHeader = tru
   const [items, setItems] = useState<GalleryItem[]>([]);
   const [activeTab, setActiveTab] = useState<(typeof CATEGORIES)[number]>('ALL');
   const [lightboxItem, setLightboxItem] = useState<GalleryItem | null>(null);
+  const syncTick = useLiveSyncTick();
 
   useEffect(() => {
     const fetchGallery = async () => {
@@ -92,7 +94,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ showHeader = tru
       }
     };
     fetchGallery();
-  }, []);
+  }, [syncTick]);
 
   if (items.length === 0) return null;
 

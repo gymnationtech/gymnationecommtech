@@ -6,6 +6,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useCart } from '../../../context/CartContext';
 import { useWishlist } from '../../../context/WishlistContext';
 import { useCustomerAuth } from '../../../context/CustomerAuthContext';
+import { useLiveSyncTick } from '../../../components/LiveSyncBridge';
 import {
   CartIcon,
   StarIcon,
@@ -280,6 +281,7 @@ export default function ProductDetailPage() {
   const [reviewComment, setReviewComment] = useState<string>('');
   const [submittingReview, setSubmittingReview] = useState<boolean>(false);
   const [reviewFeedback, setReviewFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const syncTick = useLiveSyncTick();
 
   useEffect(() => {
     let active = true;
@@ -420,7 +422,7 @@ export default function ProductDetailPage() {
     return () => {
       active = false;
     };
-  }, [slug]);
+  }, [slug, syncTick]);
 
   if (loadingProduct) {
     return (

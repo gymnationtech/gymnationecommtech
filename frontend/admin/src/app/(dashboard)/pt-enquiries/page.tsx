@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { apiClient } from '../../../lib/api';
+import { useLiveSyncTick } from '../../../components/LiveSyncBridge';
 
 interface PTEnquiryItem {
   id: string;
@@ -66,7 +67,7 @@ export default function PTEnquiriesPage() {
   useEffect(() => {
     fetchEnquiries();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [statusFilter]);
+  }, [statusFilter, useLiveSyncTick()]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
