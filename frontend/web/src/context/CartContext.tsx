@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { apiClient } from '../lib/api';
 import { useCustomerAuth } from './CustomerAuthContext';
 
@@ -37,6 +37,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [items, setItems] = useState<CartItem[]>([]);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const hasHydratedRef = useRef(false);
 
   const hasCustomerToken = () => {
     try {
@@ -62,25 +63,30 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     } catch {
       // ignore
+    } finally {
+      hasHydratedRef.current = true;
     }
   }, []);
 
-  // Sync DB Cart whenever customer logs in
+  // Sync DB Cart whenever customer logs in (merge guest items only once, never re-add on refresh)
   useEffect(() => {
     const syncDbCart = async () => {
       if (!customer && !hasCustomerToken()) return;
       try {
-        // Push any local items up to DB cart first, then pull authoritative DB cart
-        const localSaved = localStorage.getItem('gymnation_cart');
-        const localItems: CartItem[] = localSaved ? JSON.parse(localSaved) : [];
-        for (const li of localItems) {
-          if (li?.id && !li.id.startsWith('var_') && !li.id.startsWith('cart_')) {
-            await apiClient.post('/cart/items', { variantId: li.id, qty: li.qty }).catch(() => {});
+        const hasPendingGuestItems = localStorage.getItem('gymnation_cart_guest_pending') === '1';
+        if (hasPendingGuestItems) {
+          localStorage.removeItem('gymnation_cart_guest_pending');
+          const localSaved = localStorage.getItem('gymnation_cart');
+          const localItems: CartItem[] = localSaved ? JSON.parse(localSaved) : [];
+          for (const li of localItems) {
+            if (li?.id && !li.id.startsWith('var_') && !li.id.startsWith('cart_')) {
+              await apiClient.post('/cart/items', { variantId: li.id, qty: li.qty }).catch(() => {});
+            }
           }
         }
         const res = await apiClient.get('/cart');
         const dbItems = res.data?.data?.items;
-        if (Array.isArray(dbItems) && dbItems.length > 0) {
+        if (Array.isArray(dbItems)) {
           const mapped: CartItem[] = dbItems.map((ci: any) => ({
             id: ci.variantId,
             productId: ci.variant?.productId || '',
@@ -141,6 +147,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Save to localStorage
   useEffect(() => {
+    if (!hasHydratedRef.current) return;
     try {
       localStorage.setItem('gymnation_cart', JSON.stringify(items));
     } catch {
@@ -164,6 +171,12 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     if (hasCustomerToken() && item.id && !item.id.startsWith('var_') && !item.id.startsWith('cart_')) {
       apiClient.post('/cart/items', { variantId: item.id, qty: item.qty }).catch(() => {});
+    } else {
+      try {
+        localStorage.setItem('gymnation_cart_guest_pending', '1');
+      } catch {
+        // ignore
+      }
     }
   };
 
