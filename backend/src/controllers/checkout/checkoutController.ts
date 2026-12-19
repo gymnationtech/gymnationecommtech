@@ -24,11 +24,11 @@ const generateOrderNumber = async (): Promise<string> => {
     select: { orderNumber: true },
   });
 
-  let nextSeq = 1;
+  let nextSeq = 101;
   if (latestOrder?.orderNumber) {
     const tail = Number(latestOrder.orderNumber.slice(prefix.length));
     if (Number.isFinite(tail) && tail >= 1) {
-      nextSeq = tail + 1;
+      nextSeq = Math.max(101, tail + 1);
     }
   }
 
