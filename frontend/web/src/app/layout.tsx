@@ -35,27 +35,90 @@ const inter = Inter({
   display: 'swap',
 });
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.gymnationsurat.com';
 const allowSearchIndexing = process.env.NEXT_PUBLIC_ALLOW_INDEXING === 'true';
 
 export const metadata: Metadata = {
-  title: 'Gymnation – The Fitness Hub | Premium Gym & Supplements in Bhatar, Surat',
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: 'Gymnation – The Fitness Hub | Best Gym & Supplements in Bhatar, Surat',
+    template: '%s | Gymnation Surat',
+  },
   description:
-    "Surat's premier fitness hub located at Bhatar. High performance training floor, international strength equipment, certified trainers, and authentic nutritional supplements.",
-  keywords: ['Gym in Surat', 'Bhatar Gym', 'Supplements Surat', 'Whey Protein', 'Fitness Hub'],
+    "Surat's premier fitness hub located at Bhatar. High performance training floor, international strength equipment, certified trainers, and 100% authentic nutritional supplements.",
+  keywords: [
+    'Gymnation Surat',
+    'Gym in Surat',
+    'Best Gym in Bhatar Surat',
+    'Supplements Surat',
+    'Buy Whey Protein Surat',
+    'Creatine Monohydrate Surat',
+    'Personal Training Surat',
+    'Gymnation The Fitness Hub',
+  ],
+  alternates: {
+    canonical: '/',
+  },
   icons: {
     icon: '/favicon.png',
     shortcut: '/favicon.png',
     apple: '/favicon.png',
   },
   robots: allowSearchIndexing
-    ? { index: true, follow: true }
+    ? {
+        index: true,
+        follow: true,
+        googleBot: {
+          index: true,
+          follow: true,
+          'max-image-preview': 'large',
+          'max-snippet': -1,
+        },
+      }
     : { index: false, follow: false, nocache: true },
   openGraph: {
     title: 'Gymnation – The Fitness Hub | Bhatar, Surat, Gujarat',
     description: 'High performance training floor and 100% authentic nutrition store in Surat.',
+    url: SITE_URL,
+    siteName: 'Gymnation – The Fitness Hub',
+    images: [{ url: '/gymnationlogo.png', width: 800, height: 800, alt: 'Gymnation Surat' }],
     locale: 'en_IN',
     type: 'website',
   },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Gymnation – The Fitness Hub | Surat',
+    description: 'Premium gym memberships, personal training, and 100% authentic supplements in Bhatar, Surat.',
+    images: ['/gymnationlogo.png'],
+  },
+};
+
+const LOCAL_BUSINESS_JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': ['HealthClub', 'LocalBusiness'],
+  name: 'Gymnation – The Fitness Hub',
+  url: SITE_URL,
+  logo: `${SITE_URL}/gymnationlogo.png`,
+  image: `${SITE_URL}/gymnationlogo.png`,
+  telephone: '+918511031349',
+  email: 'gymnationsurat09@gmail.com',
+  priceRange: '₹₹',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: '2nd Floor, Sheetal Shopping Centre, Shop No 1 to 7, Bhatar Rd, beside Turning Point Complex',
+    addressLocality: 'Surat',
+    addressRegion: 'Gujarat',
+    postalCode: '395001',
+    addressCountry: 'IN',
+  },
+  openingHoursSpecification: [
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+      opens: '06:00',
+      closes: '22:00',
+    },
+  ],
 };
 
 export default function RootLayout({
@@ -70,6 +133,10 @@ export default function RootLayout({
     >
       <head>
         <script src="https://checkout.razorpay.com/v1/checkout.js" async />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(LOCAL_BUSINESS_JSON_LD) }}
+        />
       </head>
       <body className="bg-gn-black text-gn-ivory font-sans antialiased selection:bg-gn-maroon selection:text-white min-h-screen flex flex-col justify-between overflow-x-clip max-w-full">
         <CustomerAuthProvider>
