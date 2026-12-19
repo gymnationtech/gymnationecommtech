@@ -172,6 +172,25 @@ export default function ProductsPage() {
   const [newProductCategory, setNewProductCategory] = useState('');
   const [newProductBrand, setNewProductBrand] = useState('GymNation Nutrition');
   const [newProductSku, setNewProductSku] = useState('');
+  const [skuManuallyEdited, setSkuManuallyEdited] = useState(false);
+  const [skuSeed, setSkuSeed] = useState('');
+
+  const makeRandomSkuSuffix = () =>
+    Math.random().toString(36).substring(2, 6).toUpperCase();
+
+  const buildAutoSkuFromName = (name: string, seed: string) => {
+    const clean = name
+      .trim()
+      .toUpperCase()
+      .replace(/[^A-Z0-9\s]+/g, '')
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 3)
+      .map((w) => w.slice(0, 4))
+      .join('-');
+    const prefix = clean || 'PROD';
+    return `GN-${prefix}-${seed}`;
+  };
   const [newProductBadge, setNewProductBadge] = useState('');
   const [newProductDesc, setNewProductDesc] = useState('');
   const [newMainDescription, setNewMainDescription] = useState('');
@@ -196,6 +215,8 @@ export default function ProductsPage() {
     setNewProductCategory(categories[0]?.id || '');
     setNewProductBrand('GymNation Nutrition');
     setNewProductSku('');
+    setSkuManuallyEdited(false);
+    setSkuSeed(makeRandomSkuSuffix());
     setNewProductBadge('');
     setNewProductDesc('');
     setNewMainDescription('');
@@ -215,6 +236,7 @@ export default function ProductsPage() {
     setNewProductCategory(p.category?.id || p.categoryId || categories[0]?.id || '');
     setNewProductBrand(p.brand || 'GymNation Nutrition');
     setNewProductSku(p.sku || '');
+    setSkuManuallyEdited(true);
     setNewProductBadge(p.badge || '');
     setNewProductDesc(
       p.shortDescription || (p.description ? p.description.replace(/<[^>]+>/g, ' ').trim() : '')
@@ -933,7 +955,15 @@ export default function ProductsPage() {
                   type="text"
                   required
                   value={newProductName}
-                  onChange={(e) => setNewProductName(e.target.value)}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setNewProductName(val);
+                    if (!editingProductId && !skuManuallyEdited) {
+                      const seed = skuSeed || makeRandomSkuSuffix();
+                      if (!skuSeed) setSkuSeed(seed);
+                      setNewProductSku(val.trim() ? buildAutoSkuFromName(val, seed) : '');
+                    }
+                  }}
                   placeholder="E.G. GymNation 100% Whey Isolate 10 LB"
                   className="w-full bg-gn-black border border-gn-border px-3.5 py-2.5 text-gn-ivory focus:outline-none focus:border-gn-gold uppercase"
                 />
@@ -959,14 +989,31 @@ export default function ProductsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-zinc-400 uppercase tracking-wider mb-1">
-                    SKU CODE
-                  </label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-zinc-400 uppercase tracking-wider">
+                      SKU CODE (AUTO)
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const freshSeed = makeRandomSkuSuffix();
+                        setSkuSeed(freshSeed);
+                        setSkuManuallyEdited(false);
+                        setNewProductSku(buildAutoSkuFromName(newProductName, freshSeed));
+                      }}
+                      className="text-[10px] font-mono uppercase text-gn-gold hover:underline"
+                    >
+                      ↻ Regenerate
+                    </button>
+                  </div>
                   <input
                     type="text"
                     value={newProductSku}
-                    onChange={(e) => setNewProductSku(e.target.value)}
-                    placeholder="E.G. GN-WHEY-ISO-10LB"
+                    onChange={(e) => {
+                      setSkuManuallyEdited(true);
+                      setNewProductSku(e.target.value);
+                    }}
+                    placeholder="AUTO-GENERATED FROM PRODUCT NAME"
                     className="w-full bg-gn-black border border-gn-border px-3.5 py-2.5 text-gn-ivory focus:outline-none focus:border-gn-gold uppercase"
                   />
                 </div>
