@@ -7,7 +7,7 @@ import {
   verifyRazorpaySignature,
   verifyRazorpayWebhookSignature,
 } from '../../services/razorpay/razorpayService.js';
-import { trackShiprocketAwb } from '../../services/shipping/shiprocketService.js';
+import { trackShiprocketAwb, createShiprocketOrderOnly } from '../../services/shipping/shiprocketService.js';
 import { env } from '../../config/env.js';
 import { logger } from '../../utils/logger.js';
 import { sendOrderConfirmationEmail } from '../../utils/mailer.js';
@@ -19,6 +19,67 @@ const generateOrderNumber = async (): Promise<string> => {
   const count = await prisma.order.count();
   const sequence = (count + 1).toString().padStart(6, '0');
   return `GN-${year}-${sequence}`;
+};
+
+const syncConfirmedOrderToShiprocket = async (orderId: string): Promise<void> => {
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    include: { customer: true, items: true, shipment: true },
+  });
+
+  if (!order || order.paymentMethod === PaymentMethod.STORE_PICKUP || order.shipment?.shiprocketOrderId) {
+    return;
+  }
+
+  const shippingAddr: any = order.shippingAddress || {};
+  const result = await createShiprocketOrderOnly({
+    orderNumber: order.orderNumber,
+    orderDate: order.createdAt,
+    customerName: shippingAddr.name || order.customer?.name || 'Customer',
+    email: order.guestEmail || order.customer?.email || shippingAddr.email || 'customer@gymnation.in',
+    phone: shippingAddr.phone || order.guestPhone || order.customer?.phone || '9876543210',
+    shippingAddress: {
+      line1: shippingAddr.line1 || 'Floor 2, Fitness Boulevard',
+      line2: shippingAddr.line2,
+      city: shippingAddr.city || 'Surat',
+      state: shippingAddr.state || 'Gujarat',
+      pincode: shippingAddr.pincode || '395009',
+      country: shippingAddr.country || 'India',
+    },
+    items: order.items.map((it) => ({
+      name: it.nameSnapshot,
+      sku: it.skuSnapshot,
+      qty: it.qty,
+      pricePaise: it.priceSnapshot,
+    })),
+    paymentMethod: order.paymentMethod,
+    subtotalPaise: order.subtotal,
+    discountPaise: order.discount,
+    shippingFeePaise: order.shippingFee,
+    totalPaise: order.total,
+  });
+
+  if (!result) return;
+
+  await prisma.shipment.upsert({
+    where: { orderId: order.id },
+    create: {
+      orderId: order.id,
+      shiprocketOrderId: result.shiprocketOrderId,
+      shipmentId: result.shipmentId,
+      status: 'NEW',
+    },
+    update: {
+      shiprocketOrderId: result.shiprocketOrderId,
+      shipmentId: result.shipmentId,
+      status: 'NEW',
+    },
+  });
+
+  logger.info(
+    { orderNumber: order.orderNumber, shiprocketOrderId: result.shiprocketOrderId },
+    'Order synced to Shiprocket at checkout'
+  );
 };
 
 export const createOrderEndpoint = async (req: AuthenticatedCustomerRequest, res: Response, next: NextFunction) => {
@@ -189,6 +250,12 @@ export const createOrderEndpoint = async (req: AuthenticatedCustomerRequest, res
       }
     }
 
+    if (paymentMethod === PaymentMethod.COD) {
+      void syncConfirmedOrderToShiprocket(createdOrder.id).catch((err: any) =>
+        logger.warn({ error: err?.message, orderNumber: createdOrder.orderNumber }, 'Checkout Shiprocket sync failed')
+      );
+    }
+
     return sendSuccess(
       res,
       {
@@ -295,6 +362,10 @@ export const verifyPaymentEndpoint = async (req: Request, res: Response, next: N
 
     logger.info(`Order ${order.orderNumber} successfully marked PAID with payment ID ${razorpayPaymentId}`);
 
+    void syncConfirmedOrderToShiprocket(updatedOrder.id).catch((err: any) =>
+      logger.warn({ error: err?.message, orderNumber: updatedOrder.orderNumber }, 'Verify Shiprocket sync failed')
+    );
+
     const verifyRecipientEmail = order.guestEmail || order.customer?.email || (order.shippingAddress as any)?.email;
     if (verifyRecipientEmail) {
       void sendOrderConfirmationEmail({
@@ -393,6 +464,10 @@ export const razorpayWebhookEndpoint = async (req: Request, res: Response) => {
           });
         });
         logger.info(`Webhook successfully processed payment.captured for order ${payment.order.orderNumber}`);
+
+        void syncConfirmedOrderToShiprocket(payment.order.id).catch((err: any) =>
+          logger.warn({ error: err?.message, orderNumber: payment.order.orderNumber }, 'Webhook Shiprocket sync failed')
+        );
 
         const webhookRecipientEmail =
           payment.order.guestEmail ||

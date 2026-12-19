@@ -375,6 +375,8 @@ export const dispatchShiprocketOrder = async (
       shippingFeePaise: order.shippingFee,
       totalPaise: order.total,
       weightKg,
+      existingShiprocketOrderId: order.shipment?.shiprocketOrderId,
+      existingShipmentId: order.shipment?.shipmentId,
     });
 
     // Upsert shipment record in database

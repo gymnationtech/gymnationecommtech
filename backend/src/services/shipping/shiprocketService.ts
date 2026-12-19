@@ -207,6 +207,8 @@ export interface CreateShipmentPayload {
   totalPaise: number;
   weightKg?: number;
   courierId?: number;
+  existingShiprocketOrderId?: string | null;
+  existingShipmentId?: string | null;
 }
 
 export interface ShipmentResult {
@@ -220,61 +222,111 @@ export interface ShipmentResult {
   trackingUrl?: string;
 }
 
+const buildShiprocketOrderData = (payload: CreateShipmentPayload) => {
+  const totalWeight = Math.max(0.5, payload.weightKg || 1.2);
+  return {
+    order_id: payload.orderNumber,
+    order_date: payload.orderDate.toISOString().slice(0, 19).replace('T', ' '),
+    pickup_location: process.env.SHIPROCKET_PICKUP_LOCATION || 'work',
+    channel_id: '',
+    comment: `GymNation Order ${payload.orderNumber}`,
+    billing_customer_name: payload.customerName,
+    billing_last_name: '',
+    billing_address: payload.shippingAddress.line1,
+    billing_address_2: payload.shippingAddress.line2 || '',
+    billing_city: payload.shippingAddress.city,
+    billing_pincode: payload.shippingAddress.pincode,
+    billing_state: payload.shippingAddress.state,
+    billing_country: payload.shippingAddress.country || 'India',
+    billing_email: payload.email,
+    billing_phone: payload.phone,
+    shipping_is_billing: true,
+    order_items: payload.items.map((item) => ({
+      name: item.name,
+      sku: item.sku,
+      units: item.qty,
+      selling_price: Math.round(item.pricePaise / 100),
+      discount: 0,
+      tax: 18,
+      hsn: 21069099,
+    })),
+    payment_method: payload.paymentMethod === 'COD' ? 'COD' : 'Prepaid',
+    shipping_charges: Math.round(payload.shippingFeePaise / 100),
+    giftwrap_charges: 0,
+    transaction_charges: 0,
+    total_discount: Math.round(payload.discountPaise / 100),
+    sub_total: Math.round(payload.subtotalPaise / 100),
+    length: 20,
+    breadth: 15,
+    height: 15,
+    weight: totalWeight,
+  };
+};
+
 /**
- * Create order and assign AWB in Shiprocket
+ * Create order in Shiprocket at checkout without assigning AWB yet
+ * so the order appears immediately in Shiprocket's New Orders list.
+ */
+export const createShiprocketOrderOnly = async (
+  payload: CreateShipmentPayload
+): Promise<{ shiprocketOrderId: string; shipmentId: string } | null> => {
+  if (payload.paymentMethod === 'STORE_PICKUP') {
+    return null;
+  }
+
+  const token = await getShiprocketToken();
+  if (!token) {
+    return null;
+  }
+
+  try {
+    const orderData = buildShiprocketOrderData(payload);
+    const createRes = await axios.post(`${SHIPROCKET_BASE_URL}/orders/create/adhoc`, orderData, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    const shiprocketOrderId = String(createRes.data?.order_id || '');
+    const shipmentId = String(createRes.data?.shipment_id || '');
+
+    if (!shiprocketOrderId || !shipmentId) {
+      logger.warn({ data: createRes.data, orderNumber: payload.orderNumber }, 'Shiprocket order created without IDs');
+      return null;
+    }
+
+    return { shiprocketOrderId, shipmentId };
+  } catch (err: any) {
+    logger.warn(
+      { error: err.response?.data || err.message, orderNumber: payload.orderNumber },
+      'Shiprocket checkout order sync failed (will retry on admin SHIP)'
+    );
+    return null;
+  }
+};
+
+/**
+ * Create order (if not already synced at checkout) and assign AWB in Shiprocket
  */
 export const createShiprocketShipment = async (
   payload: CreateShipmentPayload
 ): Promise<ShipmentResult> => {
   const token = await getShiprocketToken();
-  const totalWeight = Math.max(0.5, payload.weightKg || 1.2);
 
   if (token) {
     try {
-      const orderData = {
-        order_id: payload.orderNumber,
-        order_date: payload.orderDate.toISOString().slice(0, 19).replace('T', ' '),
-        pickup_location: process.env.SHIPROCKET_PICKUP_LOCATION || 'work',
-        channel_id: '',
-        comment: `GymNation Order ${payload.orderNumber}`,
-        billing_customer_name: payload.customerName,
-        billing_last_name: '',
-        billing_address: payload.shippingAddress.line1,
-        billing_address_2: payload.shippingAddress.line2 || '',
-        billing_city: payload.shippingAddress.city,
-        billing_pincode: payload.shippingAddress.pincode,
-        billing_state: payload.shippingAddress.state,
-        billing_country: payload.shippingAddress.country || 'India',
-        billing_email: payload.email,
-        billing_phone: payload.phone,
-        shipping_is_billing: true,
-        order_items: payload.items.map((item) => ({
-          name: item.name,
-          sku: item.sku,
-          units: item.qty,
-          selling_price: Math.round(item.pricePaise / 100),
-          discount: 0,
-          tax: 18,
-          hsn: 21069099,
-        })),
-        payment_method: payload.paymentMethod === 'COD' ? 'COD' : 'Prepaid',
-        shipping_charges: Math.round(payload.shippingFeePaise / 100),
-        giftwrap_charges: 0,
-        transaction_charges: 0,
-        total_discount: Math.round(payload.discountPaise / 100),
-        sub_total: Math.round(payload.subtotalPaise / 100),
-        length: 20,
-        breadth: 15,
-        height: 15,
-        weight: totalWeight,
-      };
+      const hasExistingLiveShipment =
+        Boolean(payload.existingShipmentId) && !String(payload.existingShipmentId).startsWith('SHP-');
 
-      const createRes = await axios.post(`${SHIPROCKET_BASE_URL}/orders/create/adhoc`, orderData, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      let srOrderId = payload.existingShiprocketOrderId || '';
+      let srShipmentId = hasExistingLiveShipment ? String(payload.existingShipmentId) : '';
 
-      const srOrderId = String(createRes.data?.order_id || '');
-      const srShipmentId = String(createRes.data?.shipment_id || '');
+      if (!srShipmentId) {
+        const orderData = buildShiprocketOrderData(payload);
+        const createRes = await axios.post(`${SHIPROCKET_BASE_URL}/orders/create/adhoc`, orderData, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        srOrderId = String(createRes.data?.order_id || '');
+        srShipmentId = String(createRes.data?.shipment_id || '');
+      }
 
       let awbCode = '';
       let courierName = 'Delhivery Surface';
