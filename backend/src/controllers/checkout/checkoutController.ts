@@ -16,9 +16,22 @@ import { OrderStatus, PaymentStatus, PaymentMethod } from '@prisma/client';
 
 const generateOrderNumber = async (): Promise<string> => {
   const year = new Date().getFullYear();
-  const count = await prisma.order.count();
-  const sequence = (count + 1).toString().padStart(6, '0');
-  return `GN-${year}-${sequence}`;
+  const prefix = `GN-${year}-`;
+  const latestOrder = await prisma.order.findFirst({
+    where: { orderNumber: { startsWith: prefix } },
+    orderBy: { orderNumber: 'desc' },
+    select: { orderNumber: true },
+  });
+
+  let nextSeq = 1;
+  if (latestOrder?.orderNumber) {
+    const tail = Number(latestOrder.orderNumber.slice(prefix.length));
+    if (Number.isFinite(tail) && tail >= 1) {
+      nextSeq = tail + 1;
+    }
+  }
+
+  return `${prefix}${nextSeq.toString().padStart(6, '0')}`;
 };
 
 const syncConfirmedOrderToShiprocket = async (orderId: string): Promise<void> => {
