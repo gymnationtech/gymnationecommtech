@@ -17,6 +17,7 @@ export const orderStatusUpdateSchema = z.object({
 
 export const createShipmentSchema = z.object({
   weightKg: z.number().positive().optional().default(1.0),
+  courierId: z.number().int().positive().optional(),
   courierName: z.string().optional(),
 });
 

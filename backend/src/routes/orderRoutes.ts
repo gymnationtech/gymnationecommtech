@@ -4,6 +4,7 @@ import {
   listAdminOrders,
   getAdminOrderDetail,
   updateAdminOrderStatus,
+  getOrderCourierOptions,
   dispatchShiprocketOrder,
   scheduleOrderPickup,
   cancelAdminOrder,
@@ -53,6 +54,8 @@ orderRouter.patch(
   validateBody(orderStatusUpdateSchema),
   updateAdminOrderStatus
 );
+
+orderRouter.get('/admin/orders/:id/couriers', ...staffGuard, getOrderCourierOptions);
 
 orderRouter.post(
   '/admin/orders/:id/shiprocket',

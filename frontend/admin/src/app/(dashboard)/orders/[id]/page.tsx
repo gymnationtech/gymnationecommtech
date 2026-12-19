@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { apiClient } from '../../../../lib/api';
+import { ShipCourierModal } from '../../../../components/orders/ShipCourierModal';
 
 interface OrderDetail {
   id: string;
@@ -800,53 +801,21 @@ export default function OrderDetailPage() {
         </div>
       )}
 
-      {/* MODAL 2: SHIPROCKET DISPATCH */}
+      {/* MODAL 2: SHIPROCKET COURIER SELECTION & DISPATCH */}
       {showShipModal && (
-        <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
-          <div className="bg-gn-surface border border-gn-border p-6 max-w-md w-full space-y-4">
-            <h3 className="font-heading text-xl font-bold uppercase text-gn-ivory">
-              DISPATCH VIA SHIPROCKET
-            </h3>
-
-            <div className="text-xs font-mono text-zinc-400 space-y-1">
-              <div>ORDER: <strong>{order.orderNumber}</strong></div>
-              <div>DESTINATION PINCODE: <strong>{shipping.pincode}</strong> ({shipping.city})</div>
-              <div>PAYMENT METHOD: <strong>{order.paymentMethod}</strong></div>
-            </div>
-
-            <div>
-              <label className="text-[10px] font-mono uppercase text-zinc-400 block mb-1">
-                PACKAGE WEIGHT (IN KG)
-              </label>
-              <input
-                type="number"
-                step="0.1"
-                min="0.1"
-                value={packageWeight}
-                onChange={(e) => setPackageWeight(e.target.value)}
-                className="w-full bg-gn-black border border-gn-border p-2.5 text-xs font-mono text-gn-ivory focus:outline-none focus:border-gn-gold"
-              />
-            </div>
-
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowShipModal(false)}
-                className="px-4 py-2 border border-gn-border text-xs font-mono uppercase text-zinc-400 hover:text-white"
-              >
-                CANCEL
-              </button>
-              <button
-                type="button"
-                disabled={dispatching}
-                onClick={handleDispatchShiprocket}
-                className="px-5 py-2 bg-gn-maroon text-gn-ivory font-heading font-bold text-sm uppercase tracking-wider hover:bg-gn-maroon/80 disabled:opacity-40"
-              >
-                {dispatching ? 'CREATING SHIPMENT...' : 'DISPATCH NOW'}
-              </button>
-            </div>
-          </div>
-        </div>
+        <ShipCourierModal
+          orderId={order.id}
+          orderNumber={order.orderNumber}
+          onClose={() => setShowShipModal(false)}
+          onSuccess={({ awb, courierName }) => {
+            setShowShipModal(false);
+            setFeedback({
+              type: 'success',
+              message: `Shiprocket order dispatched! AWB: ${awb} via ${courierName}`,
+            });
+            fetchOrderDetail();
+          }}
+        />
       )}
 
       {/* MODAL 3: PROCESS REFUND */}

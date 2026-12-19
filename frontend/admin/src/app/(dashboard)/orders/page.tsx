@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { apiClient, API_BASE_URL } from '../../../lib/api';
 import { useLiveSyncTick } from '../../../components/LiveSyncBridge';
+import { ShipCourierModal } from '../../../components/orders/ShipCourierModal';
 
 interface OrderSummary {
   id: string;
@@ -234,6 +235,7 @@ export default function OrdersPage() {
   const [totalCount, setTotalCount] = useState(0);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [dispatchingId, setDispatchingId] = useState<string | null>(null);
+  const [shipModalTarget, setShipModalTarget] = useState<{ id: string; orderNumber: string } | null>(null);
 
   const fetchOrders = async () => {
     try {
@@ -501,7 +503,7 @@ export default function OrdersPage() {
                         <button
                           type="button"
                           disabled={dispatchingId === o.id}
-                          onClick={() => handleQuickDispatch(o.id, o.orderNumber)}
+                          onClick={() => setShipModalTarget({ id: o.id, orderNumber: o.orderNumber })}
                           className="px-2.5 py-1 bg-gn-gold text-gn-black text-[10px] font-mono uppercase font-bold"
                         >
                           {dispatchingId === o.id ? '...' : 'SHIP'}
@@ -648,9 +650,9 @@ export default function OrdersPage() {
                             <button
                               type="button"
                               disabled={dispatchingId === o.id}
-                              onClick={() => handleQuickDispatch(o.id, o.orderNumber)}
+                              onClick={() => setShipModalTarget({ id: o.id, orderNumber: o.orderNumber })}
                               className="px-2.5 py-1 bg-gn-gold text-gn-black text-[10px] font-mono uppercase tracking-wider hover:bg-gn-ivory transition-colors font-bold disabled:opacity-50"
-                              title="Create Shiprocket Order & Dispatch"
+                              title="Select Courier & Dispatch via Shiprocket"
                             >
                               {dispatchingId === o.id ? '...' : 'SHIP'}
                             </button>
@@ -705,6 +707,23 @@ export default function OrdersPage() {
           </div>
         )}
       </div>
+
+      {shipModalTarget && (
+        <ShipCourierModal
+          orderId={shipModalTarget.id}
+          orderNumber={shipModalTarget.orderNumber}
+          onClose={() => setShipModalTarget(null)}
+          onSuccess={async ({ awb, courierName }) => {
+            const num = shipModalTarget.orderNumber;
+            setShipModalTarget(null);
+            setFeedback({
+              type: 'success',
+              message: `${num} dispatched via ${courierName || 'Shiprocket'}!${awb ? ` AWB: ${awb}` : ''}`,
+            });
+            await fetchOrders();
+          }}
+        />
+      )}
     </div>
   );
 }

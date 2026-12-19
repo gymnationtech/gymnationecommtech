@@ -314,6 +314,57 @@ export const updateAdminOrderStatus = async (
   }
 };
 
+// ================= ADMIN GET AVAILABLE COURIERS FOR ORDER =================
+export const getOrderCourierOptions = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const id = req.params.id as string;
+    const weightKg = Math.max(0.5, Number(req.query.weightKg) || 1.2);
+
+    const order = await prisma.order.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        orderNumber: true,
+        paymentMethod: true,
+        shippingAddress: true,
+      },
+    });
+
+    if (!order) {
+      res.status(404).json({ success: false, message: 'Order not found' });
+      return;
+    }
+
+    const shippingAddr: any = order.shippingAddress || {};
+    const deliveryPincode = String(shippingAddr.pincode || '395009');
+    const isCod = order.paymentMethod === 'COD';
+
+    const serviceability = await checkPincodeServiceability({
+      deliveryPincode,
+      weightKg,
+      isCod,
+    });
+
+    res.json({
+      success: true,
+      data: {
+        orderId: order.id,
+        orderNumber: order.orderNumber,
+        deliveryPincode,
+        isCod,
+        weightKg,
+        couriers: serviceability.couriers,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
 // ================= ADMIN DISPATCH SHIPROCKET SHIPMENT =================
 export const dispatchShiprocketOrder = async (
   req: Request,
@@ -322,7 +373,7 @@ export const dispatchShiprocketOrder = async (
 ): Promise<void> => {
   try {
     const id = req.params.id as string;
-    const { weightKg } = req.body;
+    const { weightKg, courierId } = req.body;
     const admin = (req as any).adminUser;
 
     const order = await prisma.order.findUnique({
@@ -375,6 +426,7 @@ export const dispatchShiprocketOrder = async (
       shippingFeePaise: order.shippingFee,
       totalPaise: order.total,
       weightKg,
+      courierId: courierId ? Number(courierId) : undefined,
       existingShiprocketOrderId: order.shipment?.shiprocketOrderId,
       existingShipmentId: order.shipment?.shipmentId,
     });

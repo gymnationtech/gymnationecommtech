@@ -52,6 +52,8 @@ export interface ServiceabilityCourier {
   etd: string; // Estimated delivery date / days
   isCodAvailable: boolean;
   zone?: string;
+  rating?: number;
+  isRecommended?: boolean;
 }
 
 export interface ServiceabilityResponse {
@@ -95,27 +97,30 @@ export const checkPincodeServiceability = async (params: {
 
       const data = res.data?.data;
       if (data && data.available_courier_companies?.length > 0) {
-        const couriers: ServiceabilityCourier[] = data.available_courier_companies
-          .map((c: any) => ({
-            courierId: Number(c.courier_company_id),
-            courierName: c.courier_name,
-            rate: Math.round(Number(c.rate) || 80),
-            etd: c.etd || '3-4 business days',
-            isCodAvailable: Boolean(c.cod),
-            zone: c.zone || undefined,
-          }))
-          .filter((c: ServiceabilityCourier) => (!isCod ? true : c.isCodAvailable));
-
-        const finalCouriers = couriers.length > 0 ? couriers : data.available_courier_companies.map((c: any) => ({
+        const recommendedId = Number(data.recommended_courier_company_id || 0);
+        const mapCourier = (c: any): ServiceabilityCourier => ({
           courierId: Number(c.courier_company_id),
           courierName: c.courier_name,
           rate: Math.round(Number(c.rate) || 80),
           etd: c.etd || '3-4 business days',
           isCodAvailable: Boolean(c.cod),
           zone: c.zone || undefined,
-        }));
+          rating: c.rating ? Number(c.rating) : undefined,
+          isRecommended: recommendedId > 0 && Number(c.courier_company_id) === recommendedId,
+        });
 
-        finalCouriers.sort((a: ServiceabilityCourier, b: ServiceabilityCourier) => a.rate - b.rate);
+        const couriers: ServiceabilityCourier[] = data.available_courier_companies
+          .map(mapCourier)
+          .filter((c: ServiceabilityCourier) => (!isCod ? true : c.isCodAvailable));
+
+        const finalCouriers =
+          couriers.length > 0 ? couriers : data.available_courier_companies.map(mapCourier);
+
+        finalCouriers.sort((a: ServiceabilityCourier, b: ServiceabilityCourier) => {
+          if (a.isRecommended && !b.isRecommended) return -1;
+          if (!a.isRecommended && b.isRecommended) return 1;
+          return a.rate - b.rate;
+        });
 
         const cheapest = finalCouriers[0]?.rate ?? 80;
         return {
